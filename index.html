@@ -16464,7 +16464,7 @@ playV.innerHTML =
   '<div class="glass edge-gold hd sdm-hd"><span class="hud-label" style="color:var(--gold-hi)">🎹 Play</span><span class="hud-label">Keyboard, chords &amp; pads — tap a key to hold it, tap again to let go</span></div>' +
   '<div id="sdPlayModeRow" style="display:flex;gap:8px;margin:8px 0 2px"><button type="button" id="sdPlayModeKeys" aria-pressed="true" style="flex:1;padding:12px;border-radius:10px;border:1.5px solid #C9A227;background:#C9A227;color:#10131c;font-size:.98rem;font-family:inherit;cursor:pointer">🎹 Keyboard</button><button type="button" id="sdPlayModeChords" aria-pressed="false" style="flex:1;padding:12px;border-radius:10px;border:1.5px solid rgba(57,213,232,.5);background:#10131c;color:#f5eeda;font-size:.98rem;font-family:inherit;cursor:pointer">🎼 Chord Player</button></div>' +
   '<div id="sdKeysHost"></div>' +
-  '<div id="sdChordHost" hidden><div id="sdChordGrid" style="margin:8px 0 2px"></div><p class="hud-label" style="margin:4px 2px 0">The Circle of Fifths \u2014 outer ring major, inner ring minor. Tap a wedge to play the chord; hold it to keep it ringing. Arm \u25cf REC and every chord you play is recorded.</p></div>' +
+  '<div id="sdChordHost" hidden><div id="sdChordGrid" style="margin:8px 0 2px"></div><p class="hud-label" style="margin:4px 2px 0">Outer ring major, inner ring minor. Tap a wedge to play the chord; hold it to keep it ringing. Arm \u25cf REC and every chord you play is recorded.</p></div>' +
   '<div class="glass edge-gold hd sdm-hd"><span class="hud-label" style="color:var(--gold-hi)">🥁 Drum pads</span><span class="hud-label">16 pads · tap to play</span></div>' +
   '<div class="pg" id="sdPadGridPlay"></div>';
 view.appendChild(playV);
@@ -16630,7 +16630,7 @@ function cpBuildCircle(){
   var centerName = document.createElementNS(NS, 'text');
   centerName.setAttribute('x', cx); centerName.setAttribute('y', cy - 4); centerName.setAttribute('text-anchor', 'middle');
   centerName.setAttribute('fill', '#C9A227'); centerName.setAttribute('font-size', '30'); centerName.setAttribute('font-weight', '700');
-  centerName.textContent = 'Circle of 5ths';
+  centerName.textContent = '';  /* drop 2: the "Circle of 5ths" title over the wheel centre is removed (Trevor, Dec 10); a chord tap still puts the chord name here */
   var centerNotes = document.createElementNS(NS, 'text');
   centerNotes.setAttribute('x', cx); centerNotes.setAttribute('y', cy + 22); centerNotes.setAttribute('text-anchor', 'middle');
   centerNotes.setAttribute('fill', '#9fb6bd'); centerNotes.setAttribute('font-size', '14');
@@ -16689,6 +16689,7 @@ function cpBuildCircle(){
   var circ = document.createElementNS(NS, 'circle');
   circ.setAttribute('cx', cx); circ.setAttribute('cy', cy); circ.setAttribute('r', 66);
   circ.setAttribute('fill', 'rgba(10,14,22,.92)'); circ.setAttribute('stroke', 'rgba(201,162,39,.55)');
+  svg.setAttribute('role', 'group'); svg.setAttribute('aria-label', 'Chord wheel (circle of fifths)');
   svg.appendChild(circ); svg.appendChild(centerName); svg.appendChild(centerNotes);
   /* ---------- centre tap: play the chord the centre is showing (Trevor, Dec 10, 2026) ---------- */
   var cHeld = false, cLatched = false, cDownAt = 0, cChord = null;

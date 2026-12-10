@@ -19325,6 +19325,236 @@ SD.app.addEventListener('click', function(e){
 });
 })();
 </script>
+<style id="sparkLayerReadoutStyle">
+/* ===== LAYER + INSTRUMENT READOUT (Trevor, Dec 10, 2026) — the Play
+   surface's standing line: which layer is selected, which instrument
+   the keyboard / chords are playing. Styled to the Play chrome itself
+   (the layer rail's glass: rgba(10,14,22,.72) panel, cyan hairline,
+   Orbitron letterspaced labels; cyan #39D5E8 labels, gold #C9A227 /
+   #FFD968 for the instrument value). In-flow, never absolute — it
+   pushes content, it cannot overlap the Octave Player or the guide
+   card. One line when it fits; the two groups wrap to two short
+   lines on narrow screens. ===== */
+#sdLayerReadout{display:flex;flex-wrap:wrap;align-items:center;gap:3px 16px;background:rgba(10,14,22,.72);border:1px solid rgba(57,213,232,.30);border-radius:12px;padding:7px 12px;margin:0 0 6px;box-sizing:border-box;flex:none}
+#sdLayerReadout .slr-g{display:inline-flex;align-items:baseline;gap:7px;min-width:0;max-width:100%}
+#sdLayerReadout .slr-lab{font:700 10px 'Orbitron',system-ui,sans-serif;letter-spacing:.16em;color:#39D5E8;white-space:nowrap}
+#sdLayerReadout .slr-val{font:600 13px system-ui,sans-serif;color:#F5EEDA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sdLayerReadout .slr-val.inst{color:#FFD968}
+</style>
+<script id="sparkLayerReadoutV1">
+(function(){
+'use strict';
+/* ================================================================
+   LAYER + INSTRUMENT READOUT (Trevor, Dec 10, 2026)
+   "Show what layer is selected and what instrument is playing
+   in the keyboard / chords."
+
+   A standing line on the PLAY surface — the surface the layer
+   click opens (sparkLayerOpenRecordV1) and where the keyboard
+   and the Chord Player live — reading:
+
+       LAYER — <the selected layer's name, or None selected>
+       INSTRUMENT — <the voice the keys / chords sound>
+
+   PLACEMENT (persistent chrome, both Play modes, both layouts):
+   the readout is an in-flow child of the Play surface itself,
+   never of a mode panel, so the Keyboard ⇄ Chord Player toggle
+   (which only swaps the hosts inside #sdPlayMain) can never hide
+   it, and being in-flow it can never overlap the Octave Player
+   panel or the guide card — it pushes, it does not cover.
+     - phone: a child of #sdPlayV, set immediately under the
+       surface's own Play header (.sdm-hd) and above #sdPlayRow
+       (rail + main). #sdPlayV is only displayed in the Play view,
+       so the line lives and dies with the surface.
+     - desktop: #sdPlayV is display:none by design there; the
+       desktop Play surface is #sdHost (the rail and the desktop
+       chord/keyboard host live in it). The readout sits in
+       #sdHost beside the rail and follows the rail's own display
+       rule exactly: shown only while SD.mainView === 'play'.
+   A small placement routine (the same self-healing pattern the
+   shell's own keyboard hosting uses) keeps the one node in the
+   right home across view switches, resizes and re-renders.
+
+   THE TWO FACTS, READ FROM THE ONE SOURCE EACH:
+     - Layer: SD.sel's rowKey resolved through SD.findRow — the
+       very resolution the rail chips and the record-target rule
+       use — and named by the row's own .name (SD.trackName:
+       the track's label, 'Spark Kit' for an unnamed drum track,
+       the instrument, 'Layer N'; a take's own name for audio).
+       No selection (or a selection whose row is gone) reads
+       honestly as "None selected".
+     - Instrument: SparkKeys.getInstrument().name. selInst is
+       written in exactly two places in the keyboard module —
+       its init from #playVoice and selectInstrument — and it is
+       what noteOn sounds through (engineOn -> perfKey(m,
+       selInst.name) / perfDrum for kits), for the keys, the
+       wheel, the centre tap and the chord pads alike. A drum
+       layer therefore truthfully leaves the previous pitched
+       voice on this line (the layer-instrument follow never
+       forces a kit onto the keys), and a kit the player picks
+       by hand shows with its drum mark, a voice with its key
+       mark — the fleet's own convention (syncInstUI).
+
+   REFRESH — every path lands on a hook below:
+     1. SD.sel is re-accessorised in a chain: this block's setter
+        calls the layer-instrument follow's setter first (which
+        settles the playing instrument from the new layer), then
+        refreshes — so one assignment updates both halves, in
+        that order. Every selection path assigns SD.sel: Arrange
+        clip clicks and clip keys, Player rail chips, the
+        play-this-layer doors (SD.layerPlayToggle), mixer/Arrange
+        header clicks (sparkLayerOpenRecordV1), the guide.
+     2. SparkKeys.selectInstrument is wrapped (the exported
+        door): the follow block, the guide and every outside
+        caller pass through it. The Instruments panel's own
+        buttons call the module's internal function directly and
+        bypass the property — they are covered by 3 and 4.
+     3. A document-level 'change' watch on #playVoice and the
+        DSM-1 kit select: selectInstrument itself dispatches a
+        bubbling 'change' on #playVoice whenever the voice moves,
+        so panel voice picks and layer-follow settles both fire
+        it, as does a hand pick in the page's own voice select.
+     4. A document click watch (deferred a tick, the shell's own
+        placeKeys pattern): rail chips, panel buttons, strip
+        buttons, EF stack taps — anything click-driven settles
+        before the refresh reads it.
+     5. SD.renderArrange / SD.renderMixer are wrapped (chained
+        over the rail block's own wraps): a song open/load
+        re-renders the shell, and the line re-reads both facts
+        the moment it lands.
+     6. A slow change-detecting interval is the backstop: it
+        recomputes both halves from the live sources and touches
+        the DOM only when a fact actually changed, so any path
+        not enumerated above (the EF drawer settling through the
+        follow, a programmatic load) still lands on the line
+        within a beat.
+   The EF loop stack's selection is internal to its own block
+   and never assigns SD.sel, so the LAYER half does not claim an
+   EF selection (there is no shell selection to name); its voice
+   follow still moves the INSTRUMENT half through hooks 2/3/6.
+
+   Session state only: nothing here writes song data or storage,
+   and no storage keys are added.
+   ================================================================ */
+var SD = window.galaSparkDeepSpace;
+var K = window.SparkKeys;
+if (!SD || !K || !K.getInstrument) return;
+function $(id){ return document.getElementById(id); }
+function isPhone(){ return window.matchMedia('(max-width:900px)').matches; }
+
+var el = document.createElement('div');
+el.id = 'sdLayerReadout';
+el.setAttribute('aria-label', 'Selected layer and playing instrument');
+el.innerHTML =
+  '<span class="slr-g"><span class="slr-lab">LAYER</span><span class="slr-val" data-slr="layer">None selected</span></span>' +
+  '<span class="slr-g"><span class="slr-lab">INSTRUMENT</span><span class="slr-val inst" data-slr="inst">—</span></span>';
+var layerValEl = el.querySelector('[data-slr="layer"]');
+var instValEl = el.querySelector('[data-slr="inst"]');
+
+function layerName(){
+  var sel = null;
+  try{ sel = SD.sel; }catch(e){}
+  if (!sel || !sel.rowKey) return 'None selected';
+  var r = null;
+  try{ r = SD.findRow(sel.rowKey); }catch(e){}
+  if (!r) return 'None selected';
+  return r.name || 'Layer';
+}
+function instText(){
+  var gi = null;
+  try{ gi = K.getInstrument(); }catch(e){}
+  if (!gi || !gi.name) return '—';
+  return (gi.kind === 'kit' ? '🥁 ' : '🎹 ') + gi.name;
+}
+var lastLayer = null, lastInst = null;
+function refresh(){
+  var ln = layerName(), it = instText();
+  if (ln !== lastLayer){ lastLayer = ln; if (layerValEl) layerValEl.textContent = ln; }
+  if (it !== lastInst){ lastInst = it; if (instValEl) instValEl.textContent = it; }
+}
+function place(){
+  if (isPhone()){
+    var pv = $('sdPlayV'); if (!pv) return;
+    if (el.parentNode !== pv){
+      var hd = pv.querySelector('.sdm-hd');
+      if (hd && hd.nextSibling) pv.insertBefore(el, hd.nextSibling);
+      else if (hd) pv.appendChild(el);
+      else pv.insertBefore(el, pv.firstChild);
+    }
+    el.style.display = '';
+  } else {
+    var host = $('sdHost'); if (!host) return;
+    if (el.parentNode !== host){
+      var rail = $('sdLayerRail');
+      if (rail && rail.parentNode === host && rail.nextSibling) host.insertBefore(el, rail.nextSibling);
+      else if (rail && rail.parentNode === host) host.appendChild(el);
+      else host.insertBefore(el, host.firstChild);
+    }
+    el.style.display = (SD.mainView === 'play') ? '' : 'none';
+  }
+}
+function refreshPlace(){ refresh(); place(); }
+
+/* ---------- 1. the selection itself, chained over the follow ---------- */
+try{
+  var desc = Object.getOwnPropertyDescriptor(SD, 'sel');
+  if (desc && typeof desc.get === 'function' && typeof desc.set === 'function'){
+    var pGet = desc.get, pSet = desc.set;
+    Object.defineProperty(SD, 'sel', {
+      configurable: true, enumerable: true,
+      get: function(){ return pGet.call(SD); },
+      set: function(v){ pSet.call(SD, v); refresh(); }
+    });
+  } else if (desc && 'value' in desc){
+    var store = desc.value;
+    Object.defineProperty(SD, 'sel', {
+      configurable: true, enumerable: true,
+      get: function(){ return store; },
+      set: function(v){ store = v; refresh(); }
+    });
+  }
+}catch(e){}
+
+/* ---------- 2. the instrument door ---------- */
+try{
+  if (typeof K.selectInstrument === 'function' && !K.__slrWrapped){
+    var oSI = K.selectInstrument;
+    K.selectInstrument = function(){ var r = oSI.apply(this, arguments); refresh(); return r; };
+    K.__slrWrapped = true;
+  }
+}catch(e){}
+
+/* ---------- 3. the page's own voice / kit selects ---------- */
+document.addEventListener('change', function(e){
+  var t = e.target; if (!t) return;
+  if (t.id === 'playVoice' || (t.classList && t.classList.contains('sp176-kitSel'))) refresh();
+}, true);
+
+/* ---------- 4. clicks: deferred a tick, like the shell's own hosting ---------- */
+document.addEventListener('click', function(){ setTimeout(refresh, 0); }, true);
+
+/* ---------- 5. shell re-renders (song open / load) ---------- */
+['renderArrange', 'renderMixer'].forEach(function(fn){
+  try{
+    if (typeof SD[fn] === 'function' && !SD[fn].__slrWrapped){
+      var orig = SD[fn];
+      var wrapped = function(){ var r = orig.apply(this, arguments); refresh(); return r; };
+      wrapped.__slrWrapped = true;
+      SD[fn] = wrapped;
+    }
+  }catch(e){}
+});
+
+/* ---------- 6. placement keepers + the truth backstop ---------- */
+window.addEventListener('resize', place);
+try{
+  new MutationObserver(function(){ place(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  if (SD.app) new MutationObserver(function(){ place(); }).observe(SD.app, { attributes: true, attributeFilter: ['data-pv'] });
+}catch(e){}
+setInterval(refreshPlace, 700);
+refreshPlace();
+})();
+</script>
 <!-- SPARK DEC7 v1.2.0 RUNG START · Dec 7, 2026 · Trevor's order (Dec 7 Spark review + Trevor's 8:54 PM CT answers): bounce options, automation lanes, pad wake + SUB 808 trim, true peak -->
 <style id="sparkDec7V110Style">
 /* ===== SPARK DEC7 v1.1.0 · Dec 7, 2026 · Trevor's order — Bounce + Automation Lanes panels.

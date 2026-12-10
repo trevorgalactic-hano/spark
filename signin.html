@@ -188,8 +188,15 @@ main a{display:inline-flex;align-items:center;justify-content:center;min-height:
 
   <div class="fest-panel gold-panel" id="siMfa" hidden>
     <h2>🔐 ONE MORE STEP, HERO</h2>
-    <p style="text-align:center">Two-step verification is on for your account — one quick code check keeps your galaxy safe.</p>
-    <p style="text-align:center"><a class="tbtn gold" href="https://trevorgalactic.com/training">Finish your two-step code check at Training HQ →</a></p>
+    <p style="text-align:center">Two-step verification is on for your account — enter the 6-digit code from your authenticator app right here, and we'll take you straight to the page you were opening.</p>
+    <div class="auth-form">
+      <label>Two-step code
+        <input id="siMfaCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" maxlength="8">
+      </label>
+      <p id="siMfaMsg" style="text-align:center;min-height:1.25em;margin:.35rem 0"></p>
+      <button class="auth-submit" id="siMfaGo" type="button">✅ VERIFY &amp; CONTINUE</button>
+    </div>
+    <p style="text-align:center"><a id="siMfaTraining" href="https://trevorgalactic.com/training">Rather finish at Training HQ? →</a></p>
   </div>
 
   <div class="fest-panel" id="siAlready" hidden>
@@ -204,8 +211,9 @@ main a{display:inline-flex;align-items:center;justify-content:center;min-height:
    Trevor's direction (Mon Nov 23, 2026): a separate sign-in page, with a
    show-password option. The sign-up confirmation email (when a project
    still sends one) lands here — gold "email confirmed" banner. Success
-   leads to the member profile at /member; accounts with the TOTP
-   two-step check finish that check at Training HQ (mirrors /work).
+   leads to the page the hero was opening (?next=, else Spark home);
+   accounts with the TOTP two-step check finish that check right here
+   on this page (Dec 10, 2026 — Training HQ remains as a second door).
    Password resets land on /training, where the recovery panel lives. */
 (function(){
  var URL_='https://ybfqhbbpntfsvzkixrmd.supabase.co', KEY_='sb_publishable_eql-gimqJiKlIG7jFeb5ew_uw_QuQa1';
@@ -220,6 +228,75 @@ main a{display:inline-flex;align-items:center;justify-content:center;min-height:
   var sb=null;
   try{ sb=window.supabase.createClient(URL_,KEY_); }catch(e){ err('Connection trouble — please try again.'); return; }
   window.__galaSb=sb;
+  /* ----- landing: wait for the session + assurance level to settle,
+     then go to the page the hero was opening (?next= via the age step's
+     own validated window.__galaNext, else Spark home). If a two-step
+     check is STILL outstanding, stay right here and show the code
+     panel instead of bouncing anywhere. ----- */
+  var landing=false;
+  function land(){
+   if(landing) return; landing=true;
+   function go(){
+    var n=null;
+    try{ n=(window.__galaNext?window.__galaNext():null); }catch(e){ n=null; }
+    location.href=n||'/';
+   }
+   sb.auth.getSession().then(function(r){
+    var sess=(r&&r.data)?r.data.session:null;
+    if(!sess){ landing=false; showPanel('siFormPanel'); return; }
+    sb.auth.mfa.getAuthenticatorAssuranceLevel().then(function(a){
+     var d=a&&a.data;
+     if(d&&d.currentLevel==='aal1'&&d.nextLevel==='aal2'){ landing=false; beginMfa(); return; }
+     go();
+    }).catch(function(){ go(); });
+   }).catch(function(){ go(); });
+  }
+  /* ----- the two-step check, finished on this page (mirrors /training) ----- */
+  var mfaFactor=null, mfaBusy=false;
+  function mfaMsg(t){ var e=$('siMfaMsg'); if(e) e.textContent=t||''; }
+  function verifiedFactor(f){
+   var list=(f&&f.data&&f.data.totp)||[];
+   for(var i=0;i<list.length;i++){ if(list[i].status==='verified') return list[i]; }
+   return null;
+  }
+  function beginMfa(){
+   showPanel('siMfa');
+   if(!mfaFactor){
+    mfaMsg('Enter the 6-digit code from your authenticator app.');
+    sb.auth.mfa.listFactors().then(function(f){
+     mfaFactor=verifiedFactor(f);
+     if(!mfaFactor) mfaMsg('No two-step key was found on this account — you can also finish at Training HQ below.');
+    }).catch(function(){ mfaMsg('Could not load your two-step key — check your connection, or finish at Training HQ below.'); });
+   }
+  }
+  function attemptMfa(factor,code){
+   mfaBusy=true; mfaMsg('Checking your code…');
+   sb.auth.mfa.challenge({factorId:factor.id}).then(function(ch){
+    if(ch&&ch.error){ mfaBusy=false; mfaMsg('⚠️ '+(ch.error.message||'could not start the check')); return; }
+    sb.auth.mfa.verify({factorId:factor.id,challengeId:ch.data.id,code:code}).then(function(v){
+     mfaBusy=false;
+     if(v&&v.error){ mfaMsg('⚠️ That code did not match — check the app and try the current code.'); return; }
+     mfaMsg('✅ Two-step check passed — taking you to your page…');
+     land();
+    }).catch(function(e){ mfaBusy=false; mfaMsg('⚠️ '+(e&&e.message?e.message:'verify failed')); });
+   }).catch(function(e){ mfaBusy=false; mfaMsg('⚠️ '+(e&&e.message?e.message:'challenge failed')); });
+  }
+  var mfaGo=$('siMfaGo');
+  if(mfaGo) mfaGo.addEventListener('click',function(){
+   if(mfaBusy) return;
+   var code=(($('siMfaCode')||{}).value||'').replace(/\s+/g,'');
+   if(code.length<6){ mfaMsg('✍️ Enter the 6-digit code from your app.'); return; }
+   if(mfaFactor){ attemptMfa(mfaFactor,code); return; }
+   sb.auth.mfa.listFactors().then(function(f){
+    var vf=verifiedFactor(f);
+    if(!vf){ mfaMsg('No two-step key was found on this account.'); return; }
+    mfaFactor=vf; attemptMfa(vf,code);
+   }).catch(function(){ mfaMsg('Could not load your two-step key — try again.'); });
+  });
+  var mfaCodeEl=$('siMfaCode');
+  if(mfaCodeEl) mfaCodeEl.addEventListener('keydown',function(ev){
+   if(ev&&(ev.key==='Enter'||ev.keyCode===13)){ ev.preventDefault(); if(mfaGo) mfaGo.click(); }
+  });
   var fromConfirm=false;
   try{ fromConfirm=/type=signup/.test((location.hash||'')+' '+(location.search||'')); }catch(e){}
   if(fromConfirm){ var b=$('siConfirmed'); if(b) b.hidden=false; }
@@ -227,8 +304,17 @@ main a{display:inline-flex;align-items:center;justify-content:center;min-height:
    sb.auth.getSession().then(function(r){
     var sess=(r&&r.data)?r.data.session:null;
     if(sess&&sess.user){
-     var em=$('siAlreadyEmail'); if(em) em.textContent=sess.user.email||'';
-     showPanel('siAlready');
+     /* A session whose two-step check is still outstanding resumes the
+        check right here — never a dead-end "already signed in". */
+     sb.auth.mfa.getAuthenticatorAssuranceLevel().then(function(a){
+      var d=a&&a.data;
+      if(d&&d.currentLevel==='aal1'&&d.nextLevel==='aal2'){ beginMfa(); return; }
+      var em=$('siAlreadyEmail'); if(em) em.textContent=sess.user.email||'';
+      showPanel('siAlready');
+     }).catch(function(){
+      var em=$('siAlreadyEmail'); if(em) em.textContent=sess.user.email||'';
+      showPanel('siAlready');
+     });
     }
    }).catch(function(){});
   }
@@ -266,14 +352,13 @@ main a{display:inline-flex;align-items:center;justify-content:center;min-height:
      else{ err('⚠️ '+(m||'Sign-in failed.')); }
      return;
     }
-    function goMember(){ var n=(window.__galaNext?window.__galaNext():null); location.href=n||'/'; }
     try{
      sb.auth.mfa.getAuthenticatorAssuranceLevel().then(function(a){
       var d=a&&a.data;
-      if(d&&d.currentLevel==='aal1'&&d.nextLevel==='aal2'){ ok(''); showPanel('siMfa'); }
-      else{ goMember(); }
-     }).catch(function(){ goMember(); });
-    }catch(e){ goMember(); }
+      if(d&&d.currentLevel==='aal1'&&d.nextLevel==='aal2'){ ok(''); beginMfa(); }
+      else{ land(); }
+     }).catch(function(){ land(); });
+    }catch(e){ land(); }
    }).catch(function(){ if(btn) btn.disabled=false; ok(''); err('⚠️ Sign-in failed — try again.'); });
   });
  }

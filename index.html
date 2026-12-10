@@ -19050,6 +19050,172 @@ SD.renderRail();
 })();
 
 </script>
+<script id="sparkLayerInstrumentV1">
+(function(){
+'use strict';
+/* ================================================================
+   LAYER INSTRUMENT FOLLOW (Trevor, Dec 10, 2026)
+   "Make it so what layer you click is what layer instrument the
+   piano or chord plays."
+
+   The piano (SparkKeys keyboard + string player), the chord
+   wheel and the centre tap all sound ONE instrument: SparkKeys'
+   selected instrument (SparkKeys.selectInstrument — the very
+   door the Instruments panel and the guitar row already use;
+   the Sound Lab keyboard reads the same selection through
+   SparkKeys.getInstrument). This block makes LAYER SELECTION
+   drive that one door — no parallel state is created:
+
+   1. THE DEEP SPACE SELECTION (SD.sel). Every way a layer gets
+      selected in the shell assigns SD.sel — Arrange clip clicks
+      and clip keys, the Player rail chips and the Arrange/mixer
+      play-this-layer buttons (both through SD.layerPlayToggle,
+      which selects as it solos), and the Dec 10 guide's own
+      selections. So the selection property itself is the hook:
+      an accessor settles the playing instrument from the newly
+      selected row. Deselecting (SD.sel = null) changes nothing.
+      A drum layer leaves the pitched instrument standing (the
+      keys keep the last pitched voice — a kit is never forced
+      onto them), an audio take has no instrument to offer, and
+      a voice the keyboard's own bank does not carry (the bank
+      is read from #playVoice, exactly where the Instruments
+      panel reads it) leaves the current instrument standing.
+   2. MIXER STRIP SOUND BUTTONS. A strip's 🎛 SOUND TOOLS button
+      names its layer (the strip's data-row key) — opening a
+      layer's sound tools selects that layer for playing too.
+   3. THE LOOP STACK (Editor-First strips). That block keeps its
+      selection inside its own closure, so the stack zone gets
+      ONE delegated tap mirror with the strip head's own rules
+      (a tap is a press that moves no more than 6px and does not
+      land on a button — drags still move layers, buttons keep
+      their jobs). The tapped layer's voice is read from the
+      stack's own saved record, with the strip's voice badge as
+      the fallback. The same follow applies when the SELECTED
+      layer's voice is changed in its editing drawer.
+
+   Nothing here writes song data: selection and the playing
+   instrument are both session state, so saved .jam / project
+   bytes are untouched. A manual instrument pick (Instruments
+   panel, guitar row, Sound Lab, the guide) is never overridden
+   — the follow fires only on a layer selection, and the next
+   layer click is what moves it again.
+   ================================================================ */
+var SD = window.galaSparkDeepSpace;
+var K = window.SparkKeys;
+if (!SD || !K || !K.selectInstrument || !K.getInstrument) return;
+function $(id){ return document.getElementById(id); }
+
+/* the keyboard's voice bank, read the way the Instruments panel
+   reads it: the options of #playVoice */
+function kbHasVoice(name){
+  var pv = $('playVoice'); if (!pv || !name) return false;
+  for (var i = 0; i < pv.options.length; i++){
+    var o = pv.options[i];
+    if ((o.value || o.textContent) === name) return true;
+  }
+  return false;
+}
+function followVoice(name){
+  if (!name) return;
+  var cur = null;
+  try{ cur = K.getInstrument(); }catch(e){}
+  if (cur && cur.kind === 'voice' && cur.name === name) return;  /* already sounding */
+  if (!kbHasVoice(name)) return;                                /* no keyboard equivalent: keep the current instrument */
+  try{ K.selectInstrument('voice', name); }catch(e){}
+}
+/* a Deep Space row (jam / production / audio) -> its voice */
+function followRow(r){
+  if (!r || r.kind === 'audio' || !r.tr) return;   /* audio takes carry no instrument */
+  if (r.tr.role === 'drums') return;               /* drum layers leave the pitched instrument standing */
+  followVoice(r.tr.inst);
+}
+function settleKey(rowKey){
+  if (!rowKey) return;
+  var r = null;
+  try{ r = SD.findRow(rowKey); }catch(e){}
+  if (r) followRow(r);
+}
+
+/* ---------- 1. the selection itself ---------- */
+var selVal = SD.sel;   /* the shell's standing selection (null at load) */
+try{
+  Object.defineProperty(SD, 'sel', {
+    configurable: true, enumerable: true,
+    get: function(){ return selVal; },
+    set: function(v){
+      selVal = v;
+      try{ if (v && v.rowKey) settleKey(v.rowKey); }catch(e){}
+    }
+  });
+}catch(e){}
+/* a selection that already stands when this block lands settles
+   too (at load today there is none — SD.sel starts null, so the
+   keyboard simply keeps its standing voice until the first
+   layer is clicked) */
+try{ if (selVal && selVal.rowKey) settleKey(selVal.rowKey); }catch(e){}
+
+/* ---------- 2. mixer strip sound buttons ---------- */
+if (SD.app && SD.app.addEventListener){
+  SD.app.addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('.sd100-stripbtn') : null;
+    if (!b) return;
+    var host = b.closest ? b.closest('[data-row]') : null;
+    var key = host ? host.getAttribute('data-row') : null;
+    if (!key || key === 'master') return;
+    settleKey(key);
+  }, true);
+}
+
+/* ---------- 3. the loop stack strips ---------- */
+var LLKEY = 'galaSparkLoopLayersV1';   /* the stack's own saved record (read-only here) */
+function efVoiceById(id){
+  try{
+    var v = JSON.parse(localStorage.getItem(LLKEY) || '[]');
+    if (Array.isArray(v)) for (var i = 0; i < v.length; i++)
+      if (v[i] && v[i].id === id) return v[i].voice || null;
+  }catch(e){}
+  return null;
+}
+function efFollow(strip){
+  if (!strip) return;
+  var voice = efVoiceById(strip.getAttribute('data-lid'));
+  if (!voice){
+    var badge = strip.querySelector('.ef-badge');
+    voice = badge ? badge.textContent : null;
+  }
+  followVoice(voice);
+}
+var efDown = null;
+function efWire(){
+  var zone = $('efStackZone'); if (!zone || zone.__lifWired) return;
+  zone.__lifWired = true;
+  zone.addEventListener('pointerdown', function(e){
+    var head = e.target && e.target.closest ? e.target.closest('.ef-layer-head') : null;
+    var strip = head && head.closest ? head.closest('.ef-layer') : null;
+    efDown = strip ? { lid: strip.getAttribute('data-lid'), x: e.clientX } : null;
+  });
+  zone.addEventListener('pointerup', function(e){
+    var d = efDown; efDown = null;
+    if (!d) return;
+    if (e.target && e.target.closest && e.target.closest('button')) return;
+    if (Math.abs(e.clientX - d.x) > 6) return;
+    var head = e.target && e.target.closest ? e.target.closest('.ef-layer-head') : null;
+    var strip = head && head.closest ? head.closest('.ef-layer') : null;
+    if (!strip || strip.getAttribute('data-lid') !== d.lid) return;
+    efFollow(strip);
+  });
+  zone.addEventListener('change', function(e){
+    var sel = e.target && e.target.closest ? e.target.closest('.ef-d-voice') : null;
+    if (!sel) return;
+    var strip = sel.closest ? sel.closest('.ef-layer') : null;
+    if (strip && strip.classList && strip.classList.contains('ef-sel')) followVoice(sel.value);
+  });
+}
+var efTries = 0;
+var efIv = setInterval(function(){ efWire(); if ($('efStackZone') || ++efTries > 40) clearInterval(efIv); }, 250);
+efWire();
+})();
+</script>
 <!-- SPARK DEC7 v1.2.0 RUNG START · Dec 7, 2026 · Trevor's order (Dec 7 Spark review + Trevor's 8:54 PM CT answers): bounce options, automation lanes, pad wake + SUB 808 trim, true peak -->
 <style id="sparkDec7V110Style">
 /* ===== SPARK DEC7 v1.1.0 · Dec 7, 2026 · Trevor's order — Bounce + Automation Lanes panels.

@@ -54,7 +54,8 @@ async function handleFile(file){
     }
     if(/\.midi?$/i.test(name) || file.type === 'audio/midi'){
       var ab = await file.arrayBuffer();
-      lab.loadMidiBuffer(ab, name);
+      /* INTEGRATION Dec 10: only say "loaded" when the engine accepted the file */
+      if(lab.loadMidiBuffer(ab, name) === false){ say('"' + name + '" could not be read as MIDI — nothing was changed.'); return; }
       say('🎹 MIDI "' + name + '" loaded — its tracks are in the MIDI panel, each with a RECORD INTO THIS LAYER button.');
       return;
     }

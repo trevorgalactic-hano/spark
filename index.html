@@ -18792,8 +18792,9 @@ rail.innerHTML = '<div class="sdlr-hd">LAYERS<span>tap ▶ to hear one</span></d
 function takeTargetRow(){
   var rs = rows(); if (!rs.length) return null;
   var i, r;
-  if (SD.layerSoloKey){ r = findRow(SD.layerSoloKey); if (r && r.kind !== 'audio') return r; }
+  /* the layer the player last clicked (the selection) is where a take lands — it outranks the solo (Trevor, Dec 10, 2026, sparkLayerOpenRecordV1) */
   if (SD.sel && SD.sel.rowKey){ r = findRow(SD.sel.rowKey); if (r && r.kind !== 'audio') return r; }
+  if (SD.layerSoloKey){ r = findRow(SD.layerSoloKey); if (r && r.kind !== 'audio') return r; }
   var instName = null;
   try{ var gi = window.SparkKeys && SparkKeys.getInstrument && SparkKeys.getInstrument(); if (gi) instName = gi.name; }catch(e){}
   if (instName) for (i = 0; i < rs.length; i++){ r = rs[i]; if (r.kind !== 'audio' && r.tr.role !== 'drums' && r.tr.inst === instName) return r; }
@@ -19214,6 +19215,113 @@ function efWire(){
 var efTries = 0;
 var efIv = setInterval(function(){ efWire(); if ($('efStackZone') || ++efTries > 40) clearInterval(efIv); }, 250);
 efWire();
+})();
+</script>
+<script id="sparkLayerOpenRecordV1">
+(function(){
+'use strict';
+/* ================================================================
+   LAYER OPEN + RECORD (Trevor, Dec 10, 2026)
+   "When you click a layer it should open into the keyboard or
+   chords and be able to record in the layer of arrangement."
+
+   Two halves, both riding doors the shell already has:
+
+   1. CLICK A LAYER -> LAND ON THE PLAYING SURFACE. In the Deep
+      Space shell, a layer's own header — the Arrange row head
+      (.head), the phone card head (.chead), a mixer strip
+      (.strip / .ms-strip) — did nothing when its name was
+      tapped: every control on it is a button or slider with its
+      own job. Now a tap on the header itself (never on a button,
+      slider, fader or knob — and never on a clip, which keeps
+      its editing meaning and is not inside a header anyway)
+      selects the layer exactly the way the play-this-layer door
+      selects it (SD.sel = the row, full range — an assignment
+      that also settles the playing instrument on that layer's
+      voice, per the layer-instrument follow) and opens the Play
+      surface, where the keyboard and the Chord Player live:
+        - phone: SD.setPhoneView('play') — the shell's own
+          exported view door; its data-pv watcher walks the one
+          keyboard into the Play panel, exactly as the shell's
+          own view buttons do it.
+        - desktop: the Play chip the Play-window block added
+          ([data-mv="play"]) is clicked, so its own bookkeeping
+          (mainView, view classes, chip states, keyboard hosting)
+          runs exactly as if the player tapped the chip. If the
+          chip is ever missing, the same bookkeeping is done
+          inline below as a fallback.
+      The Player rail chips already sit on the Play surface, so
+      they keep their solo-play meaning and nothing moves. The
+      Play surface opens in whichever of its two modes it is in
+      (Keyboard, or Chord Player if that is where it was left) —
+      both are one tap apart on the surface itself.
+
+   2. RECORD INTO THE CLICKED LAYER. SD.compileTake's target
+      rule (in the layer-rail block — the one deliberate in-place
+      edit in this build, two lines swapped) now reads the
+      SELECTED layer first: a take compiled into the Arrangement
+      lands in the layer the player last clicked, ahead of the
+      solo. With nothing selected, the standing rule is
+      untouched (solo, then instrument match, then first
+      melodic, then first drum; audio rows are never a target).
+      Audio takes keep their own flow entirely — they are
+      recorded as their own rows, never compiled into a layer —
+      and the jam layers' R-arm live capture keeps its own
+      explicit per-layer choice.
+
+   Nothing here writes song data or storage: selection and the
+   current view are session state, so saved .jam / project
+   bytes are untouched, and no storage keys are added.
+   ================================================================ */
+var SD = window.galaSparkDeepSpace;
+if (!SD || !SD.app || !SD.app.addEventListener) return;
+function $(id){ return document.getElementById(id); }
+function isPhone(){ return window.matchMedia('(max-width:900px)').matches; }
+function inPlay(){ return isPhone() ? (SD.phoneView === 'play') : (SD.mainView === 'play'); }
+function openPlay(){
+  if (inPlay()) return;
+  if (isPhone()){
+    try{ if (SD.setPhoneView) SD.setPhoneView('play'); }catch(e){}
+    return;
+  }
+  var chip = null;
+  try{ chip = SD.app.querySelector('[data-mv="play"]'); }catch(e){}
+  if (chip && chip.click){ try{ chip.click(); return; }catch(e){} }
+  /* fallback: the chip's own bookkeeping, inline */
+  SD.mainView = 'play';
+  var m = $('sdMain');
+  if (m && m.classList){ m.classList.remove('view-editor'); m.classList.remove('view-mixer'); }
+  try{
+    SD.app.querySelectorAll('[data-mv]').forEach(function(x){
+      var on = x.getAttribute('data-mv') === 'play';
+      x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on));
+    });
+  }catch(e){}
+}
+function selectAndOpen(key){
+  if (!key || key === 'master') return;
+  var r = null;
+  try{ r = SD.findRow(key); }catch(e){}
+  if (!r) return;
+  /* select exactly as the play-this-layer door selects: the row,
+     full range. The assignment itself settles the playing
+     instrument on this layer's voice (layer-instrument follow). */
+  try{ SD.sel = { rowKey: key, a: 0, b: SD.totalSteps() }; }catch(e){}
+  try{ if (SD.renderArrange) SD.renderArrange(); }catch(e){}
+  openPlay();
+}
+SD.app.addEventListener('click', function(e){
+  var t = e.target;
+  if (!t || !t.closest) return;
+  /* controls keep their jobs: buttons (play-this-layer, M/S/R,
+     sound tools), sliders, faders, knobs, links — and clips,
+     which are never inside a header, so this is belt and braces */
+  if (t.closest('button, input, select, textarea, a, .fader, .knob, .clip')) return;
+  var host = t.closest('.head[data-row], .chead, .strip[data-row], .ms-strip[data-row]');
+  if (!host) return;
+  var holder = host.closest('[data-row]');
+  selectAndOpen(holder ? holder.getAttribute('data-row') : null);
+});
 })();
 </script>
 <!-- SPARK DEC7 v1.2.0 RUNG START · Dec 7, 2026 · Trevor's order (Dec 7 Spark review + Trevor's 8:54 PM CT answers): bounce options, automation lanes, pad wake + SUB 808 trim, true peak -->

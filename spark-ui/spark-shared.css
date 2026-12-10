@@ -1,0 +1,115 @@
+/* Spark — GALA♾️ "Deep Space" visual direction v0.2 · shared tokens + primitives */
+:root{
+  /* — Space surfaces — */
+  --void:#02040A;       /* deepest void behind everything */
+  --bg-0:#04060E;
+  --bg-1:#070C1A;       /* app chrome */
+  --bg-2:#0B1328;       /* panel base (under glass) */
+  --bg-3:#121C38;       /* raised control */
+  --bg-4:#1A2750;       /* hover / strong border */
+  --nebula-cyan:rgba(34,211,238,.10);
+  --nebula-violet:rgba(110,80,220,.12);
+  --nebula-gold:rgba(212,175,55,.07);
+  /* — Glass — */
+  --glass:rgba(9,15,34,.74);
+  --glass-hi:rgba(16,26,56,.78);
+  --edge-cyan:rgba(34,211,238,.30);
+  --edge-gold:rgba(212,175,55,.45);
+  --edge-soft:rgba(140,170,255,.14);
+  --line:#1F2B4D; --line-soft:#141D38;
+  /* — Text (AA/AAA computed on --bg-2 / glass) — */
+  --text:#F3EAD8;       /* GALA cream */
+  --text-2:#B4BFD8;     /* 10.0:1 on --bg-2 */
+  --text-3:#92A0C0;     /* 7.0:1 on --bg-2 — lowest allowed text tone */
+  /* — Accents — */
+  --gold:#D4AF37; --gold-hi:#FFD968; --gold-lo:#8A6D14;
+  --cyan:#22D3EE; --cyan-hi:#8DEBFA; --cyan-lo:#0E7490;
+  --red:#FF5C6C; --amber:#F5B83D; --green:#34D399;
+  /* — Track palette — */
+  --c-drums:#D4AF37; --c-bass:#22D3EE; --c-keys:#A78BFA;
+  --c-guitar:#34D399; --c-lead:#FB7185; --c-bvox:#FB923C;
+  /* — Glow recipes — */
+  --glow-cyan:0 0 0 1px rgba(34,211,238,.35),0 0 18px -2px rgba(34,211,238,.45);
+  --glow-gold:0 0 0 1px rgba(212,175,55,.5),0 0 18px -2px rgba(212,175,55,.45);
+  --glow-red:0 0 0 1px rgba(255,92,108,.6),0 0 16px -2px rgba(255,92,108,.55);
+  /* — Type — */
+  --font-brand:'Orbitron',system-ui,sans-serif;      /* wordmark, section HUD labels only */
+  --font-ui:'Barlow','Inter',system-ui,sans-serif;   /* all UI text */
+  --font-num:'JetBrains Mono','SF Mono',ui-monospace,monospace; /* readouts, numerals */
+  /* — Radius / spacing — */
+  --r-sm:6px; --r-md:10px; --r-lg:14px;
+  --touch:44px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--void);color:var(--text);font-family:var(--font-ui);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{display:block}
+
+/* ===== Deep-space backdrop: nebula gradients + starfield (stars canvas drawn by JS) ===== */
+.space{position:absolute;inset:0;z-index:0;overflow:hidden;
+  background:
+   radial-gradient(900px 520px at 78% -8%,var(--nebula-violet),transparent 70%),
+   radial-gradient(760px 480px at 8% 18%,var(--nebula-cyan),transparent 70%),
+   radial-gradient(700px 420px at 60% 112%,var(--nebula-gold),transparent 70%),
+   linear-gradient(180deg,#050816 0%,#02040A 100%)}
+.space canvas{position:absolute;inset:0}
+.space .twinkle{position:absolute;inset:0;opacity:.55;animation:twinkle 6s ease-in-out infinite;
+  background-image:radial-gradient(1.3px 1.3px at 12% 22%,#fff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 37% 8%,#BFF3FF 50%,transparent 51%),
+   radial-gradient(1.4px 1.4px at 63% 31%,#FFE9A6 50%,transparent 51%),radial-gradient(1.2px 1.2px at 88% 14%,#fff 50%,transparent 51%),
+   radial-gradient(1.3px 1.3px at 74% 62%,#BFF3FF 50%,transparent 51%),radial-gradient(1.2px 1.2px at 22% 71%,#fff 50%,transparent 51%),
+   radial-gradient(1.4px 1.4px at 49% 88%,#FFE9A6 50%,transparent 51%),radial-gradient(1.2px 1.2px at 93% 83%,#fff 50%,transparent 51%)}
+@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:.7}}
+
+/* ===== Glass panel (holographic): fine cyan edge, gold corner brackets ===== */
+.glass{position:relative;background:linear-gradient(180deg,var(--glass-hi),var(--glass));
+  border:1px solid var(--edge-soft);border-radius:var(--r-md);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 0 40px -20px rgba(34,211,238,.25),0 10px 30px -12px rgba(0,0,0,.7);
+  backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
+.glass.edge-cyan{border-color:var(--edge-cyan)}
+.glass.edge-gold{border-color:var(--edge-gold);box-shadow:inset 0 1px 0 rgba(255,217,104,.12),inset 0 0 40px -20px rgba(212,175,55,.3),0 10px 30px -12px rgba(0,0,0,.7)}
+.hud-brackets::before,.hud-brackets::after{content:"";position:absolute;width:16px;height:16px;pointer-events:none;border:1.5px solid var(--gold);opacity:.9}
+.hud-brackets::before{left:-1px;top:-1px;border-right:0;border-bottom:0;border-top-left-radius:var(--r-md)}
+.hud-brackets::after{right:-1px;bottom:-1px;border-left:0;border-top:0;border-bottom-right-radius:var(--r-md)}
+
+/* ===== Brand ===== */
+.brand{display:flex;flex-direction:column;line-height:1}
+.brand .gala{font-family:var(--font-brand);font-weight:700;font-size:10px;letter-spacing:.22em;color:var(--cyan);display:flex;align-items:center;gap:3px;text-shadow:0 0 10px rgba(34,211,238,.6)}
+.brand .gala svg{width:18px;height:9px}
+.brand .word{font-family:var(--font-brand);font-weight:900;font-size:24px;letter-spacing:.05em;margin-top:3px;
+  background:linear-gradient(180deg,#FFF0B0 0%,#D4AF37 55%,#9C7A12 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 12px rgba(212,175,55,.45))}
+
+/* ===== HUD label (tiny caps) ===== */
+.hud-label{font-family:var(--font-brand);font-weight:500;font-size:9px;letter-spacing:.2em;color:var(--text-3);text-transform:uppercase}
+.hud-read{font-family:var(--font-num);font-weight:600;color:var(--cyan-hi);text-shadow:0 0 12px rgba(34,211,238,.65);font-variant-numeric:tabular-nums}
+
+/* ===== M / S / R ===== */
+.msr{display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-ui);font-weight:700;font-size:12px;
+  background:rgba(18,28,56,.8);color:var(--text-2);border:1px solid var(--edge-soft);border-radius:var(--r-sm);letter-spacing:.02em}
+.msr.m.on{background:var(--amber);color:#1A1203;border-color:#FFD27A;box-shadow:0 0 14px -2px rgba(245,184,61,.6)}
+.msr.s.on{background:var(--cyan);color:#021A20;border-color:var(--cyan-hi);box-shadow:0 0 14px -2px rgba(34,211,238,.7)}
+.msr.r.on{background:var(--red);color:#2A0508;border-color:#FF9AA5;box-shadow:0 0 14px -2px rgba(255,92,108,.7)}
+@keyframes recpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,92,108,.55)}50%{box-shadow:0 0 14px 3px rgba(255,92,108,.4)}}
+@keyframes glow{0%,100%{opacity:.78}50%{opacity:1}}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.pulse{animation:recpulse 1.8s ease-in-out infinite}
+.glowing{animation:glow 2.6s ease-in-out infinite}
+/* Motion policy: every animation (starfield twinkle, record pulse, glow, orbit) is removed here. */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .space .twinkle{opacity:.4}
+}
+
+/* ===== Energy-cell pad ===== */
+.pad{position:relative;border-radius:12px;overflow:hidden;display:flex;align-items:flex-end;justify-content:flex-start;padding:5px 7px;
+  background:linear-gradient(180deg,rgba(20,30,62,.9),rgba(8,13,30,.95));
+  border:1px solid color-mix(in srgb,var(--pc) calc(30% + var(--pl)*60%),transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 calc(var(--pl)*22px) -4px var(--pc);color:var(--text)}
+.pad .core{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--pc) calc(var(--pl)*85%),transparent) 0,color-mix(in srgb,var(--pc) calc(var(--pl)*28%),transparent) 38%,transparent 68%)}
+.pad .ring{position:absolute;left:50%;top:38%;width:46%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  border:1px solid color-mix(in srgb,var(--pc) calc(25% + var(--pl)*60%),transparent);box-shadow:0 0 calc(var(--pl)*12px) var(--pc),inset 0 0 calc(var(--pl)*10px) color-mix(in srgb,var(--pc) 60%,transparent)}
+.pad .ring::after{content:"";position:absolute;inset:32%;border-radius:50%;background:color-mix(in srgb,var(--pc) calc(30% + var(--pl)*70%),#fff calc(var(--pl)*25%));opacity:calc(.25 + var(--pl)*.75)}
+.pad .pl,.pad .pk{position:relative;font-weight:700;text-shadow:0 1px 3px #000,0 0 6px #000}
+.pad .pk{position:absolute;top:4px;right:7px}
+.pad .pl{font-size:10px;letter-spacing:.08em;color:var(--text)}
+.pad .pk{font-family:var(--font-num);font-size:10px;color:var(--text-2)}

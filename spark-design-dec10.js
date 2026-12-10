@@ -446,7 +446,10 @@ function labHost(){ return document.getElementById('sparkSoundLab'); }
 function labLaunch(){ var h=labHost(); return h&&h.shadowRoot&&h.shadowRoot.querySelector('.launch'); }
 function labSync(){ var h=labHost(); if(!h) return; var l=labLaunch(), open=!!(l&&l.getAttribute('aria-expanded')==='true');
   var narrow=window.innerWidth<=760||document.documentElement.getAttribute('data-sp-layout')==='mobile';
-  if(narrow&&!open) h.setAttribute('data-sp-labhide',''); else h.removeAttribute('data-sp-labhide'); }
+  /* also tuck it away while the Chord Player grid or the Octave Player is showing (it overlapped Oct 3 cells at 1440×900) */
+  var chordUI=false; try{ var cp=document.getElementById('sp2ChordPlayer'), op=document.getElementById('sp2OctPlayer');
+    chordUI=!!((cp&&!cp.hidden&&cp.getClientRects().length)||(op&&!op.hidden)); }catch(e){}
+  if((narrow||chordUI)&&!open) h.setAttribute('data-sp-labhide',''); else h.removeAttribute('data-sp-labhide'); }
 function labOpen(){ var h=labHost(), l=labLaunch(); if(!h||!l){ toast('Sound Lab is not on this page.'); return; } h.removeAttribute('data-sp-labhide'); if(l.getAttribute('aria-expanded')!=='true') l.click(); setTimeout(labSync,300); }
 setInterval(labSync,500); window.addEventListener('resize',labSync);
 /* drop 2 (blocker 2): the step card must never sit on the chord-wheel centre. If it does (any layout, forced or auto), it docks to the bottom edge, short enough to leave the wheel centre free. */
@@ -541,6 +544,8 @@ var KEYS_LIST=[
   ['Play / pause','Space'],['Record (counts you in)','R'],['Stop and go back to the start','B'],['Click track (metronome) on/off','M'],['Repeat (loop) on/off','C'],
   ['Add a track','I'],['New song guide','N'],['Simple / Pro','V'],['Undo','Ctrl/⌘ + Z'],['Redo','Ctrl/⌘ + Shift + Z  or  Ctrl + Y'],
   ['Play notes in the song key (musical typing)','A W S E D F T G Y H U J K'],['Octave down / up (musical typing)','Z / X'],['Drum pads 1–8 / 9–16','1–8 / Shift + 1–8'],
+  ['Duplicate the selected region in Arrange','Ctrl/⌘ + D'],['Loop the selected region (add one more repeat)','L'],
+  ['Chord Player grid: middle octave row (while the Chord Player is showing)','1–7'],['Chord Player grid: one octave above the middle row','Shift + 1–7'],['Chord Player grid: one octave below the middle row','Alt + 1–7'],['Octave Player (from a circle wedge): close','Esc'],['Chord Player: move the octave window down / up','Z / X'],
   ['This list','?'],['Close a window or card','Esc']
 ];
 function openKeys(){
@@ -933,7 +938,7 @@ function tagHooks(){
     document.querySelectorAll('#sp2Panel [data-sp2="rec"],#sp2Nav [data-nav="rec"]').forEach(function(el){ var n=rec?'record-stop':'record-start'; if(el.getAttribute('data-spark-step')!==n) el.setAttribute('data-spark-step',n); });
     /* values for chooser hooks */
     [['data-wstyle'],['data-wmode'],['data-wvoice'],['data-wlen'],['data-kroot'],['data-lay']].forEach(function(a){ document.querySelectorAll('['+a[0]+']').forEach(function(el){ var v=el.getAttribute(a[0]); if(el.getAttribute('data-spark-value')!==v) el.setAttribute('data-spark-value',v); }); });
-    document.documentElement.setAttribute('data-spark-layout',LAYOUT.layout||'');
+    document.documentElement.setAttribute('data-sp-layout',LAYOUT||(window.sparkLayout&&window.sparkLayout.layout)||''); /* r3 fix: LAYOUT is a string here */ document.documentElement.removeAttribute('data-spark-layout');
     document.documentElement.setAttribute('data-spark-guide',(G.exported?'exported':G.arranged?'arranged':G.recorded?'recorded':G.played?'played':G.started?'started':'new'));
   }catch(e){}
 }
@@ -953,4 +958,485 @@ setInterval(function(){
 window.matchMedia('(max-width:900px)').addEventListener&&window.matchMedia('(max-width:900px)').addEventListener('change',function(){ placeStepBar(); deskChords(); });
 window.sparkDesignDec10={ version:VERSION, layout:LAYOUT, mode:mode, setMode:setMode, openWizard:openWizard, createSong:createSong, openPanel:openPanel, openSettings:openSettings, openKeys:openKeys,
   undo:undo, redo:redo, projectApi:projApi, saveProject:projSave, openProject:projOpen, history:function(){ return {undo:H.u.length,redo:H.r.length}; }, showError:showError, guide:function(){ return JSON.parse(JSON.stringify(G)); }, steps:STEPS };
+/* =========================================================================================
+   DROP 2 — CHORD PLAYER (Trevor, Dec 10: "Create a chord player that shows chords in the key of
+   song and they can play different octaves of the chord so there's circle or toggle to chord player")
+   A segmented Circle | Chords toggle at the wheel. Circle = Muse's wheel, untouched.
+   Chords = 7 diatonic pads of the song key + a global octave. Pads play through SparkKeys.noteOn/noteOff,
+   the same door the wheel's centre tap uses, so recording into Arrange captures them the same way.
+   Choice saved on this device: localStorage "sparkChordViewV1" (circle|chords).
+   ========================================================================================= */
+var CV_KEY='sparkChordViewV1', cvView='circle', cvOct=4;   /* 5-octave grid: cvOct = middle row; visible rows = cvOct+2 … cvOct-2 (default 6 5 4 3 2); rows kept in 1..7 -> cvOct 3..5 */
+try{ var cvS=localStorage.getItem(CV_KEY); if(cvS==='chords'||cvS==='circle') cvView=cvS; }catch(e){}
+var CV_MAJ_STEPS=[0,2,4,5,7,9,11], CV_MIN_STEPS=[0,2,3,5,7,8,10];
+var CV_ROM_MAJ=['I','ii','iii','IV','V','vi','vii\u00b0'], CV_ROM_MIN=['i','ii\u00b0','III','iv','v','VI','VII'];
+var CV_SHARP=['C','C\u266f','D','D\u266f','E','F','F\u266f','G','G\u266f','A','A\u266f','B'], CV_FLAT=['C','D\u266d','D','E\u266d','E','F','G\u266d','G','A\u266d','A','B\u266d','B'];
+var CV_HUES=['#D4AF37','#22D3EE','#A78BFA','#34D399','#FB7185','#FB923C','#60A5FA'];
+function cvKey(){ try{ var k=window.SparkKeys&&SparkKeys.getSongKey&&SparkKeys.getSongKey(); if(k) return {root:((k.root%12)+12)%12, mode:k.mode==='minor'?'minor':'major', sf:k.sf}; }catch(e){}
+  try{ var P=lab().getP(); return {root:((P.key%12)+12)%12, mode:P.scale==='Natural Minor'?'minor':'major'}; }catch(e){} return {root:0,mode:'major'}; }
+function cvChords(){
+  var K=cvKey(), minor=K.mode==='minor', steps=minor?CV_MIN_STEPS:CV_MAJ_STEPS;
+  var flats=minor?[0,2,3,5,7,8,10].indexOf(K.root)>=0:[0,5,10,3,8,1].indexOf(K.root)>=0;   /* flat spelling: major F B♭ E♭ A♭ D♭; minor D G C F B♭ E♭ */
+  var names=flats?CV_FLAT:CV_SHARP, out=[];
+  for(var i=0;i<7;i++){
+    var r=(K.root+steps[i])%12, third=(K.root+steps[(i+2)%7])%12, fifth=(K.root+steps[(i+4)%7])%12;
+    var t3=((third-r)+12)%12, t5=((fifth-r)+12)%12, q=t3===3?(t5===6?'dim':'min'):'maj';
+    out.push({root:r, name:names[r]+(q==='min'?'m':q==='dim'?'\u00b0':''), roman:(minor?CV_ROM_MIN:CV_ROM_MAJ)[i], q:q, iv:[0,t3,t5], hue:CV_HUES[i]});
+  }
+  return out;
+}
+function cvNotes(ch,oct){ var base=12*((oct==null?cvOct:oct)+1)+ch.root; return ch.iv.map(function(x){ return base+x; }); }
+var cvHeld={};
+function cvPlay(i,btn,oct){
+  var ch=cvChords()[i]; if(!ch||!window.SparkKeys) return;
+  var ns=cvNotes(ch,oct); cvHeld[i]=ns;
+  ns.forEach(function(n){ try{ SparkKeys.noteOn(n); }catch(e){} });   /* all chord tones start together so their recorded lengths match the hold */
+  if(btn) btn.classList.add('on');
+}
+function cvStop(i,btn){
+  var ns=cvHeld[i]; if(ns){ delete cvHeld[i]; ns.forEach(function(n){ try{ SparkKeys.noteOff(n); }catch(e){} }); }   /* hold-length: note-off right at release, so the recorder stores the real hold */
+  if(btn) btn.classList.remove('on');
+}
+function cvSetOct(d){ cvOct=Math.max(3,Math.min(5,cvOct+d)); cvRenderPads(); }
+function cvApplyView(){
+  var host=$('sdChordHost'), grid=$('sdChordGrid'), seg=$('sp2ChordSeg'), pl=$('sp2ChordPlayer'); if(!host||!grid) return;
+  if(!seg){
+    seg=document.createElement('div'); seg.id='sp2ChordSeg'; seg.className='sp2-seg sp2-cvseg'; seg.setAttribute('role','group'); seg.setAttribute('aria-label','Circle or Chord Player');
+    seg.setAttribute('data-spark-step','chord-mode-toggle');
+    seg.innerHTML='<button type="button" data-cv="circle" aria-pressed="true">Circle</button><button type="button" data-cv="chords" aria-pressed="false">Chords</button>';
+    host.insertBefore(seg,grid);
+    seg.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-cv]'); if(!b) return; cvView=b.getAttribute('data-cv'); try{ localStorage.setItem(CV_KEY,cvView); }catch(x){} cvApplyView(); });
+  }
+  if(!pl){ pl=document.createElement('div'); pl.id='sp2ChordPlayer'; pl.setAttribute('role','group'); pl.setAttribute('aria-label','Chord Player'); host.insertBefore(pl,grid.nextSibling);
+    pl.addEventListener('pointerdown',function(e){ var b=e.target.closest&&e.target.closest('[data-pad]'); if(!b) return; e.preventDefault(); var i=+b.getAttribute('data-pad'); cvPlay(i,b,+b.getAttribute('data-oct-row')); try{ b.setPointerCapture(e.pointerId); }catch(x){} });
+    ['pointerup','pointercancel','lostpointercapture'].forEach(function(t){ pl.addEventListener(t,function(e){ var b=e.target.closest&&e.target.closest('[data-pad]'); if(b) cvStop(+b.getAttribute('data-pad'),b); }); });
+    pl.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-oct]'); if(!b) return; cvSetOct(+b.getAttribute('data-oct')); });
+    pl.addEventListener('keydown',function(e){ if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-pad]')){ e.preventDefault(); var i=+e.target.getAttribute('data-pad'); cvPlay(i,e.target); setTimeout(function(){ cvStop(i,e.target); },600); } });
+  }
+  var chords=cvView==='chords';
+  grid.hidden=chords; pl.hidden=!chords;
+  /* the explanatory lines about the wheel ("Outer ring: major…", music theory) belong to the Circle view */
+  [].forEach.call(host.children,function(c){ if(c!==seg&&c!==grid&&c!==pl&&c.tagName==='P') c.hidden=chords; });
+  var bar=grid.querySelector(':scope > div'); if(bar) bar.hidden=chords;
+  seg.querySelectorAll('[data-cv]').forEach(function(b){ var on=b.getAttribute('data-cv')===cvView; b.setAttribute('aria-pressed',String(on)); b.classList.toggle('on',on); });
+  if(chords) cvRenderPads();
+}
+function cvCell(c,i,oct,mid){
+  var tint=oct>cvOct?' sp2-cvhi':oct<cvOct?' sp2-cvlo':'';
+  return '<button type="button" class="sp2-cvpad'+tint+'" data-pad="'+i+'" data-oct-row="'+oct+'" data-spark-step="chord-cell-'+oct+'-'+(i+1)+'"'+
+    (mid?' data-spark-alias="chord-pad-'+(i+1)+'"':'')+
+    ' style="--hue:'+c.hue+'" aria-label="'+esc(c.name)+' chord, '+esc(c.roman)+', octave '+oct+'"><b>'+esc(c.name)+'</b><small>'+esc(c.roman)+'</small></button>';
+}
+function cvRenderPads(){
+  var pl=$('sp2ChordPlayer'); if(!pl||pl.hidden) return;
+  var K=cvKey(), ch=cvChords(), keyName=(K.sf<0?CV_FLAT:CV_SHARP)[K.root];
+  var sig=JSON.stringify([K,cvOct]); if(pl.getAttribute('data-sig')===sig) return; pl.setAttribute('data-sig',sig);
+  var rows=[cvOct+2,cvOct+1,cvOct,cvOct-1,cvOct-2], html='';
+  html+='<div class="sp2-cvtop"><span class="sp2-cvkey">Key of <b>'+esc(keyName)+' '+(K.mode==='minor'?'minor':'major')+'</b></span>'+
+    '<div class="sp2-cvoct" role="group" aria-label="Octave window"><button type="button" data-oct="-1" data-spark-step="octave-down" aria-label="Octave window down"'+(cvOct<=3?' disabled':'')+'>\u2212</button><output aria-live="polite">Oct '+cvOct+'</output><button type="button" data-oct="1" data-spark-step="octave-up" aria-label="Octave window up"'+(cvOct>=5?' disabled':'')+'>+</button></div></div>';
+  html+='<div class="sp2-cvgrid" role="grid" aria-label="Chord grid: chords of the key across, octaves down">';
+  html+='<div class="sp2-cvcorner" aria-hidden="true"></div>'+ch.map(function(c,i){ return '<div class="sp2-cvhead" style="--hue:'+c.hue+'" role="columnheader"><b>'+esc(c.name)+'</b><small>'+esc(c.roman)+'</small></div>'; }).join('');
+  rows.forEach(function(oct){
+    var mid=oct===cvOct;
+    html+='<div class="sp2-cvrowlab'+(mid?' mid':'')+'" role="rowheader">Oct '+oct+'</div>';
+    html+=ch.map(function(c,i){ return cvCell(c,i,oct,mid); }).join('');
+  });
+  html+='</div>';
+  html+='<p class="sp2-cvhint">Tap a cell to play that chord in that octave. Keys 1\u20137 play the middle row \u00b7 Shift + 1\u20137 one octave up \u00b7 Alt + 1\u20137 one octave down \u00b7 Z / X move the octave window.</p>';
+  pl.innerHTML=html;
+}
+/* keep the toggle in place and follow key changes */
+setInterval(function(){ var host=$('sdChordHost'); if(!host) return; if(!$('sp2ChordSeg')||!$('sp2ChordPlayer')) cvApplyView(); else if(cvView==='chords') cvRenderPads(); },400);
+/* keyboard: 1–7 play pads, Z / X change octave — only while the Chord Player is showing, never while typing */
+function cvTyping(t){ if(!t) return false; var g=t.tagName; if(g==='TEXTAREA'||g==='SELECT') return true; if(g==='INPUT'){ var ty=(t.type||'text').toLowerCase(); return ['button','checkbox','radio','range','file','submit','reset','color'].indexOf(ty)<0; } return t.isContentEditable===true; }
+function cvShowing(){ var pl=$('sp2ChordPlayer'), host=$('sdChordHost'); return !!(pl&&!pl.hidden&&host&&!host.hidden&&pl.getClientRects().length); }
+var cvKeyCell={};   /* keyboard key -> cell button being held */
+function cvDigit(e){ var m=/^(?:Digit|Numpad)([1-7])$/.exec(e.code||''); if(m) return +m[1]; var k=(e.key||''); return /^[1-7]$/.test(k)?+k:0; }
+document.addEventListener('keydown',function(e){
+  if(!cvShowing()||cvTyping(e.target)||e.ctrlKey||e.metaKey) return;
+  var k=(e.key||'').toLowerCase(), d=cvDigit(e);
+  if(d&&!(e.shiftKey&&e.altKey)){
+    e.preventDefault(); e.stopPropagation(); if(e.repeat) return;
+    var oct=e.shiftKey?cvOct+1:e.altKey?cvOct-1:cvOct, i=d-1;
+    var btn=$('sp2ChordPlayer').querySelector('.sp2-cvpad[data-pad="'+i+'"][data-oct-row="'+oct+'"]');
+    cvKeyCell[d]=btn; cvPlay(i,btn,oct); return;
+  }
+  if((k==='z'||k==='x')&&!e.shiftKey&&!e.altKey){ e.preventDefault(); e.stopPropagation(); if(e.repeat) return; cvSetOct(k==='z'?-1:1); }
+},true);
+document.addEventListener('keyup',function(e){
+  var d=cvDigit(e); if(!d) return; var btn=cvKeyCell[d];
+  if(btn!==undefined){ delete cvKeyCell[d]; cvStop(d-1,btn); }
+},true);
+/* =========================================================================================
+   DROP 2 — REGION DUPLICATE / LOOP in Arrange (Trevor, Dec 10: "Make it so they can duplicate
+   region or loop region by click"). Production layers only: a region is a run of bars with notes
+   (Muse's clips, tr.sdSplits). Duplicate copies the region's notes (and its inner split points)
+   to the next free spot after it, on a bar boundary, on the same track. Loop = one more copy per tap.
+   Copies are real notes in the track, so undo/redo (the history watcher), save and reload keep them.
+   The song length is never changed: if there is no free spot before the end of the song, nothing is
+   copied and a message says so. Jam loops (16 steps) and audio takes are not supported (message).
+   ========================================================================================= */
+var rgBar=null, rgSelKey=null;
+function rgRow(key){ try{ var rs=SD.rows(); for(var i=0;i<rs.length;i++) if(SD.rowKey(rs[i])===key) return rs[i]; }catch(e){} return null; }
+function rgSel(){ try{ var s=SD.sel; if(!s||!s.rowKey) return null; var r=rgRow(s.rowKey); if(!r) return null; return {r:r,a:s.a,b:s.b}; }catch(e){ return null; } }
+function rgClipEl(s){ var els=document.querySelectorAll('.lane .clip:not(.ghost)'); for(var i=0;i<els.length;i++){ var e=els[i]; if(e.getAttribute('data-row')===SD.rowKey(s.r)&&+e.getAttribute('data-a')===s.a&&+e.getAttribute('data-b')===s.b) return e; } return null; }
+function rgGridDrums(tr,kind){ return tr.role==='drums'&&kind==='jam'&&tr.drums; }
+/* notes of a track as {s, put(shift)} list */
+function rgNotes(tr){
+  var out=[];
+  if(tr.role==='drums'&&tr.drums){ Object.keys(tr.drums).forEach(function(row){ (tr.drums[row]||[]).forEach(function(v,i){ if(typeof v==='number') out.push({s:v,row:row}); }); }); }
+  (tr.events||[]).forEach(function(e){ out.push({s:e.step,ev:e}); });
+  return out;
+}
+function rgOccupied(tr,a,b){ return rgNotes(tr).some(function(n){ return n.s>=a&&n.s<b; }); }
+function rgCopy(tr,a,b,d){
+  if(tr.role==='drums'&&tr.drums){ Object.keys(tr.drums).forEach(function(row){ var arr=tr.drums[row]||[]; var add=arr.filter(function(v){ return typeof v==='number'&&v>=a&&v<b; }).map(function(v){ return v+d; }); if(add.length) tr.drums[row]=arr.concat(add).sort(function(x,y){ return x-y; }); }); }
+  if(tr.events){ var add=tr.events.filter(function(e){ return e.step>=a&&e.step<b; }).map(function(e){ var c=JSON.parse(JSON.stringify(e)); c.step=e.step+d; return c; }); tr.events=tr.events.concat(add).sort(function(x,y){ return x.step-y.step||x.midi-y.midi; }); }
+  if(Array.isArray(tr.sdSplits)){ var sp=tr.sdSplits.filter(function(s){ return s>a&&s<b; }).map(function(s){ return s+d; }); sp.forEach(function(s){ if(tr.sdSplits.indexOf(s)<0) tr.sdSplits.push(s); }); }
+}
+function rgDo(what){
+  var s=rgSel(); if(!s){ toast('Tap a region in Arrange first.'); return false; }
+  if(s.r.kind!=='prod'){ toast(s.r.kind==='audio'?'Audio takes can’t be duplicated here yet.':'The jam is a one-bar loop, so it already repeats. Duplicate and Loop work on the song’s regions in Arrange.'); return false; }
+  var tr=s.r.tr, len=s.b-s.a, total=SD.totalSteps();
+  var t=Math.ceil(s.b/16)*16;                       /* next bar boundary after the region */
+  while(t+len<=total && rgOccupied(tr,t,t+len)) t+=16;
+  if(t+len>total){ toast('No room after this region before the end of the song. Nothing was changed.'); return false; }
+  rgCopy(tr,s.a,s.b,t-s.a);
+  /* keep the two copies as separate regions */
+  if(!Array.isArray(tr.sdSplits)) tr.sdSplits=[];
+  [t,t+len].forEach(function(x){ if(x>0&&x<total&&tr.sdSplits.indexOf(x)<0) tr.sdSplits.push(x); });
+  SD.sel={rowKey:SD.rowKey(s.r),a:t,b:t+len};
+  try{ lab().saveProj(); }catch(e){}
+  try{ SD.renderArrange(); }catch(e){}
+  toast((what==='loop'?'🔁 Loop: one more repeat':'⧉ Duplicated')+' of '+s.r.name+' at bar '+(Math.floor(t/16)+1)+'.');
+  setTimeout(rgPlace,60);
+  return true;
+}
+function rgEnsureBar(){
+  if(rgBar) return rgBar;
+  rgBar=document.createElement('div'); rgBar.id='sp2RegionBar'; rgBar.setAttribute('role','toolbar'); rgBar.setAttribute('aria-label','Region actions'); rgBar.hidden=true;
+  rgBar.innerHTML='<button type="button" data-rg="dup" data-spark-step="region-duplicate" aria-label="Duplicate this region" title="Duplicate (Ctrl/⌘ + D)"><span aria-hidden="true">⧉</span> Duplicate</button>'+
+    '<button type="button" data-rg="loop" data-spark-step="region-loop" aria-label="Loop this region: add one more repeat" title="Loop: add one more repeat (L)"><span aria-hidden="true">🔁</span> Loop</button>';
+  document.body.appendChild(rgBar);
+  rgBar.addEventListener('pointerdown',function(e){ e.stopPropagation(); });
+  rgBar.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-rg]'); if(!b) return; rgDo(b.getAttribute('data-rg')==='dup'?'dup':'loop'); });
+  return rgBar;
+}
+function rgArrangeVisible(){ try{ var l=document.querySelector('.lane'); return !!(l&&l.getClientRects().length); }catch(e){ return false; } }
+function rgPlace(){
+  var bar=rgEnsureBar(), s=rgSel();
+  var el=s&&rgArrangeVisible()?rgClipEl(s):null;
+  if(!el){ bar.hidden=true; rgSelKey=null; document.querySelectorAll('.clip.sp2-rsel').forEach(function(c){ c.classList.remove('sp2-rsel'); }); return; }
+  document.querySelectorAll('.clip.sp2-rsel').forEach(function(c){ if(c!==el) c.classList.remove('sp2-rsel'); });
+  el.classList.add('sp2-rsel');
+  if(!el.getAttribute('data-spark-step')) el.setAttribute('data-spark-step','region-select');
+  bar.hidden=false;
+  var r=el.getBoundingClientRect(), bw=bar.offsetWidth||230, bh=bar.offsetHeight||48;
+  var x=Math.max(6,Math.min(window.innerWidth-bw-6,r.left));
+  var y=r.top-bh-6; if(y<6) y=r.bottom+6;
+  if(y+bh>window.innerHeight-6) y=Math.max(6,window.innerHeight-bh-6);
+  bar.style.left=Math.round(x)+'px'; bar.style.top=Math.round(y)+'px';
+}
+setInterval(rgPlace,300);
+window.addEventListener('scroll',rgPlace,true); window.addEventListener('resize',rgPlace);
+/* keyboard: Ctrl/⌘+D duplicate, L loop — desktop, never while typing */
+function rgTyping(t){ if(!t) return false; var g=t.tagName; if(g==='TEXTAREA'||g==='SELECT') return true; if(g==='INPUT'){ var ty=(t.type||'text').toLowerCase(); return ['button','checkbox','radio','range','file','submit','reset','color'].indexOf(ty)<0; } return t.isContentEditable===true; }
+document.addEventListener('keydown',function(e){
+  if(rgTyping(e.target)||e.altKey) return;
+  var k=(e.key||'').toLowerCase();
+  if(k==='d'&&(e.ctrlKey||e.metaKey)&&!e.shiftKey){ if(!rgSel()||!rgArrangeVisible()) return; e.preventDefault(); e.stopPropagation(); rgDo('dup'); }
+  else if(k==='l'&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){ if(!rgSel()||!rgArrangeVisible()) return; e.preventDefault(); e.stopPropagation(); rgDo('loop'); }
+},true);
+/* =========================================================================================
+   DROP 2 — SECTIONS + MULTI-REGION RECORDING (Trevor, Dec 10: "Make it so when recording it can
+   record multiple regions and sections").
+   Sections: a marker row at the top of Arrange (data-spark-step="section-row"). The defaults are the
+   song's own SONG.sections (Intro, Verse, Chorus, …; saved inside prod.sections of galaSparkDJV1, an
+   existing field). Songs with no sections (jam) get Intro, Verse, Chorus, Bridge, Outro, kept on this
+   device under localStorage "sparkSectionsV1" (no project-format change). Add / rename from the row.
+   Tapping a marker moves the edit cursor (record-start position) to the section start.
+   Multi-region recording: each Record pass compiles (Muse's SD.compileTake, unchanged) and is then
+   moved so it starts at the record-start position. A pass never replaces earlier notes: if it would
+   overlap music already on the target layer, it goes to a new lane (a copy of that layer) instead.
+   ========================================================================================= */
+var SEC_DEF=[{name:'Intro',bars:4},{name:'Verse',bars:8},{name:'Chorus',bars:8},{name:'Bridge',bars:8},{name:'Outro',bars:4}];
+var SEC_LOCAL='sparkSectionsV1';
+function secSong(){ try{ var s=SD.song(); return (SD.viewKind()==='prod'&&s&&Array.isArray(s.tracks))?s:null; }catch(e){ return null; } }
+function secList(){
+  var s=secSong();
+  if(s){ if(!Array.isArray(s.sections)||!s.sections.length) s.sections=JSON.parse(JSON.stringify(SEC_DEF)); return s.sections; }
+  try{ var v=JSON.parse(localStorage.getItem(SEC_LOCAL)||'null'); if(Array.isArray(v)&&v.length) return v; }catch(e){}
+  return JSON.parse(JSON.stringify(SEC_DEF));
+}
+function secSave(list){ var s=secSong(); if(s){ s.sections=list; try{ lab().saveProj(); }catch(e){} } else { try{ localStorage.setItem(SEC_LOCAL,JSON.stringify(list)); }catch(e){} } try{ SD.renderArrange(); }catch(e){} }
+function secStarts(list){ var out=[],off=0; list.forEach(function(x){ out.push(off); off+=(x.bars||0)*16; }); return out; }
+var secRow=null, secSel=-1;
+function secEnsureRow(){
+  var ru=document.getElementById('sdRuler'); if(!ru) return null;
+  if(secRow&&secRow.parentNode===ru.parentNode) return secRow;
+  secRow=document.createElement('div'); secRow.id='sp2SecRow'; secRow.setAttribute('data-spark-step','section-row'); secRow.setAttribute('role','toolbar'); secRow.setAttribute('aria-label','Song sections');
+  ru.parentNode.insertBefore(secRow,ru);
+  secRow.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('button'); if(!b) return;
+    if(b.hasAttribute('data-sec-add')){ secAdd(); return; }
+    if(b.hasAttribute('data-sec-rename')){ secRename(); return; }
+    var i=+b.getAttribute('data-sec'); secSelect(i);
+  });
+  return secRow;
+}
+function secSelect(i){
+  var list=secList(), st=secStarts(list); if(i<0||i>=list.length) return;
+  secSel=i; SD.cursor=st[i];
+  try{ var rs=document.getElementById('sdRulerScroll'); if(rs) rs.scrollLeft=Math.max(0,st[i]/16*SD.ppb-40); }catch(e){}
+  secRender(true);
+  toast('▶ '+list[i].name+' — recording starts at bar '+(Math.floor(st[i]/16)+1)+'.');
+}
+function secAdd(){
+  var list=secList().slice(); var name=prompt('Name the new section','Section '+(list.length+1)); if(name==null) return; name=String(name).trim().slice(0,24)||('Section '+(list.length+1));
+  list.push({name:name,bars:4}); secSave(list); secRender(true);
+}
+function secRename(){
+  var list=secList().slice(); if(secSel<0||secSel>=list.length){ toast('Tap a section first, then Rename.'); return; }
+  var name=prompt('Rename section',list[secSel].name); if(name==null) return; name=String(name).trim().slice(0,24); if(!name) return;
+  list[secSel]=Object.assign({},list[secSel],{name:name}); secSave(list); secRender(true);
+}
+function secRender(force){
+  var row=secEnsureRow(); if(!row) return;
+  var list=secList(), st=secStarts(list), ppb=SD.ppb||50;
+  var sig=JSON.stringify([list,secSel,ppb]); if(!force&&row.getAttribute('data-sig')===sig) return; row.setAttribute('data-sig',sig);
+  row.style.width=(Math.max(SD.totalBars()+4,1)*ppb+200)+'px';
+  row.innerHTML=list.map(function(x,i){ var a=st[i], w=Math.max(44,(x.bars||4)*ppb-4); return '<button type="button" class="sp2-sec'+(i===secSel?' on':'')+'" data-sec="'+i+'" data-spark-step="section-select" data-spark-value="'+i+'" style="left:'+(a/16*ppb)+'px;width:'+w+'px" aria-pressed="'+(i===secSel)+'" aria-label="Section '+esc(x.name)+', starts at bar '+(Math.floor(a/16)+1)+'" title="'+esc(x.name)+'"><span>'+esc(x.name)+'</span></button>'; }).join('')+
+    '<span class="sp2-secbtns" style="left:'+((st[list.length-1]+(list[list.length-1].bars||4)*16)/16*ppb+4)+'px"><button type="button" data-sec-add data-spark-step="section-add" aria-label="Add a section">＋ Add</button><button type="button" data-sec-rename aria-label="Rename the selected section">Rename</button></span>';
+}
+setInterval(function(){ try{ secRender(false); }catch(e){} },500);
+
+/* ---------- multi-region recording ---------- */
+var mrStart=null, mrBefore=null;
+function mrPos(){
+  try{
+    var playing=SD.anyPlaying&&SD.anyPlaying();
+    if(playing&&SD.viewKind()==='prod'&&lab().getSongStep) return Math.max(0,Math.round(lab().getSongStep()));
+  }catch(e){}
+  return Math.max(0,Math.round(SD.cursor||0));
+}
+function mrSnapTracks(){ try{ var s=SD.song(); return s&&s.tracks?JSON.stringify(s.tracks):null; }catch(e){ return null; } }
+function mrHook(){
+  var R=window.SparkKeys&&SparkKeys.recorder; if(!R||R.__sp2mr) return;
+  R.__sp2mr=true;
+  var os=R.start;
+  R.start=function(){ mrStart=mrPos(); mrBefore=mrSnapTracks(); return os.apply(this,arguments); };
+  if(typeof SD.compileTake==='function'&&!SD.__sp2mrC){
+    SD.__sp2mrC=true; var oc=SD.compileTake;
+    SD.compileTake=function(){
+      var before=mrBefore, start=mrStart; mrBefore=null;
+      var songBefore=null; try{ songBefore=before?JSON.parse(before):null; }catch(e){}
+      var n=oc.apply(this,arguments);
+      try{ if(n>0&&songBefore&&start!=null) mrPlace(songBefore,start); }catch(e){ console.warn('multi-region',e); }
+      return n;
+    };
+  }
+}
+setInterval(mrHook,300);
+function mrKey(o){ return JSON.stringify(o); }
+function mrPlace(beforeTracks,start){
+  var s=SD.song(); if(!s||!s.tracks||SD.viewKind()!=='prod') return;   /* jam is a one-bar loop: nothing to place along the song */
+  var total=SD.totalSteps();
+  start=Math.max(0,Math.min(start,total-1));
+  /* find the layer that received new notes/hits */
+  var idx=-1, addedEv=[], addedDr={};
+  for(var i=0;i<s.tracks.length;i++){
+    var now=s.tracks[i], was=beforeTracks[i]; if(!was) continue;
+    if(now.events){ var cnt={}; (was.events||[]).forEach(function(e){ var k=e.step+':'+e.midi; cnt[k]=(cnt[k]||0)+1; });
+      now.events.forEach(function(e){ var k=e.step+':'+e.midi; if(cnt[k]>0) cnt[k]--; else addedEv.push(e); }); }
+    if(now.role==='drums'&&now.drums){ Object.keys(now.drums).forEach(function(r){ var c={}; ((was.drums||{})[r]||[]).forEach(function(v){ c[v]=(c[v]||0)+1; }); var add=[]; (now.drums[r]||[]).forEach(function(v){ if(c[v]>0) c[v]--; else add.push(v); }); if(add.length) addedDr[r]=add; }); }
+    if(addedEv.length||Object.keys(addedDr).length){ idx=i; break; }
+    addedEv=[]; addedDr={};
+  }
+  if(idx<0) return;
+  var tr=s.tracks[idx];
+  var steps=addedEv.map(function(e){ return e.step; }); Object.keys(addedDr).forEach(function(r){ steps=steps.concat(addedDr[r]); });
+  var lo=Math.min.apply(null,steps), hi=Math.max.apply(null,steps)+1;
+  var shift=start-lo; if(start+ (hi-lo) > total) shift=Math.max(-lo,total-(hi));   /* keep inside the song */
+  var na=lo+shift, nb=hi+shift;
+  /* overlap with music that was already on this layer? -> new lane */
+  var overlap=false;
+  var wasT=beforeTracks[idx];
+  (wasT.events||[]).forEach(function(e){ if(e.step>=na&&e.step<nb) overlap=true; });
+  if(wasT.drums) Object.keys(wasT.drums).forEach(function(r){ (wasT.drums[r]||[]).forEach(function(v){ if(v>=na&&v<nb) overlap=true; }); });
+  var dest=tr, destIdx=idx;
+  if(overlap){
+    var nt={inst:tr.inst, role:tr.role, vol:tr.vol, mute:false, solo:false, label:(tr.label||tr.inst||'Layer')+' take', events:[], drums:(tr.role==='drums'&&tr.drums)?{}:null};
+    try{ if(tr.eq) nt.eq=JSON.parse(JSON.stringify(tr.eq)); if(tr.fx) nt.fx=JSON.parse(JSON.stringify(tr.fx)); }catch(e){}
+    if(nt.drums) Object.keys(tr.drums).forEach(function(r){ nt.drums[r]=[]; });
+    /* pull the added notes back out of the original layer */
+    if(tr.events) tr.events=tr.events.filter(function(e){ return addedEv.indexOf(e)<0; });
+    Object.keys(addedDr).forEach(function(r){ var rm=addedDr[r].slice(); tr.drums[r]=(tr.drums[r]||[]).filter(function(v){ var k=rm.indexOf(v); if(k>=0){ rm.splice(k,1); return false; } return true; }); });
+    s.tracks.splice(idx+1,0,nt); dest=nt; destIdx=idx+1;
+    if(!dest.events) dest.events=[];
+  }
+  if(overlap){
+    addedEv.forEach(function(e){ var c=JSON.parse(JSON.stringify(e)); c.step=e.step+shift; dest.events.push(c); });
+    Object.keys(addedDr).forEach(function(r){ if(!dest.drums) dest.drums={}; dest.drums[r]=(dest.drums[r]||[]).concat(addedDr[r].map(function(v){ return v+shift; })); });
+  } else if(shift){
+    addedEv.forEach(function(e){ e.step+=shift; });
+    Object.keys(addedDr).forEach(function(r){ var mv=addedDr[r]; tr.drums[r]=(tr.drums[r]||[]).map(function(v){ var k=mv.indexOf(v); if(k>=0){ mv.splice(k,1); return v+shift; } return v; }); });
+  }
+  /* mark the take as its own region */
+  if(!Array.isArray(dest.sdSplits)) dest.sdSplits=[];
+  [Math.floor(na/16)*16, Math.ceil(nb/16)*16].forEach(function(x){ if(x>0&&x<total&&dest.sdSplits.indexOf(x)<0) dest.sdSplits.push(x); });
+  if(dest.events) dest.events.sort(function(a,b){ return a.step-b.step||a.midi-b.midi; });
+  try{ lab().saveProj(); }catch(e){}
+  try{ SD.renderArrange(); }catch(e){}
+  if(overlap||shift) toast('🎼 Take placed at bar '+(Math.floor(na/16)+1)+(overlap?' on a new lane (it overlapped music already there).':'.'));
+}
+/* region-count readout for tests */
+function mrRegionCount(){ var n=0; try{ SD.rows().forEach(function(r){ if(r.kind!=='audio') n+=SD.clipsFor(r).length; }); }catch(e){} return n; }
+
+window.sparkDesignDec10.regionCount=mrRegionCount;
+window.sparkDesignDec10.sections=secList;
+/* =========================================================================================
+   DROP 2 — OCTAVE PLAYER from the circle (Trevor, Dec 10: "Can you do 5 octaves and do it so they
+   can select the chord from the circle an it opens into octave chord player").
+   Circle mode: a wedge tap still plays exactly as Muse built it (we only listen, bubble phase, after
+   Muse's own pointerdown). The same tap opens the Octave Player for that chord: beside the wheel on
+   desktop, a bottom sheet in the thumb zone on phones. 5 octave buttons (Oct 6 … Oct 2 by default,
+   following the grid's 5-row window), ✕ close (≥44px), Esc closes, "Show all chords" → Chords grid
+   with that chord's column highlighted. Buttons play through SparkKeys.noteOn/noteOff — the wheel's path.
+   Hooks: octave-player, octave-player-close, octave-btn-{oct}.
+   ========================================================================================= */
+var opPanel=null, opChord=null, opHeld=null;
+function opRoman(ch){
+  try{ var list=cvChords(); for(var i=0;i<list.length;i++){ var c=list[i];
+    if(c.root===ch.root&&((c.q==='min')===(ch.q==='min'))&&((c.q==='dim')===(ch.q==='dim'))) return {roman:c.roman,deg:i+1}; } }catch(e){}
+  return {roman:'',deg:0};
+}
+var OP_PC={'C':0,'D':2,'E':4,'F':5,'G':7,'A':9,'B':11};
+function opPcOf(nm){ var m=/^([A-G])([\u266f\u266d]?)/.exec(nm||''); if(!m) return null; var p=OP_PC[m[1]]; if(m[2]==='\u266f') p++; if(m[2]==='\u266d') p--; return (p+12)%12; }
+function opFromWheel(path){
+  /* Muse keeps the selected wheel chord private (cpSel is inside its own closure), so read the wedge we
+     listened to: its label text (next <text>) and the centre's note names (Muse writes them on the press). */
+  var tx=path&&path.nextElementSibling&&path.nextElementSibling.tagName==='text'?path.nextElementSibling.textContent.trim():'';
+  var grid=$('sdChordGrid'), svg=grid&&grid.querySelector('svg');
+  var texts=svg?[...svg.querySelectorAll('text')]:[];
+  var notesTxt='';
+  texts.forEach(function(t){ if(t.getAttribute('y')==='192') notesTxt=t.textContent||''; });   /* Muse's centre notes line sits at y = cy + 22 */
+  var cn=notesTxt.split('\u00b7').map(function(x){ return x.trim(); }).filter(Boolean);
+  var root=opPcOf(tx); if(root==null&&cn.length) root=opPcOf(cn[0]);
+  if(root==null) return null;
+  var seventh=/7$/.test(tx);
+  var label=tx.replace(/7$/,'');
+  var pcs=cn.map(opPcOf).filter(function(x){ return x!=null; });
+  var iv=[0,4,7];
+  if(pcs.length>=3){ var t3=((pcs[1]-root)+12)%12, t5=((pcs[2]-root)+12)%12; if(t3===3||t3===4) iv=[0,t3,t5===6?6:7]; }
+  else if(/m$/.test(label)) iv=[0,3,7]; else if(/\u00b0$/.test(label)) iv=[0,3,6];
+  var q=iv[1]===3?(iv[2]===6?'dim':'min'):'maj';
+  var hue='#D4AF37'; try{ var l=cvChords(); for(var k=0;k<l.length;k++) if(l[k].root===root) hue=l[k].hue; }catch(e){}
+  return {root:root,q:q,name:label,iv:iv,seventh:seventh,hue:hue};
+}
+function opNotes(oct){ var base=12*(oct+1)+opChord.root; var ns=opChord.iv.map(function(x){ return base+x; }); if(opChord.seventh){ ns.push(base+10); }   /* Muse's wheel adds root+10 when "Add the 7th" is on */ return ns; }
+function opPlay(oct,btn){ if(!opChord||!window.SparkKeys) return; var ns=opNotes(oct); opHeld=ns;
+  ns.forEach(function(n){ try{ SparkKeys.noteOn(n); }catch(e){} }); if(btn) btn.classList.add('on'); }
+function opStop(btn){ var ns=opHeld; if(ns){ opHeld=null; ns.forEach(function(n){ try{ SparkKeys.noteOff(n); }catch(e){} }); } if(btn) btn.classList.remove('on'); }
+function opRows(){ return [cvOct+2,cvOct+1,cvOct,cvOct-1,cvOct-2]; }
+function opEnsure(){
+  if(opPanel) return opPanel;
+  opPanel=document.createElement('div'); opPanel.id='sp2OctPlayer'; opPanel.setAttribute('data-spark-step','octave-player');
+  opPanel.setAttribute('role','dialog'); opPanel.setAttribute('aria-label','Octave Player'); opPanel.hidden=true;
+  document.body.appendChild(opPanel);
+  opPanel.addEventListener('pointerdown',function(e){ var b=e.target.closest&&e.target.closest('[data-op-oct]'); if(!b) return; e.preventDefault(); try{ b.setPointerCapture(e.pointerId); }catch(x){} opPlay(+b.getAttribute('data-op-oct'),b); });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(function(t){ opPanel.addEventListener(t,function(e){ var b=e.target.closest&&e.target.closest('[data-op-oct]'); if(b) opStop(b); }); });
+  opPanel.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('button'); if(!b) return;
+    if(b.hasAttribute('data-op-close')){ opClose(); return; }
+    if(b.hasAttribute('data-op-all')){ opShowAll(); return; }
+    if(b.hasAttribute('data-op-deg')){ opPick(+b.getAttribute('data-op-deg')); return; }
+  });
+  opPanel.addEventListener('keydown',function(e){ if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-op-oct]')){ e.preventDefault(); var o=+e.target.getAttribute('data-op-oct'); opPlay(o,e.target); setTimeout(function(){ opStop(e.target); },600); } });
+  return opPanel;
+}
+function opRender(){
+  var p=opEnsure(); if(!opChord) return;
+  var r=opRoman(opChord), rows=opRows();
+  p.style.setProperty('--hue',opChord.hue);
+  /* chooser: the 7 diatonic chords of the song key (Trevor: "show the different chords in the same key next to it to choose from") */
+  var list=cvChords();
+  var chips='<div class="sp2-opchips" role="group" aria-label="Chords in the song key">'+list.map(function(c,i){
+    var on=c.root===opChord.root&&((c.q==='min')===(opChord.q==='min'))&&((c.q==='dim')===(opChord.q==='dim'));
+    return '<button type="button" class="sp2-opchip'+(on?' on':'')+'" data-op-deg="'+(i+1)+'" data-spark-step="octave-player-chord-'+(i+1)+'" aria-pressed="'+(on?'true':'false')+'" style="--hue:'+c.hue+'" aria-label="Choose '+esc(c.name)+' chord, '+esc(c.roman)+'"><b>'+esc(c.name)+'</b><small>'+esc(c.roman)+'</small></button>'; }).join('')+'</div>';
+  p.innerHTML='<div class="sp2-optop"><h3 class="sp2-optitle">'+esc(opChord.name)+(r.roman?' <span>\u00b7 '+esc(r.roman)+'</span>':'')+'</h3>'+
+    '<button type="button" class="sp2-opall sp2-opall-h" data-op-all>All chords \u2192</button>'+
+    '<button type="button" class="sp2-opclose" data-op-close data-spark-step="octave-player-close" aria-label="Close Octave Player">\u2715</button></div>'+
+    '<div class="sp2-opbody">'+chips+
+    '<div class="sp2-opbtns" role="group" aria-label="Octaves of '+esc(opChord.name)+'">'+rows.map(function(o){
+      return '<button type="button" class="sp2-opbtn'+(o===cvOct?' mid':'')+'" data-op-oct="'+o+'" data-spark-step="octave-btn-'+o+'" aria-label="'+esc(opChord.name)+' chord, octave '+o+'"><b>Oct '+o+'</b><small>'+esc(opChord.name)+'</small></button>'; }).join('')+'</div></div>'+
+    '<button type="button" class="sp2-opall sp2-opall-b" data-op-all>Show all chords \u2192</button>';
+  p.setAttribute('data-chord',opChord.name); p.setAttribute('data-deg',String(r.deg));
+}
+function opPlace(){
+  var p=opPanel; if(!p||p.hidden) return;
+  var grid=$('sdChordGrid'), svg=grid&&grid.querySelector('svg');
+  var mobile=window.innerWidth<=900||document.documentElement.classList.contains('sp-layout-mobile');
+  p.classList.toggle('sheet',mobile); p.classList.toggle('side',!mobile);
+  if(mobile){ p.style.left=''; p.style.top=''; p.style.width='';
+    var nav=null; try{ nav=[].filter.call(document.querySelectorAll('[data-spark-step="nav-play"]'),function(n){ return n.getClientRects().length; })[0]; if(nav){ var bar=nav.closest('nav')||nav.parentElement; if(bar) nav=bar; } }catch(x){}
+    var nb=nav?Math.max(0,window.innerHeight-nav.getBoundingClientRect().top):76;
+    p.style.bottom=Math.round(nb+6)+'px'; return; }
+  if(!svg) return;
+  var r=svg.getBoundingClientRect(), pw=Math.min(260,Math.max(200,window.innerWidth-r.right-24));
+  var left=r.right+12; if(left+pw>window.innerWidth-8){ left=Math.max(8,r.left-pw-12); }
+  var top=Math.max(8,Math.min(r.top+20,window.innerHeight-p.offsetHeight-8));
+  p.style.left=Math.round(left)+'px'; p.style.top=Math.round(top)+'px'; p.style.width=Math.round(pw)+'px';
+}
+function opOpen(ch){ if(!ch) return; opChord=ch; var p=opEnsure(); opRender(); p.hidden=false; opPlace(); }
+function opClose(){ if(opPanel){ opPanel.hidden=true; } }
+function opPick(deg){
+  var c=cvChords()[deg-1]; if(!c) return;
+  opChord={root:c.root,q:c.q,name:c.name,iv:c.iv.slice(),seventh:false,hue:c.hue};
+  opRender(); opPlace();
+}
+function opShowAll(){
+  var deg=+opPanel.getAttribute('data-deg')||0;
+  cvView='chords'; try{ localStorage.setItem(CV_KEY,cvView); }catch(e){} cvApplyView(); opClose();
+  var pl=$('sp2ChordPlayer'); if(pl&&deg){ [].forEach.call(pl.querySelectorAll('.sp2-cvpad'),function(b){ b.classList.toggle('colhl',+b.getAttribute('data-pad')===deg-1); });
+    [].forEach.call(pl.querySelectorAll('.sp2-cvhead'),function(h,i){ h.classList.toggle('colhl',i===deg-1); }); }
+}
+/* listen alongside Muse's wedge handler (bubble phase, after the wedge's own pointerdown) */
+document.addEventListener('pointerdown',function(e){
+  var grid=$('sdChordGrid'); if(!grid||grid.hidden||cvView!=='circle') return;
+  var t=e.target;
+  if(t&&String(t.tagName).toLowerCase()==='svg'&&grid.contains(t)&&typeof e.clientX==='number'){
+    /* WebKit touch can report the <svg> as the target (elementFromPoint agrees mid-gesture), so find the wedge by geometry:
+       Muse's wheel: viewBox 0 0 340 340, centre 170,170; wedges idx*30 … ; outer ring (major) r 116–164, inner ring (minor) r 70–112. */
+    try{
+      var svgEl=t, sr=svgEl.getBoundingClientRect(), vb=svgEl.viewBox&&svgEl.viewBox.baseVal;
+      var vw=(vb&&vb.width)||340, vh=(vb&&vb.height)||340, sc=Math.min(sr.width/vw,sr.height/vh);
+      var ox=sr.left+(sr.width-vw*sc)/2, oy=sr.top+(sr.height-vh*sc)/2;
+      var ux=(e.clientX-ox)/sc-(vb?vb.x:0), uy=(e.clientY-oy)/sc-(vb?vb.y:0);
+      var dx=ux-170, dy=uy-170, rad=Math.sqrt(dx*dx+dy*dy);
+      var ang=(Math.atan2(dy,dx)*180/Math.PI+90+360)%360;
+      var idx=Math.floor(ang/30), paths=svgEl.querySelectorAll('path');
+      var ring=(rad>=113&&rad<=167)?0:(rad>=67&&rad<113)?1:-1;
+      if(ring>=0&&paths.length>=24) t=paths[ring*12+idx];
+    }catch(x){}
+  }
+  if(!t||String(t.tagName).toLowerCase()!=='path'||!grid.contains(t)) return;
+  setTimeout(function(){ var ch=opFromWheel(t); if(ch) opOpen(ch); },0);
+},false);
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&opPanel&&!opPanel.hidden){ opClose(); } },false);
+/* circle toggle / view change closes the panel; follow window moves */
+setInterval(function(){ if(opPanel&&!opPanel.hidden){ var grid=$('sdChordGrid'); if(cvView!=='circle'||!grid||grid.hidden||!grid.getClientRects().length) opClose(); else { var ks=JSON.stringify([cvKey(),cvOct]); if(opPanel.getAttribute('data-keysig')!==ks){ opPanel.setAttribute('data-keysig',ks); opRender(); } opPlace(); } } },500);
+window.addEventListener('resize',opPlace); window.addEventListener('scroll',opPlace,true);
+/* close the Octave Player when a take finishes or the guide moves to a new step, so it cannot sit over the guide's buttons */
+var opRecWas=false, opGuideWas=null, opWasVis=false, opOpenAt=0;
+setInterval(function(){ var rec=takeRec(); var gs=null; try{ var b=document.querySelector('#sp2Steps [aria-current="step"]'); gs=b&&b.getAttribute('data-sp2-step'); }catch(e){}
+  var vis=!!(opPanel&&!opPanel.hidden); if(vis&&!opWasVis) opOpenAt=Date.now(); opWasVis=vis;
+  /* r3: the chord tap that opens the panel can itself move the guide on (step 1 to 2); that must not close the panel. A guide step change only closes it after it has been open 2 s, and never mid-take. */
+  var guideMoved=vis&&!rec&&opGuideWas!==null&&gs!==null&&gs!==opGuideWas&&(Date.now()-opOpenAt)>2000;
+  if(vis&&((opRecWas&&!rec)||guideMoved)) opClose();
+  opRecWas=rec; if(gs!==null) opGuideWas=gs; },250);
+
+/* hold-length safety: lift every held chord voice on blur / hidden tab so nothing sticks */
+function cvReleaseAll(){ Object.keys(cvHeld).forEach(function(i){ cvStop(+i,null); }); try{ opStop(null); }catch(e){} cvKeyCell={};
+  document.querySelectorAll('.sp2-cvpad.on,.sp2-opbtn.on').forEach(function(b){ b.classList.remove('on'); }); }
+window.addEventListener('blur',cvReleaseAll); document.addEventListener('visibilitychange',function(){ if(document.hidden) cvReleaseAll(); });
 })();

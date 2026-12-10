@@ -289,3 +289,167 @@ html.sp-frame-pan body:has(#sp2Panel:not([hidden])) #sp2Tip{display:none!importa
 body.sp2-mobile #sp2Panel[data-sp2-dock]{left:8px!important;right:8px!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;max-height:min(210px,28vh)!important}
 /* "Add the 7th" (chord wheel bar) was 38px tall */
 #sdChordHost button{min-height:44px!important}
+
+/* DROP 2 — Circle | Chords toggle and the Chord Player */
+.sp2-cvseg{display:inline-flex;margin:2px 0 8px}
+.sp2-cvseg button{min-height:44px!important;min-width:88px!important;padding:0 18px!important;font-size:15px!important}
+#sdChordHost[hidden]{display:none}
+#sp2ChordPlayer[hidden],#sdChordGrid[hidden]{display:none!important}
+#sp2ChordPlayer{margin:4px 0 8px}
+.sp2-cvtop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.sp2-cvkey{font:600 15px/1.3 var(--sp2-ui);color:#dbe6ee}
+.sp2-cvkey b{color:#F3EAD8}
+.sp2-cvoct{display:inline-flex;align-items:center;gap:4px;padding:3px;border-radius:12px;border:1px solid rgba(57,213,232,.4);background:rgba(7,12,26,.85)}
+.sp2-cvoct button{width:48px;height:44px;border-radius:9px;border:0;background:rgba(34,211,238,.12);color:#f5eeda;font:700 22px/1 var(--sp2-ui);cursor:pointer}
+.sp2-cvoct button:disabled{opacity:.4;cursor:default}
+.sp2-cvoct output{min-width:64px;text-align:center;font:700 15px/1 var(--sp2-ui);color:#f5eeda}
+.sp2-cvpads{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.sp2-cvpad{position:relative;min-height:96px;border-radius:14px;border:2px solid var(--hue);background:linear-gradient(180deg,color-mix(in srgb,var(--hue) 26%,#0a0f1e),#0a0f1e 85%);color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 2px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sp2-cvpad b{font:800 26px/1 var(--sp2-ui);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.sp2-cvpad small{font:700 14px/1 var(--sp2-ui);color:#f5eeda;opacity:.92}
+.sp2-cvpad.on,.sp2-cvpad:active{background:linear-gradient(180deg,color-mix(in srgb,var(--hue) 60%,#0a0f1e),color-mix(in srgb,var(--hue) 20%,#0a0f1e));box-shadow:0 0 18px -2px var(--hue)}
+.sp2-cvpad:focus-visible{outline:3px solid #8DEBFA;outline-offset:2px}
+.sp2-cvhint{margin:10px 2px 0;font:500 13px/1.5 var(--sp2-ui);color:#b9c8d3}
+@media (max-width:900px){
+  .sp2-cvpads{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .sp2-cvpad{min-height:76px}
+  .sp2-cvpad b{font-size:24px}
+}
+@media (prefers-reduced-motion:no-preference){ .sp2-cvpad{transition:box-shadow .12s,background .12s} }
+
+/* DROP 2 — region selection outline + action bar */
+#sdApp .clip.sp2-rsel{outline:3px solid #F2C94C!important;outline-offset:-3px;box-shadow:0 0 0 2px rgba(34,211,238,.85),0 0 18px -2px #F2C94C!important;z-index:3}
+#sp2RegionBar{position:fixed;z-index:90;display:flex;gap:6px;padding:4px;border-radius:14px;border:1px solid rgba(242,201,76,.7);background:rgba(8,12,26,.97);box-shadow:0 8px 24px rgba(0,0,0,.55)}
+#sp2RegionBar[hidden]{display:none!important}
+#sp2RegionBar button{min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(34,211,238,.55);background:rgba(18,28,56,.95);color:#f5eeda;font:700 14px/1 var(--sp2-ui);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#sp2RegionBar button[data-rg="dup"]{border-color:rgba(242,201,76,.8)}
+#sp2RegionBar button:focus-visible{outline:3px solid #8DEBFA;outline-offset:2px}
+
+/* DROP 2 — section marker row at the top of Arrange */
+#sp2SecRow{position:relative;height:48px;flex:none;overflow:visible}
+#sp2SecRow .sp2-sec{position:absolute;top:2px;height:44px;min-width:44px;padding:0 8px;border-radius:10px;border:1.5px solid rgba(34,211,238,.55);background:linear-gradient(180deg,rgba(34,211,238,.20),rgba(10,16,36,.95));color:#f5eeda;font:700 14px/1 var(--sp2-ui);cursor:pointer;overflow:hidden;text-align:left}
+#sp2SecRow .sp2-sec span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sp2SecRow .sp2-sec.on{border-color:#F2C94C;background:linear-gradient(180deg,rgba(242,201,76,.35),rgba(40,32,8,.95));box-shadow:0 0 0 2px rgba(242,201,76,.5)}
+#sp2SecRow .sp2-sec:focus-visible,#sp2SecRow .sp2-secbtns button:focus-visible{outline:3px solid #8DEBFA;outline-offset:2px}
+#sp2SecRow .sp2-secbtns{position:absolute;top:2px;display:flex;gap:6px}
+#sp2SecRow .sp2-secbtns button{height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid rgba(242,201,76,.7);background:rgba(18,28,56,.95);color:#f5eeda;font:700 14px/1 var(--sp2-ui);cursor:pointer;white-space:nowrap}
+
+/* Chord Player pads: mobile thumb-zone pads are at least 64px tall (overrides the #sdChordHost button 44px floor) */
+@media (max-width:900px){ html body #sdChordHost #sp2ChordPlayer .sp2-cvpad{min-height:72px!important;height:72px!important} }
+
+/* Chord Player pads: beat Muse's "#sdApp button{background:none;border:0}" reset so pads show their track-hue fill and border */
+html body #sdApp #sdChordHost #sp2ChordPlayer .sp2-cvpad{border:2px solid var(--hue);background:linear-gradient(180deg,color-mix(in srgb,var(--hue) 30%,#0a0f1e),#0a0f1e 88%);color:#fff}
+html body #sdApp #sdChordHost #sp2ChordPlayer .sp2-cvpad.on,html body #sdApp #sdChordHost #sp2ChordPlayer .sp2-cvpad:active{background:linear-gradient(180deg,color-mix(in srgb,var(--hue) 62%,#0a0f1e),color-mix(in srgb,var(--hue) 22%,#0a0f1e));box-shadow:0 0 18px -2px var(--hue)}
+@media (min-width:901px){ html body #sdApp #sdChordHost #sp2ChordPlayer .sp2-cvpad{min-height:96px!important;min-width:84px} }
+
+/* ===== Chord Player octave grid (Trevor: "lay it out on a grid so they can play the different octaves of the chords") ===== */
+.sp2-cvgrid{display:grid;grid-template-columns:44px repeat(7,minmax(44px,1fr));gap:6px;align-items:stretch}
+.sp2-cvcorner{}
+.sp2-cvhead{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:34px;border-bottom:2px solid var(--hue)}
+.sp2-cvhead b{font:800 17px/1 var(--sp2-ui);color:#fff}
+.sp2-cvhead small{font:700 12px/1 var(--sp2-ui);color:#f5eeda;opacity:.9}
+.sp2-cvrowlab{display:flex;align-items:center;justify-content:center;font:700 12px/1 var(--sp2-ui);color:#c9d6e0;white-space:nowrap}
+.sp2-cvrowlab.mid{color:#F2C94C}
+html body #sdApp #sdChordHost #sp2ChordPlayer .sp2-cvgrid .sp2-cvpad{min-width:44px;min-height:64px!important;height:auto!important;border-radius:12px;gap:2px}
+html body #sdApp #sdChordHost #sp2ChordPlayer .sp2-cvgrid .sp2-cvpad b{font-size:20px}
+html body #sdApp #sdChordHost #sp2ChordPlayer .sp2-cvgrid .sp2-cvpad small{font-size:12px}
+/* higher octave = brighter tint, lower octave = deeper tint */
+html body #sdApp #sdChordHost #sp2ChordPlayer .sp2-cvpad.sp2-cvhi{background:linear-gradient(180deg,color-mix(in srgb,var(--hue) 48%,#0a0f1e),color-mix(in srgb,var(--hue) 14%,#0a0f1e) 90%)}
+html body #sdApp #sdChordHost #sp2ChordPlayer .sp2-cvpad.sp2-cvlo{background:linear-gradient(180deg,color-mix(in srgb,var(--hue) 18%,#0a0f1e),#070b18 90%)}
+@media (hover:hover) and (pointer:fine){ html body #sdApp #sdChordHost #sp2ChordPlayer .sp2-cvpad:hover{border-color:#fff;filter:brightness(1.18)} }
+@media (min-width:901px){
+  .sp2-cvgrid{grid-template-columns:64px repeat(7,minmax(84px,1fr));gap:8px;max-width:980px}
+  html body #sdApp #sdChordHost #sp2ChordPlayer .sp2-cvgrid .sp2-cvpad{min-height:84px!important}
+  html body #sdApp #sdChordHost #sp2ChordPlayer .sp2-cvgrid .sp2-cvpad b{font-size:24px}
+  .sp2-cvrowlab{font-size:15px}
+  .sp2-cvhead b{font-size:20px}
+}
+@media (max-width:900px){
+  .sp2-cvgrid{grid-template-columns:30px repeat(7,minmax(44px,1fr));gap:3px}
+  html body #sdApp #sdChordHost #sp2ChordPlayer .sp2-cvgrid .sp2-cvpad{min-height:58px!important;border-radius:10px;border-width:1.5px}
+  html body #sdApp #sdChordHost #sp2ChordPlayer .sp2-cvgrid .sp2-cvpad b{font-size:16px}
+  html body #sdApp #sdChordHost #sp2ChordPlayer .sp2-cvgrid .sp2-cvpad small{font-size:11px}
+  .sp2-cvhead b{font-size:14px}
+  .sp2-cvrowlab{font-size:11px}
+}
+
+/* ===== Octave Player opened from a circle wedge ===== */
+#sp2OctPlayer{position:fixed;z-index:9400;box-sizing:border-box;padding:12px;border-radius:18px;border:1.5px solid color-mix(in srgb,var(--hue,#D4AF37) 70%,#000);background:rgba(8,12,26,.97);box-shadow:0 12px 36px rgba(0,0,0,.6);color:#fff;font-family:var(--sp2-ui)}
+#sp2OctPlayer[hidden]{display:none!important}
+#sp2OctPlayer .sp2-optop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+#sp2OctPlayer .sp2-optitle{margin:0;font:800 26px/1.1 var(--sp2-ui);color:#fff}
+#sp2OctPlayer .sp2-optitle span{color:var(--hue,#D4AF37)}
+#sp2OctPlayer .sp2-opclose{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:12px;border:1px solid rgba(242,201,76,.7);background:rgba(18,28,56,.95);color:#f5eeda;font:700 18px/1 var(--sp2-ui);cursor:pointer}
+#sp2OctPlayer .sp2-opbtns{display:flex;flex-direction:column;gap:8px}
+#sp2OctPlayer.sheet .sp2-opbtns{flex-direction:row}
+#sp2OctPlayer .sp2-opbtn{flex:1 1 0;min-height:60px;border-radius:12px;border:2px solid var(--hue,#D4AF37);background:linear-gradient(180deg,color-mix(in srgb,var(--hue,#D4AF37) 30%,#0a0f1e),#0a0f1e 88%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;touch-action:manipulation}
+#sp2OctPlayer .sp2-opbtn b{font:800 18px/1 var(--sp2-ui)}
+#sp2OctPlayer .sp2-opbtn small{font:700 13px/1 var(--sp2-ui);color:#f5eeda;opacity:.92}
+#sp2OctPlayer .sp2-opbtn.mid{box-shadow:inset 0 0 0 2px #F2C94C}
+#sp2OctPlayer .sp2-opbtn.on,#sp2OctPlayer .sp2-opbtn:active{background:linear-gradient(180deg,color-mix(in srgb,var(--hue,#D4AF37) 62%,#0a0f1e),color-mix(in srgb,var(--hue,#D4AF37) 22%,#0a0f1e))}
+#sp2OctPlayer .sp2-opbtn:focus-visible,#sp2OctPlayer .sp2-opclose:focus-visible,#sp2OctPlayer .sp2-opall:focus-visible{outline:3px solid #8DEBFA;outline-offset:2px}
+#sp2OctPlayer .sp2-opall{margin-top:10px;width:100%;min-height:44px;border-radius:12px;border:1px solid rgba(34,211,238,.6);background:rgba(18,28,56,.95);color:#8DEBFA;font:700 15px/1 var(--sp2-ui);cursor:pointer}
+#sp2OctPlayer.sheet{left:8px;right:8px;bottom:calc(84px + env(safe-area-inset-bottom));width:auto}
+#sp2OctPlayer.sheet .sp2-opbtn{min-height:72px;padding:4px 2px}
+#sp2OctPlayer.sheet .sp2-opbtn b{font-size:15px}
+.sp2-cvpad.colhl{box-shadow:0 0 0 3px #F2C94C,0 0 16px -2px #F2C94C}
+.sp2-cvhead.colhl{color:#F2C94C;border-bottom-color:#F2C94C}
+@media (prefers-reduced-motion:no-preference){ #sp2OctPlayer .sp2-opbtn{transition:background .12s} }
+
+/* ===== Octave Player: chooser of the 7 diatonic chords of the song key ===== */
+#sp2OctPlayer .sp2-opbody{display:flex;gap:8px}
+#sp2OctPlayer .sp2-opchips{display:flex;gap:6px}
+#sp2OctPlayer .sp2-opchip{flex:none;min-width:48px;min-height:48px;padding:4px 6px;border-radius:11px;border:2px solid var(--hue);background:linear-gradient(180deg,color-mix(in srgb,var(--hue) 22%,#0a0f1e),#0a0f1e 90%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;touch-action:manipulation}
+#sp2OctPlayer .sp2-opchip b{font:800 16px/1 var(--sp2-ui)}
+#sp2OctPlayer .sp2-opchip small{font:700 12px/1 var(--sp2-ui);color:#f5eeda;opacity:.92}
+#sp2OctPlayer .sp2-opchip.on{background:linear-gradient(180deg,color-mix(in srgb,var(--hue) 60%,#0a0f1e),color-mix(in srgb,var(--hue) 24%,#0a0f1e));box-shadow:0 0 0 3px #F2C94C}
+#sp2OctPlayer .sp2-opchip:focus-visible{outline:3px solid #8DEBFA;outline-offset:2px}
+/* desktop side panel: vertical strip of chips beside the octave column */
+#sp2OctPlayer.side .sp2-opbody{flex-direction:row}
+#sp2OctPlayer.side .sp2-opchips{flex-direction:column;width:64px}
+#sp2OctPlayer.side .sp2-opbtns{flex:1 1 auto}
+/* mobile bottom sheet: horizontal scrollable row of chips above the octave buttons */
+#sp2OctPlayer.sheet .sp2-opbody{flex-direction:column}
+#sp2OctPlayer.sheet .sp2-opchips{flex-direction:row;overflow-x:auto;padding:3px;-webkit-overflow-scrolling:touch}
+
+/* 5-octave grid fits at 1440×900 (and 1024×768): compact desktop cells, still ≥44px; panel scrolls if the window is shorter */
+@media (min-width:901px){
+  html body #sdApp #sdChordHost #sp2ChordPlayer .sp2-cvgrid .sp2-cvpad{min-height:56px!important;height:56px!important}
+  html body #sdApp #sdChordHost #sp2ChordPlayer .sp2-cvgrid .sp2-cvpad b{font-size:20px}
+  .sp2-cvgrid{gap:6px}
+  .sp2-cvhint{margin-top:6px}
+}
+@media (min-width:901px) and (max-height:760px){
+  html body #sdApp #sdChordHost #sp2ChordPlayer .sp2-cvgrid .sp2-cvpad{min-height:48px!important;height:48px!important}
+}
+
+/* ===== Octave Player: compact mobile sheet (Trevor: "make the player widget smaller on mobile") — desktop side panel unchanged ===== */
+#sp2OctPlayer .sp2-opall-h{display:none}
+#sp2OctPlayer.sheet{padding:6px 8px 8px;border-radius:16px}
+#sp2OctPlayer.sheet .sp2-optop{margin-bottom:4px;gap:6px;min-height:44px}
+#sp2OctPlayer.sheet .sp2-optitle{font-size:20px;flex:1 1 auto}
+#sp2OctPlayer.sheet .sp2-opall-h{display:inline-flex;align-items:center;justify-content:center;flex:none;width:auto;min-width:44px;min-height:44px;margin:0;padding:0 10px;border:0;background:none;color:#8DEBFA;font:700 14px/1 var(--sp2-ui);text-decoration:underline;text-underline-offset:3px}
+#sp2OctPlayer.sheet .sp2-opall-b{display:none}
+#sp2OctPlayer.sheet .sp2-opbody{gap:6px}
+#sp2OctPlayer.sheet .sp2-opchips{padding:2px 3px;gap:6px}
+#sp2OctPlayer.sheet .sp2-opchip{min-width:46px;min-height:44px;height:44px;padding:2px 6px}
+#sp2OctPlayer.sheet .sp2-opchip b{font-size:15px}
+#sp2OctPlayer.sheet .sp2-opchip small{font-size:11px}
+#sp2OctPlayer.sheet .sp2-opbtns{gap:6px}
+#sp2OctPlayer.sheet .sp2-opbtn{min-height:48px;height:48px;border-radius:10px}
+#sp2OctPlayer.sheet .sp2-opbtn b{font-size:14px}
+#sp2OctPlayer.sheet .sp2-opbtn small{font-size:11px}
+
+/* Phone: the 7 × 44px chord columns + octave-label column (≈340px) don't fit beside the Layers rail (≈294px),
+   so the Chord Player grid scrolls sideways inside its own panel; cells stay 44px. */
+@media (max-width:900px){
+  #sp2ChordPlayer{overflow-x:auto;overflow-y:visible;-webkit-overflow-scrolling:touch;max-width:100%}
+  #sp2ChordPlayer .sp2-cvgrid{min-width:340px}
+}
+
+/* r3 fix: on desktop the Circle | Chords switch floats at the top-left of the wheel area instead of pushing the wheel down 62px
+   (pushed down, the wheel centre met the docked "Step 2" card at 1280x800 and could not be tapped). Mobile unchanged. */
+@media (min-width:901px){
+  html:not([data-sp-layout="mobile"]) body #sdApp #sdChordHost{position:relative}
+  html:not([data-sp-layout="mobile"]) body #sdApp #sdChordHost>#sp2ChordSeg{position:absolute;top:0;left:0;margin:0;z-index:6}
+}

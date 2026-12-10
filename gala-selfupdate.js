@@ -8,8 +8,7 @@
    every page receives its upgrades by itself.
 
    WHAT SELF-UPDATING MEANS HERE, TRUTHFULLY:
-   - The registry is the main site's /gala-infinity.json, fetched by absolute
-     URL (Spark lives on its own origin now). It names every system
+   - The registry is /gala-infinity.json. It names every system
      on the site (the website fleet, Fairy, CAP, Galactic Go,
      GST Radio, the Comics, Spark, SHAPES, the Explorers, the
      Sports Book), the version actually deployed for each, a
@@ -51,7 +50,7 @@
   'use strict';
 
   var MODULE_VERSION='1.0';
-  var MANIFEST_URL='https://trevorgalactic.com/gala-infinity.json';
+  var MANIFEST_URL='/gala-infinity.json';
   var GUARD_PREFIX='galaSelfUpdateRefresh:';   /* sessionStorage: one refresh per target build per session */
   var NOTE_KEY='galaSelfUpdateNote';           /* sessionStorage: the pending "just upgraded" note */
 

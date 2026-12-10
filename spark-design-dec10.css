@@ -1,0 +1,291 @@
+/* SPARK DESIGN · DEC 10 v1.0.0 — styles for /spark-design-dec10.js (Spark Design, Dec 10, 2026). Proposal, not deployed.
+   Deep Space tokens (SPARK-DESIGN-SYSTEM v0.2): gold #D4AF37 / #FFD968, cyan #22D3EE / #8DEBFA, cream #F3EAD8, panel #0B1328.
+   Fonts are the site's same-origin Barlow / Orbitron. Every control is ≥44px; primary actions are larger. Motion only when the
+   user has not asked for reduced motion. */
+:root{--sp2-bg:#0B1328;--sp2-bg2:#121C38;--sp2-bg3:#1A2750;--sp2-text:#F3EAD8;--sp2-text2:#B4BFD8;--sp2-text3:#92A0C0;--sp2-gold:#D4AF37;--sp2-gold-hi:#FFD968;--sp2-cyan:#22D3EE;--sp2-cyan-hi:#8DEBFA;--sp2-red:#FF5C6C;--sp2-edge:rgba(140,170,255,.22);--sp2-ui:'Barlow','Inter',system-ui,sans-serif;--sp2-brand:'Orbitron',system-ui,sans-serif}
+.sp2-vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sp2-card,.sp2-dialog,.sp2-sheetbox,.sp2-err{font-family:var(--sp2-ui);color:var(--sp2-text);background:linear-gradient(180deg,rgba(18,28,56,.97),rgba(9,15,34,.97));border:1px solid rgba(212,175,55,.5);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,217,104,.08)}
+.sp2-card p,.sp2-dialog p,.sp2-sheetbox p,.sp2-err p{margin:0 0 10px;font-size:15px;line-height:1.45;color:var(--sp2-text)}
+.sp2-note{font-size:13px!important;color:var(--sp2-text2)!important}
+.sp2-ph{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.sp2-ph h2{margin:0;font:700 19px/1.2 var(--sp2-ui);color:var(--sp2-gold-hi);flex:1;letter-spacing:.01em}
+.sp2-kicker{font:600 10px/1 var(--sp2-brand);letter-spacing:.18em;text-transform:uppercase;color:var(--sp2-cyan-hi);order:-1;flex-basis:100%;margin-bottom:-2px}
+.sp2-ph{flex-wrap:wrap}
+.sp2-x{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--sp2-edge);background:rgba(18,28,56,.85);color:var(--sp2-text);font:600 18px/1 var(--sp2-ui);cursor:pointer}
+.sp2-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.sp2-btn{min-height:48px;min-width:48px;padding:0 16px;border-radius:12px;border:1px solid rgba(34,211,238,.45);background:rgba(18,28,56,.9);color:var(--sp2-text);font:600 15px/1.1 var(--sp2-ui);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.sp2-btn.sp2-primary{min-height:56px;font-size:17px;padding:0 22px;border-color:var(--sp2-cyan-hi);background:linear-gradient(180deg,#7CEBFA,#22D3EE 60%,#0FA6C2);color:#02181E;font-weight:700}
+.sp2-btn.sp2-gold{border-color:var(--sp2-gold-hi);background:linear-gradient(180deg,#FFE58A,#D4AF37 65%,#A8861E);color:#1A1204}
+.sp2-btn.sp2-rec{border-color:#FF9AA4;background:linear-gradient(180deg,#FF8A95,#FF5C6C 60%,#D93A4C);color:#2A0508}
+.sp2-btn.sp2-rec[aria-pressed="true"]{background:#2A0508;color:#FFD0D5;border-color:var(--sp2-red)}
+.sp2-link{background:none;border:0;color:var(--sp2-cyan-hi);text-decoration:underline;font:inherit;font-size:inherit;cursor:pointer;min-height:44px;padding:0 4px}
+kbd{font:600 12px/1 'JetBrains Mono',ui-monospace,monospace;padding:3px 6px;border-radius:6px;border:1px solid var(--sp2-edge);background:#070C1A;color:var(--sp2-cyan-hi);white-space:nowrap}
+:focus-visible{outline-color:#8DEBFA}
+.sp2-card :focus-visible,.sp2-dialog :focus-visible,.sp2-sheetbox :focus-visible,#sp2Steps :focus-visible,#sp2Nav :focus-visible,.sp2-err :focus-visible,.sp2-topctl :focus-visible,.sp2-hdrctl :focus-visible{outline:3px solid #8DEBFA;outline-offset:2px}
+@media (hover:hover){
+  .sp2-btn:hover,.sp2-x:hover,.sp2-choices button:hover,#sp2Steps button:hover,.sp2-seg button:hover,.sp2-ibtn:hover,.sp2-moregrid button:hover{border-color:var(--sp2-gold-hi);box-shadow:0 0 0 1px rgba(212,175,55,.5),0 0 14px -2px rgba(212,175,55,.5)}
+  .sp2-btn.sp2-primary:hover{filter:brightness(1.06)}
+}
+
+/* ---------- Simple / Pro switch ---------- */
+.sp2-seg{display:inline-flex;padding:3px;gap:2px;border-radius:12px;border:1px solid var(--sp2-edge);background:rgba(7,12,26,.85);flex:none}
+.sp2-seg button{min-height:38px;min-width:52px;padding:0 10px;border-radius:9px;border:0;background:transparent;color:var(--sp2-text2);font:700 13px/1 var(--sp2-ui);cursor:pointer;letter-spacing:.02em}
+.sp2-seg button.on{background:rgba(212,175,55,.2);color:var(--sp2-gold-hi);box-shadow:inset 0 0 0 1px rgba(212,175,55,.6)}
+#sdTop .sp2-topctl{display:flex;align-items:center;gap:6px;flex:none}
+#sdTop .sp2-seg{height:44px;box-sizing:border-box}
+.sp2-ibtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--sp2-edge);background:rgba(18,28,56,.85);color:var(--sp2-cyan-hi);font:700 18px/1 var(--sp2-ui);cursor:pointer;flex:none}
+#sdHdr .sp2-hdrctl{flex:none;margin-left:6px}
+#sdHdr .sp2-seg button{min-height:38px;min-width:48px;font-size:12px;padding:0 8px}
+/* the 3px padding + 38px button = a 44px-tall control */
+
+/* ---------- Simple: fewer controls (Pro = everything, unchanged) ---------- */
+body.sp2-simple #sdTools [aria-label="Edit tool"],body.sp2-simple #sdTools label[for="sdSnap"],body.sp2-simple #sdZoomLab,body.sp2-simple #sdZoom,
+body.sp2-simple #sdPolish,body.sp2-simple #sdShare,body.sp2-simple #sdTop>.hud.sd7-timesig,
+body.sp2-simple #sdPhoneTools [aria-label="Edit tool"],body.sp2-simple #sdPhoneTools label[for="sdSnapP"],body.sp2-simple #sdPhoneTools label[for="sdZoomP"]{display:none!important}
+body.sp2-pro #sp2Steps,body.sp2-pro #sp2Panel{display:none!important}
+
+/* ---------- big Play / Record / Add track (Simple) ---------- */
+body.sp2-simple #sdApp #sdTop .tbtn.play,body.sp2-simple #sdApp #sdTop .tbtn.rec{width:auto;min-width:64px;height:48px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font:700 14px/1 var(--sp2-ui)}
+body.sp2-simple #sdApp #sdTop .tbtn.play{min-width:84px}
+body.sp2-simple #sdApp #sdTop .tbtn[data-sp2-word]::after{content:attr(data-sp2-word)}
+body.sp2-simple #sdApp #sdAddTrack{height:48px!important;padding:0 18px;font-weight:700;border-color:rgba(212,175,55,.7);color:#FFD968}
+body.sp2-simple #sdApp #sdAddTrackP{height:48px;font-weight:700;color:#FFD968;border-color:rgba(212,175,55,.7)}
+@media (min-width:901px) and (max-width:1180px){
+  body.sp2-simple #sdApp #sdTop .tbtn.play,body.sp2-simple #sdApp #sdTop .tbtn.rec{min-width:52px;padding:0 10px}
+  body.sp2-simple #sdApp #sdTop .tbtn[data-sp2-word]::after{content:none}
+  #sdTop .sp2-seg button{min-width:44px;padding:0 6px}
+}
+
+/* ---------- step bar ---------- */
+#sp2Steps{font-family:var(--sp2-ui)}
+#sp2Steps ol{list-style:none;margin:0;padding:0;display:flex;gap:6px;height:100%;align-items:center}
+#sp2Steps li{flex:1 1 0;min-width:0}
+#sp2Steps button{width:100%;min-height:44px;display:flex;align-items:center;gap:8px;padding:4px 10px;border-radius:12px;border:1px solid var(--sp2-edge);background:rgba(9,15,34,.82);color:var(--sp2-text2);cursor:pointer;text-align:left;font:inherit}
+#sp2Steps button i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 13px/1 var(--sp2-ui);font-style:normal;background:#121C38;border:1px solid var(--sp2-edge);color:var(--sp2-text)}
+#sp2Steps button span{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+#sp2Steps button b{font-size:14px;color:var(--sp2-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sp2Steps button small{font-size:12px;color:var(--sp2-text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sp2Steps button.done i{background:rgba(52,211,153,.2);border-color:#34D399;color:#7CF0C0}
+#sp2Steps button.cur{border-color:var(--sp2-gold);background:rgba(60,48,10,.55)}
+#sp2Steps button.cur i{background:var(--sp2-gold);color:#1A1204;border-color:var(--sp2-gold-hi)}
+#sp2Steps button.open{box-shadow:inset 0 0 0 2px var(--sp2-cyan)}
+/* desktop: the bar is the first row of the main column (Simple only) */
+@media (min-width:901px){
+  body.sp2-simple #sdMain#sdMain{grid-template-rows:54px 48px minmax(0,1fr) 300px;grid-template-columns:minmax(0,1fr)}
+  body.sp2-simple #sdMain#sdMain #sp2Steps{grid-row:1;grid-column:1;padding:6px 0 2px}
+  body.sp2-simple #sdMain#sdMain #sdTools{grid-row:2;grid-column:1}
+  body.sp2-simple #sdMain#sdMain #sdArr{grid-row:3;grid-column:1}
+  body.sp2-simple #sdMain#sdMain #sdHost{grid-row:3/5;grid-column:1}
+  body.sp2-simple #sdMain#sdMain #sdDock{grid-row:4;grid-column:1}
+  body.sp2-simple #sdMain#sdMain.view-mixer #sdDock{grid-row:3/5}
+  #sp2Panel{position:fixed;z-index:95;top:176px;right:16px;width:min(420px,calc(100vw - 260px));max-height:calc(100vh - 240px);overflow:auto;padding:14px 16px}
+}
+@media (min-width:901px) and (max-height:820px){ body.sp2-simple #sdMain#sdMain{grid-template-rows:54px 48px minmax(0,1fr) 240px} #sp2Panel{top:170px;max-height:calc(100vh - 200px)} }
+
+/* ---------- step card / dialogs / tips / errors ---------- */
+#sp2Panel .sp2-pb{max-width:60ch}
+.sp2-modal{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px}
+.sp2-modal[hidden]{display:none}
+.sp2-shade{position:absolute;inset:0;background:rgba(2,4,10,.72)}
+.sp2-dialog{position:relative;width:min(680px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;padding:16px 18px;box-sizing:border-box}
+.sp2-dialog .sp2-wb{overflow:auto;min-height:0;padding-right:4px}
+.sp2-dialog h3{margin:14px 0 6px;font:600 11px/1 var(--sp2-brand);letter-spacing:.16em;text-transform:uppercase;color:var(--sp2-cyan-hi)}
+.sp2-wf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;padding-top:12px;border-top:1px solid rgba(140,170,255,.14);margin-top:8px}
+.sp2-wf .sp2-note{flex:1 1 220px;margin:0!important}
+.sp2-choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.sp2-choices button{min-height:56px;padding:8px 12px;border-radius:12px;border:1px solid var(--sp2-edge);background:rgba(9,15,34,.9);color:var(--sp2-text);text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:3px;font:inherit}
+.sp2-choices button b{font-size:15px}
+.sp2-choices button small{font-size:12px;color:var(--sp2-text2);line-height:1.25}
+.sp2-choices button.on{border-color:var(--sp2-gold);background:rgba(60,48,10,.6);box-shadow:inset 0 0 0 1px var(--sp2-gold)}
+.sp2-choices button.on b{color:var(--sp2-gold-hi)}
+.sp2-range{display:flex;align-items:center;gap:12px;min-height:48px}
+.sp2-range span{font-weight:600;font-size:15px}
+.sp2-range small{color:var(--sp2-text2);font-weight:400}
+.sp2-range input{flex:1;min-height:44px;accent-color:#D4AF37}
+.sp2-range output{font:600 15px/1 'JetBrains Mono',ui-monospace,monospace;color:var(--sp2-cyan-hi);min-width:76px;text-align:right}
+.sp2-keyrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sp2-keyrow label{font-weight:600;font-size:15px}
+.sp2-keyrow select{min-height:48px;min-width:88px;border-radius:12px;border:1px solid var(--sp2-edge);background:#070C1A;color:var(--sp2-text);font:600 16px var(--sp2-ui);padding:0 10px}
+.sp2-keyrow .sp2-choices{flex:1 1 260px;grid-template-columns:1fr 1fr}
+.sp2-keys{width:100%;border-collapse:collapse;font-size:14px}
+.sp2-keys th{text-align:left;font-weight:500;color:var(--sp2-text);padding:7px 8px 7px 0;border-bottom:1px solid rgba(140,170,255,.12)}
+.sp2-keys td{text-align:right;padding:7px 0;border-bottom:1px solid rgba(140,170,255,.12)}
+body.sp2-modal-open{overflow:hidden}
+#sp2Tip{position:fixed;z-index:96;right:16px;bottom:64px;width:min(360px,calc(100vw - 32px));padding:12px 14px;border-color:rgba(34,211,238,.5)}
+#sp2Tip p{font-size:14px}
+#sp2Errs{position:fixed;z-index:100001;top:72px;left:50%;transform:translateX(-50%);width:min(520px,calc(100vw - 24px));display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.sp2-err{pointer-events:auto;padding:12px 14px;border-color:rgba(255,92,108,.7);border-left:5px solid var(--sp2-red)}
+.sp2-err.soft{border-color:rgba(245,184,61,.6);border-left-color:#F5B83D}
+.sp2-err b{display:block;font-size:16px;margin-bottom:4px;color:#FFD0D5}
+.sp2-err.soft b{color:#FFE2A8}
+.sp2-flash{box-shadow:inset 0 0 0 3px #FFD968!important}
+.sp2-dim{opacity:.55}
+#sdApp .sp2-redo{gap:6px}
+/* Arrange / dialog: the redo icon mirrors undo */
+
+/* ---------- desktop: Muse's chord wheel inside the Play view ---------- */
+#sp2DeskPlay{display:none}
+@media (min-width:901px){
+  #sdMain.view-play #sp2DeskPlay{display:flex;flex-direction:column;flex:0 0 auto;min-width:0;max-width:440px;overflow:auto}
+  body.sp2-desk-chords #sdMain.view-play #sp2DeskPlay{flex:1 1 auto;max-width:none;align-items:center}
+  body.sp2-desk-chords #sdMain.view-play #sdHost #spkKeysZone{display:none!important}
+  body:not(.sp2-desk-chords) #sp2DeskPlay #sdChordHost{display:none}
+  #sp2DeskStrings{display:none}
+  #sp2DeskPlay #sp2DeskStrings{display:inline-flex;min-height:48px}
+  #sp2DeskPlay #sp2DeskStrings[aria-pressed="true"]{background:var(--sp2-gold,#C9A227);color:#14100a}
+  body.sp2-desk-strings #sdMain.view-play #sp2DeskPlay{flex:1 1 auto;max-width:none}
+  body.sp2-desk-strings #sdMain.view-play #sdHost #spkKeysZone,body.sp2-desk-strings #sp2DeskPlay #sdChordHost{display:none!important}
+  #sp2DeskPlay #sgPanel{flex:none!important;width:100%}
+  #sp2DeskPlay #sgPanel .sg-row,#sp2DeskPlay #sgPanel .sg-cell{height:48px}
+  #sp2DeskPlay #sgPanel .sg-dot{width:20px;height:20px}
+  #sp2DeskPlay #sgPanel .sg-lab{font-size:15px}
+  #sp2DeskPlay #sdPlayModeRow{width:100%;max-width:520px}
+  #sp2DeskPlay #sdPlayModeRow button{min-height:48px}
+  #sp2DeskPlay #sdChordHost{width:100%;max-width:560px}
+  #sp2DeskPlay #sdChordGrid svg{width:100%;height:auto;max-height:calc(100vh - 360px)}
+  @media (hover:hover){ #sp2DeskPlay #sdChordGrid svg path:hover{filter:brightness(1.25)} }
+}
+
+/* ---------- Spark Mobile ---------- */
+#sp2Nav{display:none}
+body.sp2-mobile #sdTabs,body.sp2-mobile #sdSeg{display:none!important}
+body.sp2-mobile #sdApp>*{order:3}
+body.sp2-mobile #sdApp>.space{order:0}
+body.sp2-mobile #sdApp>#sdHdr{order:1}
+body.sp2-mobile #sdApp>#sp2Steps{order:2}
+body.sp2-mobile #sdApp>#sdTp{order:8}
+body.sp2-mobile #sdApp>#sp2Nav{order:9}
+body.sp2-mobile #sdFloatDock{display:none!important}
+body.sp2-mobile #spkFloatSave,body.sp2-mobile #spkMidiExport,body.sp2-mobile #sdRecP,body.sp2-mobile #sdPhExportRow,body.sp2-mobile #sdExportP{display:none!important}
+body.sp2-mobile #sdTp{margin:6px 10px 0;padding:8px 10px;gap:8px}
+body.sp2-mobile #sdTp .pos .big{font-size:22px}
+body.sp2-mobile #sdTp .meta .hud-read{font-size:14px}
+body.sp2-mobile #sdTp .btns{gap:8px}
+body.sp2-mobile #sdApp #sdTp .tb{width:52px;height:52px}
+body.sp2-mobile #sdApp #sdTp .tb.play{flex:1 1 auto;width:auto;max-width:132px;height:56px}
+body.sp2-mobile #sdApp #sdTp .tb.play[data-sp2-word]::after{content:attr(data-sp2-word);font:700 15px/1 var(--sp2-ui);margin-left:6px}
+body.sp2-mobile #sdApp #sdTp .tb.play{display:flex;align-items:center;justify-content:center}
+body.sp2-mobile #sp2Nav{display:flex;flex:none;align-items:flex-end;justify-content:space-around;gap:2px;height:calc(70px + env(safe-area-inset-bottom));padding:4px 6px env(safe-area-inset-bottom);border-top:1px solid rgba(34,211,238,.3);background:linear-gradient(180deg,rgba(10,16,36,.96),rgba(4,7,16,.99));font-family:var(--sp2-ui)}
+#sp2Nav button{flex:1 1 0;min-width:56px;height:60px;border:0;border-radius:14px;background:transparent;color:var(--sp2-text2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:700 12px/1 var(--sp2-ui);letter-spacing:.02em;cursor:pointer}
+#sp2Nav button.on{color:var(--sp2-gold-hi);background:rgba(212,175,55,.12)}
+#sp2Nav .sp2-navrec{flex:0 0 76px;height:68px;margin-top:-14px;border-radius:22px;background:linear-gradient(180deg,#FF8A95,#FF5C6C 60%,#D93A4C);color:#2A0508;box-shadow:0 6px 18px rgba(255,92,108,.35),0 0 0 3px rgba(2,4,10,.9)}
+#sp2Nav .sp2-navrec span{color:#2A0508}
+#sp2Nav .sp2-navrec.live{background:#2A0508;color:#FF5C6C;box-shadow:0 0 0 3px #FF5C6C}
+#sp2Nav .sp2-navrec.live span{color:#FFD0D5}
+body.sp2-mobile #sp2Steps{flex:none;margin:6px 10px 0}
+body.sp2-mobile #sp2Steps ol{gap:4px}
+body.sp2-mobile #sp2Steps button{flex-direction:column;gap:2px;padding:4px 2px;min-height:48px;justify-content:center;text-align:center}
+body.sp2-mobile #sp2Steps button i{width:22px;height:22px;font-size:12px}
+body.sp2-mobile #sp2Steps button b{font-size:11px}
+body.sp2-mobile #sp2Steps button small{display:none}
+body.sp2-mobile #sp2Panel{position:fixed;z-index:95;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));max-height:min(58vh,440px);overflow:auto;padding:12px 14px}
+body.sp2-mobile #sp2Tip{left:10px;right:10px;width:auto;bottom:calc(84px + env(safe-area-inset-bottom))}
+body.sp2-mobile #sp2Panel .sp2-btn.sp2-primary{min-height:60px;width:100%}
+.sp2-sheet{position:fixed;inset:0;z-index:100000;background:rgba(2,4,10,.6);display:flex;align-items:flex-end}
+.sp2-sheet[hidden]{display:none}
+.sp2-sheetbox{width:100%;max-height:82vh;overflow:auto;border-radius:18px 18px 0 0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box}
+.sp2-moregrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sp2-moregrid button{min-height:52px;border-radius:12px;border:1px solid var(--sp2-edge);background:rgba(9,15,34,.9);color:var(--sp2-text);font:600 15px/1.2 var(--sp2-ui);text-align:left;padding:0 12px;cursor:pointer}
+.sp2-grp{grid-column:1/-1;font:600 10px/1 var(--sp2-brand);letter-spacing:.18em;text-transform:uppercase;color:var(--sp2-cyan-hi);margin:8px 0 0}
+html.sp-frame-narrow .sp2-sheet{left:50%;right:auto;width:430px;margin-left:-215px}
+html.sp-frame-narrow body.sp2-mobile #sp2Panel{left:calc(50% - 207px);right:auto;width:414px}
+
+/* ---------- QA r3: Live Clips on phones keeps real height + a reachable ✕ ---------- */
+#sdApp #gclPanel .ins7-hd{position:sticky;top:0;z-index:2;background:rgba(12,18,38,.98)}
+@media (max-width:760px){
+  #sdApp #sdPadsV #gclPanel:not([hidden]){flex:1 0 auto;min-height:min(320px,calc(100% - 52px));max-height:none}
+  #sdApp #sdPadsV{overflow-y:auto}
+}
+
+/* ---------- motion (only when allowed) ---------- */
+@media (prefers-reduced-motion:no-preference){
+  .sp2-btn,.sp2-choices button,#sp2Steps button,#sp2Nav button,.sp2-seg button{transition:background-color .15s ease,box-shadow .15s ease,border-color .15s ease}
+  .sp2-flash{transition:box-shadow .3s ease}
+  #sp2Nav .sp2-navrec.live{animation:sp2Pulse 1.2s ease-in-out infinite}
+  @keyframes sp2Pulse{0%,100%{box-shadow:0 0 0 3px #FF5C6C}50%{box-shadow:0 0 0 6px rgba(255,92,108,.45)}}
+}
+@media (prefers-reduced-motion:reduce){ .sp2-card,.sp2-dialog,.sp2-btn,#sp2Nav button{transition:none!important;animation:none!important} }
+
+#sdHdr .sp2-protoggle{width:auto;min-width:52px;padding:0 10px;font-size:13px;margin-left:6px;color:var(--sp2-text2)}
+#sdHdr .sp2-protoggle.on{color:#FFD968;border-color:rgba(212,175,55,.7);background:rgba(60,48,10,.55)}
+.sp2-morerow{grid-column:1/-1}
+.sp2-morerow .sp2-seg button{min-height:44px;min-width:96px;font-size:15px}
+body.sp2-mobile #sp2Tip{top:auto}
+/* Spark Mobile: the chord wheel comes first in the Play view */
+body.sp2-mobile #sdPlayMain>#sdPlayModeRow,body.sp2-mobile #sdPlayV>#sdPlayModeRow{order:-3}
+body.sp2-mobile #sdPlayMain>#sdChordHost,body.sp2-mobile #sdPlayV>#sdChordHost{order:-2}
+body.sp2-mobile #sdChordHost:not([hidden])~#sgSwitch,body.sp2-mobile #sdChordHost:not([hidden])~#sgPanel{order:0}
+body.sp2-mobile #sdChordGrid svg{width:100%;height:auto;max-width:420px;display:block;margin:0 auto}
+body.sp2-mobile #sdPlayV>.sdm-hd:first-child{display:none}
+@media (max-height:760px){
+  body.sp2-mobile #sdTp{padding:6px 10px;gap:6px}
+  body.sp2-mobile #sdTp .row1{gap:8px}
+  body.sp2-mobile #sdTp .pos .hud-label{display:none}
+  body.sp2-mobile #sdTp .pos .big{font-size:18px}
+  body.sp2-mobile #sdTp .meta{flex-direction:row;align-items:center;gap:8px}
+  body.sp2-mobile #sdTp .meta>div:last-child{display:none}
+  body.sp2-mobile #sdTp .meta input{width:48px;min-height:44px}
+  body.sp2-mobile #sdTp .meta .hud-read.sm{min-height:44px;display:inline-flex;align-items:center}
+  body.sp2-mobile #sdApp #sdTp .tb{height:48px;width:48px}
+  body.sp2-mobile #sdApp #sdTp .tb.play{height:52px}
+  body.sp2-mobile #sp2Steps button{min-height:44px}
+}
+/* a tip never covers the open step card's actions */
+body:has(#sp2Panel:not([hidden])) #sp2Tip{right:auto;left:232px}
+/* phone: the step card already explains the step, so a floating tip waits until the card is closed */
+body.sp2-mobile:has(#sp2Panel:not([hidden])) #sp2Tip{display:none}
+/* layer-rail chips: real 44px touch targets in both layouts (lead bot, Dec 10 7:23) */
+#sdLayerRail .sdlr-chip{min-height:44px}
+
+/* ===== DROP 2 (Dec 10, 2026) ===== */
+/* Trevor's order: no floating wand. Muse's #spdawMedallion stays in the page (its click handler and the #galaWandBtn hook are
+   untouched) but is not drawn; the Magic button below clicks it. */
+#spdawMedallion{display:none!important}
+#sp2Magic{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:44px;padding:0 14px;margin:0;border-radius:999px;cursor:pointer;
+  border:1.5px solid var(--gold,#C9A227);color:var(--gold-hi,#F5D67B);font:700 13px/1 var(--font-brand,Orbitron,system-ui,sans-serif);letter-spacing:.06em;text-transform:none;
+  background:radial-gradient(circle at 30% 25%,rgba(124,58,237,.45),rgba(10,12,18,.95) 72%);box-shadow:0 0 14px rgba(201,162,39,.35),inset 0 0 10px rgba(34,211,238,.22)}
+#sp2Magic .sp2-mg-i{font-size:20px;line-height:1}
+#sp2Magic:hover{box-shadow:0 0 20px rgba(201,162,39,.55),inset 0 0 12px rgba(34,211,238,.35)}
+#sp2Magic:focus-visible{outline:2px solid var(--cyan,#22D3EE);outline-offset:2px}
+#sdTop .transport #sp2Magic{margin-left:6px}
+@media (max-width:1100px) and (min-width:901px){ #sdTop .transport #sp2Magic .sp2-mg-t{display:none} #sdTop .transport #sp2Magic{padding:0 10px} }
+body.sp2-mobile #sdHdr #sp2Magic{flex:none;margin-left:auto;margin-right:6px;padding:0 12px;min-height:44px}
+@media (max-width:380px){ body.sp2-mobile #sdHdr #sp2Magic .sp2-mg-t{display:none} }
+@media (prefers-reduced-motion:no-preference){ #sp2Magic{transition:box-shadow .15s ease} }
+/* Loop gets a visible word next to its icon (same button; Muse's click handler unchanged) */
+#sdLoop .sp2-lbl,#sdLoopP .sp2-lbl{font:700 12px/1 var(--font-ui,system-ui,sans-serif);letter-spacing:.04em;margin-left:6px}
+#sdLoop,#sdLoopP{width:auto!important;min-width:44px;min-height:44px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center}
+/* Key changer door and the Arrange ▶ buttons: real 44px targets */
+#sdKey,#sdKeyP{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box}
+#sdKeyP{padding:0 8px}
+.sd7-key{min-height:48px}
+.msr.lp,[data-act="lplay"]{min-width:44px;min-height:44px}
+/* phone header: Magic takes the room the song-name chip had (the song name and "saved" state still show in the Arrange view and the footer; nothing is removed from the page) */
+body.sp2-mobile #sdHdr .projchip{display:none}
+body.sp2-mobile #sdHdr #sp2Magic{margin-left:auto;margin-right:6px}
+
+/* DROP 2b — 901–1180px desktop header: keep Tempo, Key, Save and ☰ on screen with the new Magic button */
+@media (min-width:901px) and (max-width:1180px){
+  #sdTop #sdExport{font-size:0!important;min-width:44px!important;padding:0 14px!important;width:auto!important}
+  #sdTop #sdExport::after{content:"Save";font-size:14px;font-weight:800;letter-spacing:.02em}
+  #sdTop .brand .gala{display:none!important}
+  #sdTop .brand{width:auto!important;min-width:0!important;padding:0 4px!important}
+  html body #sdApp #sdTop #sdPos{display:none!important}
+  #sdTop .brand .sd100-bv{display:none!important}
+  #sdTop #sdTempoHud,#sdTop .sd7-key{flex:0 0 auto!important;min-width:0!important;padding-left:8px!important;padding-right:8px!important}
+  #sdTop .sp2-seg button{padding-left:9px!important;padding-right:9px!important;min-width:44px!important}
+  #sdTop .sp2-topctl{gap:4px!important}
+  #sdTop{gap:6px!important}
+}
+
+/* DROP 2 (blocker 2/3): Desktop forced on a touch phone = PAN frame (real size, controls ≥44px, pan sideways).
+   The step card and the tip dock to the bottom of the screen the way they do on Spark Mobile, so they never sit over the wheel. */
+html.sp-frame-pan #sp2Panel{left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto!important;max-height:34vh!important}
+html.sp-frame-pan #sp2Tip,html.sp-frame-pan body:has(#sp2Panel:not([hidden])) #sp2Tip{left:8px!important;right:8px!important;width:auto!important;bottom:8px!important}
+html.sp-frame-pan body:has(#sp2Panel:not([hidden])) #sp2Tip{display:none!important}
+#sparkSoundLab[data-sp-labhide]{display:none!important}
+/* docked step card (wheelGuard): bottom strip clear of the wheel centre */
+#sp2Panel[data-sp2-dock]{top:auto!important;bottom:60px!important;left:232px!important;right:16px!important;width:auto!important;max-height:min(210px,30vh)!important}
+body.sp2-mobile #sp2Panel[data-sp2-dock]{left:8px!important;right:8px!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;max-height:min(210px,28vh)!important}
+/* "Add the 7th" (chord wheel bar) was 38px tall */
+#sdChordHost button{min-height:44px!important}

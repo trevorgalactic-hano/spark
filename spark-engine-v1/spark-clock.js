@@ -616,6 +616,9 @@
     /* ---- metronome ---- */
     function click(t, accent) {
       if (typeof ctx.createOscillator !== 'function') return;
+      if (metronome.voice) { /* SND-PRO-1: an optional click voice (original synthesis), same audio-clock time t */
+        try { var vn = metronome.voice(ctx, t, !!accent, metronome.gain, metronome.dest || ctx.destination) || []; for (var vi = 0; vi < vn.length; vi++) api.own(vn[vi], t); return; } catch (e) { /* fall back to the classic click */ }
+      }
       var o = ctx.createOscillator(), g = ctx.createGain();
       o.type = 'square';
       o.frequency.value = accent ? 1760 : 1320;
@@ -821,6 +824,8 @@
       setTempoMap: function (points) { applyTempo(new TempoMap(points)); },
       setMeter: function (numerator, denominator) { core.meter = makeMeter(numerator, denominator); },
       setSwing: function (percent, grid) { core.swing = clamp(num(percent, 50), 50, 75); if (grid != null) core.swingGrid = grid === 0.5 ? 0.5 : GRID; },
+      /** SND-PRO-1: set (or clear with null) the click voice: fn(ctx, time, accent, gain, destination) -> [source nodes] */
+      setClickVoice: function (fn) { metronome.voice = (typeof fn === 'function') ? fn : null; },
       setMetronome: function (on, gain, destination) {
         metronome.enabled = !!on;
         if (gain != null) metronome.gain = clamp(num(gain, 0.35), 0, 1);

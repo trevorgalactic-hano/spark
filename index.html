@@ -21059,6 +21059,358 @@ window.SparkMixerFX={
 })();
 </script>
 
+<!-- SPARK METRONOME FOR RECORDING v1 (SPK-METRO-REC-1) - Spark Audio Engine + Spark Design.
+     Trevor's order (Dec 11, 2026, in three parts): (1) add a metronome that plays when
+     recording; (2) give ONE MEASURE of count-in before the recording starts; (3) the
+     metronome turns on or off by clicking a metronome button.
+     Additive rung, appended after the Mixer FX block. No existing line is edited.
+     HOW IT WORKS (corrected rule, Trevor, Dec 11, 2026): THE COUNT-IN IS ALWAYS ON for
+     recording. EVERY recording start — metronome on or off — first plays exactly ONE
+     MEASURE of count-in (4 clicks, accented downbeat — Spark is 4/4) with a big on-screen
+     count, and the take's capture begins only after those four beats complete. The
+     metronome button governs ONLY whether the click CONTINUES during the take: ON = the
+     click keeps time through the recording; OFF = silence after the count-in while the
+     take rolls. One metronome switch for the whole studio — this rung reads and flips
+     the SAME state as the transport pack's METRONOME button (#spkTPMetro, also proxied
+     by the Deep Space shell's #sdMetro buttons), and adds a labeled button in the
+     RECORD panel. Record buttons covered: vocal/instrument take #micBtn,
+     record-over-production #songRecBtn, the shell's #sdRec/#sdRecP.
+     THE CLICK IS NEVER RECORDED: clicks are oscillator ticks routed through one gain
+     straight to the AudioContext destination (the speakers) and nowhere else. They never
+     touch the master chain, the RECORD MIX tap (recDest), any mic stream, or the offline
+     .WAV renders — proven by construction and by the build harness.
+     The transport pack's own playback clock is muted while a take session runs, so the
+     two click sources never double up; it is restored when the take ends. -->
+<style id="sparkMetroRecV1Style">
+#spkMetroCount{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(2,4,10,.48)}
+#spkMetroCount[hidden]{display:none}
+#spkMetroCount .spkmr-card{min-width:230px;padding:26px 38px 20px;text-align:center;border-radius:18px;background:rgba(9,15,34,.88);border:1px solid rgba(201,162,39,.65);box-shadow:0 0 0 1px rgba(57,213,232,.25),0 18px 60px rgba(0,0,0,.6)}
+#spkMetroCount .spkmr-lab{font-family:'Barlow','Inter',system-ui,sans-serif;font-size:13px;font-weight:700;letter-spacing:.34em;color:#39D5E8}
+#spkMetroCount .spkmr-num{font-family:'Orbitron','Barlow',system-ui,sans-serif;font-size:118px;line-height:1.05;font-weight:800;color:#FFD968;text-shadow:0 0 26px rgba(57,213,232,.55),0 0 4px rgba(201,162,39,.8)}
+#spkMetroCount .spkmr-num.pulse{animation:spkmrPulse .18s ease-out}
+@keyframes spkmrPulse{0%{transform:scale(1.14)}100%{transform:scale(1)}}
+#spkMetroCount .spkmr-hint{font-family:'Barlow','Inter',system-ui,sans-serif;font-size:13px;letter-spacing:.12em;color:#B4BFD8}
+button.spkmr-btn[aria-pressed="true"]{background:linear-gradient(180deg,#ffd968,#C9A227)!important;color:#0b1526!important;border-color:#FFD968!important;font-weight:700}
+button.spkmr-btn.spkmr-beat{box-shadow:0 0 0 2px rgba(57,213,232,.75),0 0 18px rgba(57,213,232,.5)}
+@media (prefers-reduced-motion:reduce){#spkMetroCount .spkmr-num.pulse{animation:none}}
+</style>
+<script id="sparkMetroRecV1">
+(function(){
+'use strict';
+var BEATS=4; /* Spark is 4/4 everywhere (16 steps per bar) — one measure = 4 clicks */
+var LSKEY='sparkMetroRecV1';
+var local={on:false};
+try{ var sv=JSON.parse(localStorage.getItem(LSKEY)||'null'); if(sv) local.on=!!sv.on; }catch(e){}
+function saveLocal(){ try{ localStorage.setItem(LSKEY,JSON.stringify(local)); }catch(e){} }
+
+/* ---------- the one metronome switch: the transport pack owns it; local fallback if the pack is absent ---------- */
+function packSettings(){ try{ var tp=window.galaSparkTransportPack; return (tp&&tp.settings)?tp.settings():null; }catch(e){ return null; } }
+function metroOn(){ var s=packSettings(); return s?!!s.metro:local.on; }
+function setMetro(on){
+  var b=document.getElementById('spkTPMetro');
+  if(b){ if(metroOn()!==on){ try{ b.click(); }catch(e){} } }
+  else { local.on=!!on; saveLocal(); }
+  syncBtns();
+}
+
+/* ---------- tempo + audio context (the same sources the transport pack reads) ---------- */
+function tempoNow(){
+  var t=96;
+  try{ var lab=window.galaSparkLab; if(lab&&lab.getP) t=lab.getP().tempo||96; }catch(e){}
+  if(!(t>=20&&t<=400)){ var el=document.getElementById('tempo'); var v=el?parseInt(el.value,10):NaN; t=(v>=20&&v<=400)?v:96; }
+  return t;
+}
+function AC_(){
+  var an=window.galaSparkAnalyser; if(an&&an.context) return an.context;
+  try{ var lab=window.galaSparkLab; return (lab&&lab.ac)?lab.ac():null; }catch(e){ return null; }
+}
+function wake(){ try{ var lab=window.galaSparkLab; if(lab&&lab.ac) lab.ac(); }catch(e){} var c=AC_(); if(c&&c.state==='suspended'){ try{ c.resume(); }catch(e){} } }
+
+/* ---------- click voice: oscillator ticks -> one private gain -> speakers ONLY ---------- */
+var bus=null, busCtx=null;
+function ensureBus(){
+  var c=AC_(); if(!c) return null;
+  if(bus&&busCtx===c) return bus;
+  try{ bus=c.createGain(); bus.gain.value=0.9; bus.connect(c.destination); busCtx=c; }catch(e){ bus=null; }
+  return bus;
+}
+function clickAt(t,accent){
+  var c=AC_(); if(!c||!ensureBus()) return;
+  try{
+    var o=c.createOscillator(), g=c.createGain();
+    o.type='square';
+    o.frequency.setValueAtTime(accent?1600:1000,t);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(accent?0.5:0.32,t+0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.055);
+    o.connect(g); g.connect(bus);
+    o.start(t); o.stop(t+0.07);
+  }catch(e){}
+}
+
+/* ---------- count overlay ---------- */
+var ov=null, ovNum=null, ovLab=null;
+function buildOverlay(){
+  if(ov) return ov;
+  ov=document.createElement('div'); ov.id='spkMetroCount'; ov.hidden=true;
+  ov.setAttribute('role','alert'); ov.setAttribute('aria-label','Metronome count-in');
+  ov.innerHTML='<div class="spkmr-card"><div class="spkmr-lab" id="spkMetroLab">COUNT-IN</div><div class="spkmr-num" id="spkMetroNum">4</div><div class="spkmr-hint">RECORDING STARTS ON THE DOWNBEAT</div></div>';
+  document.body.appendChild(ov);
+  ovNum=ov.querySelector('#spkMetroNum'); ovLab=ov.querySelector('#spkMetroLab');
+  return ov;
+}
+function showOverlay(){ buildOverlay(); ov.hidden=false; ov.style.pointerEvents='auto'; if(ovLab) ovLab.textContent='COUNT-IN'; if(ovNum) ovNum.textContent=String(BEATS); }
+function flashOverlayNum(n){
+  if(!ovNum) return;
+  if(ovNum.textContent!==String(n)){ ovNum.textContent=String(n); }
+  ovNum.classList.remove('pulse'); void ovNum.offsetWidth; ovNum.classList.add('pulse');
+}
+function recFlash(){
+  if(!ov) return;
+  if(ovLab) ovLab.textContent='RECORDING';
+  if(ovNum) ovNum.textContent='●';
+  ov.style.pointerEvents='none';
+  setTimeout(function(){ if(ov&&SES.phase!=='countin') ov.hidden=true; },700);
+}
+
+/* ---------- take session ---------- */
+var SES={active:false,phase:'idle',bypass:false,t0:0,end:0,ciDur:0.5,nextT:0,beat:0,timer:null,
+         heldMR:null,heldV1:null,deferBtn:null,rec:null,v1:null,v1Live:false,graceEnd:0};
+function beatDur(){ return 60/tempoNow(); }
+function packClock(){ return window.galaSparkTransportPackClock||null; }
+function suppressPackClicks(){
+  var k=packClock(); if(k&&k.setMetronome){ try{ k.setMetronome(false); }catch(e){} }
+}
+function restorePackClicks(){
+  var k=packClock(); if(k&&k.setMetronome){ try{ k.setMetronome(metroOn()); }catch(e){} }
+}
+function startSession(kind,btn){
+  if(SES.active) return true;
+  wake();
+  var c=AC_(); if(!c) return false;
+  SES.active=true; SES.phase='countin';
+  SES.ciDur=beatDur();
+  SES.t0=c.currentTime+0.10;
+  SES.end=SES.t0+BEATS*SES.ciDur;
+  SES.nextT=SES.t0; SES.beat=0;
+  SES.heldMR=null; SES.heldV1=null; SES.rec=null; SES.v1=null; SES.v1Live=false;
+  SES.deferBtn=(kind==='defer')?btn:null;
+  showOverlay();
+  if(SES.timer) clearInterval(SES.timer);
+  SES.timer=setInterval(tick,25);
+  tick();
+  return true;
+}
+function completeCountIn(){
+  var c=AC_(); if(!c) { endSession(); return; }
+  SES.phase='awaiting';
+  SES.graceEnd=c.currentTime+5;
+  recFlash();
+  if(SES.heldMR){ var h=SES.heldMR; SES.heldMR=null; try{ h.start.apply(h.self,h.args); }catch(e){} SES.phase='take'; /* capture has begun */ }
+  if(SES.heldV1){ var hv=SES.heldV1; SES.heldV1=null; try{ hv.release(); }catch(e){} }
+  if(SES.deferBtn){ var b=SES.deferBtn; SES.deferBtn=null; fireDeferred(b); }
+}
+function tick(){
+  var c=AC_(); if(!c||!SES.active) return;
+  var now=c.currentTime, on=metroOn(), guard=0;
+  if(SES.nextT<now-2){ SES.nextT=now; } /* long tab sleep: resync the grid, never burst-schedule */
+  while(SES.nextT<now+0.12&&guard++<64){
+    /* count-in beats (index < BEATS) ALWAYS sound — the count-in is always on.
+       Beats after the count-in sound only while the metronome switch is on. */
+    if((SES.beat<BEATS||on)&&SES.nextT>=now-0.05){ clickAt(SES.nextT,SES.beat%BEATS===0); if(SES.phase==='take') flashBtns(); }
+    SES.beat++;
+    SES.nextT+=(SES.beat<=BEATS)?SES.ciDur:beatDur(); /* count-in keeps its starting tempo; the take follows live tempo per beat */
+  }
+  suppressPackClicks();
+  if(SES.phase==='countin'){
+    if(now>=SES.t0){ var idx=Math.floor((now-SES.t0)/SES.ciDur); if(idx<0) idx=0; if(idx>BEATS-1) idx=BEATS-1; flashOverlayNum(BEATS-idx); }
+    if(now>=SES.end) completeCountIn();
+  } else if(SES.phase==='awaiting'){
+    if(now>SES.graceEnd) endSession(); /* the take never began (e.g. mic permission denied) — clicks stop, page state untouched */
+  } else if(SES.phase==='take'){
+    if(SES.v1){ var st=''; try{ st=SES.v1.state||''; }catch(e){}
+      if(st==='recording'||st==='armed') SES.v1Live=true;
+      else if(SES.v1Live&&(st==='open'||st==='closed')) endSession();
+    }
+  }
+}
+function endSession(){
+  if(SES.timer){ clearInterval(SES.timer); SES.timer=null; }
+  if(SES.heldMR){ var h=SES.heldMR; SES.heldMR=null; try{ h.start.apply(h.self,h.args); }catch(e){} } /* never leave a recorder stuck */
+  if(SES.heldV1){ var hv=SES.heldV1; SES.heldV1=null; try{ hv.release(); }catch(e){} }
+  SES.active=false; SES.phase='idle'; SES.deferBtn=null;
+  if(ov) ov.hidden=true;
+  restorePackClicks();
+}
+
+/* ---------- hold the take's capture until the count-in ends ---------- */
+var oMRStart=(window.MediaRecorder&&MediaRecorder.prototype)?MediaRecorder.prototype.start:null;
+if(oMRStart){
+  MediaRecorder.prototype.start=function(){
+    if(SES.active&&SES.phase==='countin'&&!SES.heldMR&&!SES.rec){
+      SES.heldMR={self:this,args:arguments,start:oMRStart};
+      trackRec(this);
+      return;
+    }
+    if(SES.active&&(SES.phase==='awaiting'||SES.phase==='take')) trackRec(this);
+    return oMRStart.apply(this,arguments);
+  };
+}
+function trackRec(r){
+  if(!r||SES.rec===r) return;
+  SES.rec=r;
+  if(SES.phase==='awaiting') SES.phase='take';
+  try{ if(!r.__spkMrTracked){ r.__spkMrTracked=true; r.addEventListener('stop',function(){ if(SES.rec===r) endSession(); }); } }catch(e){}
+}
+/* Spark Engine v1 recorder (worklet): hold its record() the same way, chained after the shell's own hook */
+function hookV1(){
+  var E=window.SparkEngineV1;
+  if(!E||!E.recorder||typeof E.recorder.init!=='function'||E.recorder.__mrHook) return;
+  var oInit=E.recorder.init;
+  E.recorder.init=function(){
+    var self=this,args=arguments;
+    return Promise.resolve(oInit.apply(self,args)).then(function(inst){
+      try{
+        if(inst&&typeof inst.record==='function'&&!inst.__mrHook){
+          var oRec=inst.record;
+          inst.record=function(){
+            var s2=this,a2=arguments;
+            if(SES.active&&SES.phase==='countin'&&!SES.heldV1){
+              return new Promise(function(res,rej){
+                SES.heldV1={release:function(){
+                  SES.v1=inst; if(SES.phase==='awaiting') SES.phase='take';
+                  Promise.resolve(oRec.apply(s2,a2)).then(res,rej);
+                }};
+              });
+            }
+            SES.v1=inst; if(SES.active&&SES.phase==='awaiting') SES.phase='take';
+            return oRec.apply(s2,a2);
+          };
+          inst.__mrHook=true;
+        }
+      }catch(e){}
+      return inst;
+    });
+  };
+  E.recorder.__mrHook=true;
+}
+hookV1();
+
+/* ---------- deferred starts: buttons whose handler couples capture with playback ---------- */
+var parkedSel=null, parkedVal=null;
+function parkPackCountIn(){
+  var sel=document.getElementById('spkTPCount');
+  if(sel&&sel.value!=='0'){ parkedSel=sel; parkedVal=sel.value; sel.value='0'; try{ sel.dispatchEvent(new Event('change')); }catch(e){} }
+}
+function restorePackCountIn(){
+  if(parkedSel){ var s=parkedSel,v=parkedVal; parkedSel=null; parkedVal=null; s.value=v; try{ s.dispatchEvent(new Event('change')); }catch(e){} }
+}
+function fireDeferred(b){
+  SES.bypass=true;
+  if(b.id==='sdRec'||b.id==='sdRecP') parkPackCountIn();
+  try{ b.click(); }catch(e){}
+  SES.bypass=false;
+  if(parkedSel) setTimeout(restorePackCountIn,120);
+}
+
+/* ---------- record-button interception (window capture: seen before any page handler) ---------- */
+var REC_SEL='#micBtn,#instRecBtn,#songRecBtn,#sdRec,#sdRecP';
+function micBtnStop(){
+  var b=document.getElementById('micBtn');
+  return !!(b&&/STOP RECORDING/i.test(b.textContent||''));
+}
+function isStopClick(b){
+  if(b.id==='songRecBtn') return /STOP RECORDING/i.test(b.textContent||'');
+  return micBtnStop();
+}
+window.addEventListener('click',function(e){
+  if(SES.bypass) return;
+  var t=e.target, b=(t&&t.closest)?t.closest(REC_SEL):null;
+  if(!b) return;
+  if(SES.active){
+    if((SES.phase==='take'||SES.phase==='awaiting')&&isStopClick(b)) endSession();
+    return;
+  }
+  /* NO metroOn() gate here: the count-in is ALWAYS ON for recording (Trevor's corrected
+     rule). The switch only decides whether the click continues into the take (see tick). */
+  if(isStopClick(b)) return;         /* a stop press, not a start */
+  wake();
+  if(b.id==='songRecBtn'||b.id==='sdRec'||b.id==='sdRecP'){
+    /* these handlers start playback together with capture — defer the whole click so
+       music and capture still start together, one measure later */
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    if(!startSession('defer',b)){ SES.bypass=true; try{ b.click(); }catch(err){} SES.bypass=false; }
+  } else {
+    /* mic take buttons: let the click run (mic permission opens now); only the
+       recorder's start is held, and released exactly on the downbeat */
+    startSession('hold',null);
+  }
+},true);
+
+/* ---------- the button in the recording area ---------- */
+var GLYPH='<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px;margin-right:7px"><path d="M9 3h6l3 18H6L9 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><line x1="12" y1="19" x2="17.5" y2="7" stroke="#39D5E8" stroke-width="2" stroke-linecap="round"/><circle cx="17.5" cy="7" r="1.9" fill="#39D5E8"/></svg>';
+function mkBtn(id){
+  var b=document.createElement('button');
+  b.type='button'; b.id=id; b.className='btn sp-big spkmr-btn';
+  b.setAttribute('data-spkmr-btn','1');
+  b.setAttribute('aria-pressed',String(metroOn()));
+  b.setAttribute('aria-label','Metronome — click through the take (the recording count-in is always on)');
+  b.innerHTML=GLYPH+'METRONOME — RECORD';
+  b.addEventListener('click',function(){ wake(); setMetro(!metroOn()); });
+  return b;
+}
+var btns=[];
+function placeBtns(){
+  var mic=document.getElementById('micBtn');
+  if(mic&&mic.parentNode&&!document.getElementById('spkMetroRecBtn')){
+    var b1=mkBtn('spkMetroRecBtn');
+    var hint=document.createElement('span');
+    hint.className='sp-hint'; hint.setAttribute('data-spkmr-hint','1');
+    hint.textContent=' Every recording starts with one full measure of count-in clicks (watch the big count) — capture begins on the downbeat. Metronome ON: the click keeps time through your take. OFF: the take rolls in silence after the count-in. The click is heard live only — it is never in your take.';
+    var p=mic.parentNode;
+    p.appendChild(document.createTextNode(' ')); p.appendChild(b1); p.appendChild(hint);
+    btns.push(b1);
+  }
+  var sr=document.getElementById('songRecBtn');
+  if(sr&&sr.parentNode&&!document.getElementById('spkMetroRecBtn2')){
+    var b2=mkBtn('spkMetroRecBtn2');
+    sr.parentNode.appendChild(document.createTextNode(' ')); sr.parentNode.appendChild(b2);
+    btns.push(b2);
+  }
+  syncBtns();
+}
+function syncBtns(){
+  var on=metroOn();
+  btns.forEach(function(b){
+    b.setAttribute('aria-pressed',String(on));
+    b.innerHTML=GLYPH+'METRONOME — RECORD · '+(on?'ON':'OFF');
+  });
+}
+var flashT=null;
+function flashBtns(){
+  btns.forEach(function(b){ b.classList.add('spkmr-beat'); });
+  if(flashT) clearTimeout(flashT);
+  flashT=setTimeout(function(){ btns.forEach(function(b){ b.classList.remove('spkmr-beat'); }); },90);
+}
+placeBtns();
+var lastOn=metroOn();
+setInterval(function(){
+  var on=metroOn();
+  if(on!==lastOn){ lastOn=on; syncBtns(); }
+  if(!ov) return;
+  hookV1();
+},300);
+
+window.SparkMetroRec={
+  version:'1.0.0', date:'Dec 11, 2026', order:"Trevor's order",
+  on:metroOn, set:setMetro, tempo:tempoNow,
+  beatsPerMeasure:BEATS,
+  session:function(){ return {active:SES.active,phase:SES.phase,t0:SES.t0,end:SES.end,ciDur:SES.ciDur}; },
+  _clickAt:clickAt, _startSession:startSession, _endSession:endSession
+};
+})();
+</script>
+
 <!-- SPARK-MOVE 1.1.0 --><script src="/spark-move.js" defer></script>
 </body>
 </html>

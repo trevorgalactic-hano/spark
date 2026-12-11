@@ -22126,6 +22126,633 @@ window.SparkPacks={
 
 
 
-<!-- SPARK-MOVE 1.1.0 --><script src="/spark-move.js" defer></script>
+style id="sparkSurfaceFollowV1Style">
+/* ===== SURFACE FOLLOW + RECORDING POSITION (Trevor, Dec 11, 2026) =====
+   The recording position strip: the Play surface's glass, in the layer
+   readout's own language (rgba(10,14,22,.78) panel, cyan hairline,
+   Orbitron letterspaced labels; cyan #39D5E8 for position, gold #C9A227
+   for the count-in + loop marks, a soft red for the REC label).
+   In-flow, never absolute over the surface — it pushes, it does not
+   cover. The playhead inside the bars track is the only absolute piece,
+   and it lives inside the strip's own box. */
+#spkRecPosStrip{background:rgba(10,14,22,.78);border:1px solid rgba(57,213,232,.35);border-radius:12px;padding:8px 12px 10px;margin:0 0 8px;box-sizing:border-box;flex:none}
+#spkRecPosStrip .srps-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 6px}
+#spkRecPosStrip .srps-lab{font:700 10px 'Orbitron',system-ui,sans-serif;letter-spacing:.16em;color:#ff8a8a;white-space:nowrap}
+#spkRecPosStrip .srps-read{font:700 12px 'Orbitron',system-ui,sans-serif;letter-spacing:.1em;color:#aef3ff;white-space:nowrap}
+#spkRecPosStrip .srps-track{display:flex;gap:6px;align-items:stretch}
+#spkRecPosStrip .srps-ci{flex:0 0 74px;border:1px solid rgba(201,162,39,.45);border-radius:8px;padding:4px 6px;display:flex;flex-direction:column;gap:3px;background:rgba(201,162,39,.06);box-sizing:border-box}
+#spkRecPosStrip .srps-ci.now{border-color:#C9A227;background:rgba(201,162,39,.18);box-shadow:0 0 10px rgba(201,162,39,.35)}
+#spkRecPosStrip .srps-ci-t{font:700 8.5px 'Orbitron',system-ui,sans-serif;letter-spacing:.12em;color:#ffd968}
+#spkRecPosStrip .srps-pips{display:flex;gap:4px}
+#spkRecPosStrip .srps-pips i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.14)}
+#spkRecPosStrip .srps-pips i.on{background:#ffd968;box-shadow:0 0 6px rgba(255,217,104,.8)}
+#spkRecPosStrip .srps-bars{position:relative;flex:1;display:flex;gap:3px;min-height:26px}
+#spkRecPosStrip .srps-bar{flex:1;border:1px solid rgba(57,213,232,.25);border-radius:6px;background:rgba(57,213,232,.05)}
+#spkRecPosStrip .srps-bar.loop{background:rgba(201,162,39,.13);border-color:rgba(201,162,39,.4)}
+#spkRecPosStrip .srps-bar.now{background:rgba(57,213,232,.35);border-color:#39D5E8;box-shadow:0 0 8px rgba(57,213,232,.45)}
+#spkRecPosStrip .srps-head{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.85);pointer-events:none}
+</style>
+<script id="sparkSurfaceFollowV1">
+(function(){
+'use strict';
+/* ================================================================
+   SURFACE FOLLOW + RECORDING POSITION (Trevor, Dec 11, 2026)
+   "Make it so drum kits open into drum player and keyboard
+   instruments open into keys" + the refinement: "Drums open into
+   drum pads and keyboard or other instruments open into keys or
+   chord player" + "some way to show where you are on the
+   arrangement when recording on a instrument."
+
+   THE BUG IN THE SCREENSHOT: the selected instrument was the
+   keyboard voice "Star Lead", yet the surface in front of the
+   player was the drum pads. The Play surface stacked its surfaces
+   in a fixed order and nothing followed the instrument. Now the
+   surface follows the instrument, both ways:
+
+   1. CLASSIFICATION LIVES IN THE INSTRUMENT. Every instrument
+      name classifies as 'kit' or 'keys': an explicit type on the
+      definition wins (INST[name].type / .surface, or a type a pack
+      declares through galaSparkLab.registerInst — captured here by
+      wrapping that door), then the DSM-1 kit table (a name in
+      DRUMKITS is a drum kit), then the pitched bank (INST) is
+      'keys'; anything unknown defaults to 'keys'. Pack voices
+      register through registerInst, so they classify the moment
+      they land — Star Orchestra voices are 'keys'; a future kit
+      registered with a kit type is 'kit' with no new code.
+
+   2. ONE SOURCE OF TRUTH: THE ACTIVE LAYER (Trevor's ground
+      truth, Dec 11, 2026, from his live phone test: on the Spark
+      Kit drum layer the surface still opened to the Chord Player,
+      header reading LAYER "Spark Kit" over INSTRUMENT "🎹 Star
+      Lead" — a crossed state). The active layer's instrument
+      drives BOTH the header INSTRUMENT readout and the play
+      surface: when the layer changes, the playing instrument is
+      settled FROM the layer — a drum layer selects its kit
+      through SparkKeys.selectInstrument('kit', …), so the readout
+      names the kit with its drum mark and the pads open; a melodic
+      layer selects its voice (when the keyboard bank carries it),
+      so the readout names the voice and the keys open. This
+      supersedes the Dec 10 follow's drum exception ("a drum layer
+      leaves the pitched instrument standing") for the playing
+      instrument: the crossed state must not persist. It holds on
+      every entry path — layer switch, instrument change, and app
+      load (the standing selection is settled when this block
+      lands, so opening Spark on a drum layer shows the pads, not
+      last session's chords). A manual instrument pick between
+      layer switches still stands until the next layer switch,
+      exactly as the Dec 10 follow ruled.
+
+   3. THE FOLLOW. A drum kit opens the DRUM PLAYER: the shell's
+      Play surface with its drum-pads section leading (phone), or
+      the shell's own pads panel parked into the desktop Play host.
+      A keyboard / melodic instrument opens the KEYS ⇄ CHORDS
+      surface: the same Play surface with the mode row leading, in
+      the mode the player last used there (session memory; KEYS
+      first time) — the 🎹 Keyboard / 🎼 Chord Player switch is the
+      surface's own buttons, clicked, never forked; the drum case
+      never lands there. Every path that can change the instrument
+      lands here: the exported SparkKeys.selectInstrument door, the
+      page's own #playVoice and kit selects (which the Instruments
+      panel drives), galaSparkLab.setDrumKit, and the layer settle
+      above (which leads with the layer's surface but never
+      navigates: arranging is never yanked). Switching surfaces
+      never touches the armed layer or a recording in progress —
+      it only re-orders which surface leads.
+
+   4. THE RECORDING POSITION STRIP. While an instrument take is
+      being recorded (SparkKeys' recorder), or a metronome
+      count-in session stands, a strip on the Play surface (and in
+      the keyboard panel while the stage keyboard view is up)
+      shows where you are: a COUNT-IN cell first — the metronome
+      build's count-in measure, read from SparkMetroRec.session(),
+      its four pips lighting beat by beat, never renumbering the
+      arrangement — then the arrangement's bars as a track, the
+      current bar lit, a playhead riding SD.posSteps() (the
+      transport's real position clock: the very source the shell's
+      own readouts and Arrange playhead read), the selected range
+      marked as the loop section, and a BAR · BEAT readout beside
+      it. Over the one-bar jam loop the strip shows the bar's four
+      beats and counts the wraps. Read-only: it writes nothing,
+      schedules nothing, and hides the moment the take ends.
+
+   Session state only: no song data, no storage keys. Palette law
+   holds (gold #C9A227 + cyan #39D5E8). Published for packs and
+   future blocks as window.galaSparkSurfaces.
+   ================================================================ */
+var SD = window.galaSparkDeepSpace;
+var K = window.SparkKeys;
+if (!SD || !SD.app || !K || !K.getInstrument || !K.selectInstrument) return;
+function $(id){ return document.getElementById(id); }
+function lab(){ try{ return window.galaSparkLab || null; }catch(e){ return null; } }
+function isPhone(){ try{ return !!(window.matchMedia && window.matchMedia('(max-width:900px)').matches); }catch(e){ return false; } }
+function contains(a, b){ if (!a || !b) return false; var n = b; while (n){ if (n === a) return true; n = n.parentNode; } return false; }
+
+/* ---------- 1. classification: the type lives in the instrument ---------- */
+var typeReg = {};   /* name -> 'kit'|'keys', declared by packs at the registerInst door */
+function normType(t){
+  if (t == null) return null;
+  t = String(t).toLowerCase();
+  if (t === 'kit' || t === 'drum' || t === 'drums' || t === 'percussion') return 'kit';
+  if (t === 'keys' || t === 'key' || t === 'keyboard' || t === 'melodic' || t === 'voice' || t === 'chords') return 'keys';
+  return null;
+}
+function instDef(name){
+  var I = null; try{ I = window.INST || null; }catch(e){}
+  return (I && name && I[name]) || null;
+}
+function kitTable(){
+  var L = lab();
+  var dk = (L && L.drumKits) || null;
+  if (!dk){ try{ dk = window.DRUMKITS || null; }catch(e){} }
+  return dk;
+}
+function classify(name){
+  if (!name) return 'keys';
+  if (typeReg[name]) return typeReg[name];
+  var d = instDef(name);
+  if (d){ var t = normType(d.type != null ? d.type : d.surface); if (t) return t; }
+  var dk = kitTable();
+  if (dk && dk[name]) return 'kit';
+  return 'keys';
+}
+/* pack registrations: capture a declared type as the voice lands */
+(function(){
+  var L = lab();
+  if (!L || typeof L.registerInst !== 'function' || L.__ssfReg) return;
+  var oReg = L.registerInst;
+  try{
+    L.registerInst = function(name, def, meta){
+      var r = oReg.apply(this, arguments);
+      try{ if (r && name && def){ var t = normType(def.type != null ? def.type : def.surface); if (t) typeReg[name] = t; } }catch(e){}
+      return r;
+    };
+    L.__ssfReg = true;
+  }catch(e){}
+})();
+
+function currentSel(){
+  var gi = null; try{ gi = K.getInstrument(); }catch(e){}
+  if (gi && gi.name) return { kind: gi.kind || 'voice', name: gi.name, type: (gi.kind === 'kit') ? 'kit' : classify(gi.name) };
+  var pv = $('playVoice');
+  if (pv && pv.value) return { kind: 'voice', name: pv.value, type: classify(pv.value) };
+  return null;
+}
+
+/* ---------- 2. opening the Play surface (the shell's own doors) ---------- */
+function inPlay(){ return isPhone() ? (SD.phoneView === 'play') : (SD.mainView === 'play'); }
+function openPlay(){
+  if (inPlay()) return;
+  if (isPhone()){
+    try{ if (SD.setPhoneView) SD.setPhoneView('play'); }catch(e){}
+    return;
+  }
+  var chip = null;
+  try{ chip = SD.app.querySelector('[data-mv="play"]'); }catch(e){}
+  if (chip && chip.click){ try{ chip.click(); return; }catch(e){} }
+  /* fallback: the chip's own bookkeeping, inline (the layer-open block's pattern) */
+  try{ SD.mainView = 'play'; }catch(e){}
+  var m = $('sdMain');
+  if (m && m.classList){ m.classList.remove('view-editor'); m.classList.remove('view-mixer'); }
+  try{
+    var btns = SD.app.querySelectorAll('[data-mv]');
+    for (var i = 0; i < btns.length; i++){
+      var on = btns[i].getAttribute('data-mv') === 'play';
+      btns[i].classList.toggle('on', on);
+      btns[i].setAttribute('aria-pressed', String(on));
+    }
+  }catch(e){}
+}
+/* the stage skin's own views, when they are the ones engaged:
+   a kit picked over the keyboard view opens its pads view;
+   a voice picked over the pads view returns to the keyboard */
+function skinFollow(type){
+  try{
+    var v = document.body.getAttribute('data-spk-view');
+    if (!v || typeof window.spkSetView !== 'function') return;
+    if (type === 'kit' && v === 'keyboard'){
+      if (document.querySelector('.spk-vp[data-spk-views~="pads"]')) window.spkSetView('pads');
+    } else if (type === 'keys' && v === 'pads'){
+      window.spkSetView('keyboard');
+    }
+  }catch(e){}
+}
+
+/* ---------- 3. which surface leads ---------- */
+var leadType = null;
+function playParts(){
+  var pv = $('sdPlayV'); if (!pv) return null;
+  var pg = $('sdPadGridPlay'); if (!pg) return null;
+  return { pv: pv, modeRow: $('sdPlayModeRow'), keysHost: $('sdKeysHost'),
+           chordHost: $('sdChordHost'), padGrid: pg, padHead: pg.previousElementSibling };
+}
+function applyLead(type){
+  leadType = type;
+  var H = playParts(); if (!H) return;
+  var pv = H.pv;
+  if (type === 'kit'){
+    var anchor = $('sdLayerReadout');
+    if (!anchor || anchor.parentNode !== pv) anchor = pv.querySelector('.sdm-hd');
+    if (anchor){
+      if (H.padHead && H.padHead.parentNode === pv) pv.insertBefore(H.padHead, anchor.nextSibling);
+      if (H.padGrid.parentNode === pv) pv.insertBefore(H.padGrid, H.padHead ? H.padHead.nextSibling : anchor.nextSibling);
+    }
+  } else {
+    var chh = H.chordHost;
+    if (chh && chh.parentNode === pv){
+      if (H.padHead && H.padHead.parentNode === pv) pv.insertBefore(H.padHead, chh.nextSibling);
+      if (H.padGrid.parentNode === pv) pv.insertBefore(H.padGrid, H.padHead ? H.padHead.nextSibling : chh.nextSibling);
+    }
+  }
+}
+/* desktop: while a kit leads on the Play surface, the shell's pads
+   panel parks inside the Play host (the keyboard-hosting pattern);
+   a voice leading sends it home, and leaving Play sends it home */
+var padsHome = null;
+function parkPads(park){
+  var p = $('sdPads'); if (!p) return;
+  if (park){
+    if (!padsHome) padsHome = { parent: p.parentNode, next: p.nextSibling };
+    var host = $('sdHost'); if (!host) return;
+    if (p.parentNode !== host){
+      var ro = $('sdLayerReadout');
+      if (ro && ro.parentNode === host && ro.nextSibling) host.insertBefore(p, ro.nextSibling);
+      else host.appendChild(p);
+    }
+  } else if (padsHome && padsHome.parent && p.parentNode !== padsHome.parent){
+    padsHome.parent.insertBefore(p, padsHome.next);
+  }
+}
+
+/* ---------- 4. KEYS / CHORDS: the player's last mode, remembered ---------- */
+var lastMode = 'keys';   /* session memory; KEYS until the player says otherwise */
+function applyMode(){
+  if (!isPhone()) return;   /* the switch lives on the phone Play surface */
+  var chh = $('sdChordHost'); if (!chh) return;
+  var wantChords = (lastMode === 'chords');
+  if ((!chh.hidden) === wantChords) return;
+  var b = $(wantChords ? 'sdPlayModeChords' : 'sdPlayModeKeys');
+  if (b && b.click) b.click();
+}
+document.addEventListener('click', function(e){
+  var t = e.target; if (!t || !t.closest) return;
+  try{
+    if (t.closest('#sdPlayModeChords')) lastMode = 'chords';
+    else if (t.closest('#sdPlayModeKeys')) lastMode = 'keys';
+  }catch(e){}
+}, true);
+
+/* ---------- 5. the follow ---------- */
+var following = false;
+var selSettling = false;   /* true while a layer selection settles the voice: lead, never navigate */
+function follow(type, name, nav){
+  if (following) return;
+  following = true;
+  try{
+    if (nav) openPlay();
+    if (type === 'kit'){
+      applyLead('kit');
+      if (nav && !isPhone()) parkPads(true);
+    } else {
+      applyLead('keys');
+      if (nav && !isPhone()) parkPads(false);
+      if (nav) applyMode();
+    }
+    if (nav) skinFollow(type);
+    placeStrip();
+  }catch(e){}
+  following = false;
+}
+/* hook 1: the exported instrument door (chained over the readout's own wrap) */
+var oSelect = K.selectInstrument;
+K.selectInstrument = function(kind, name){
+  var r = oSelect.apply(this, arguments);
+  try{ follow(kind === 'kit' ? 'kit' : classify(name), name, !selSettling); }catch(e){}
+  return r;
+};
+/* hook 2: the page's own selects — the Instruments panel drives these,
+   and a hand pick lands here too */
+document.addEventListener('change', function(e){
+  var t = e.target; if (!t) return;
+  try{
+    if (t.id === 'playVoice'){ follow(classify(t.value), t.value, !selSettling); return; }
+    if (t.id === 'sdKitSel' || (t.classList && t.classList.contains('sp176-kitSel'))){ follow('kit', t.value, !selSettling); return; }
+  }catch(e){}
+}, true);
+/* hook 3: the DSM-1 kit door itself */
+(function(){
+  var L = lab();
+  if (!L || typeof L.setDrumKit !== 'function' || L.__ssfKit) return;
+  var oKit = L.setDrumKit;
+  try{
+    L.setDrumKit = function(name){
+      var r = oKit.apply(this, arguments);
+      try{ follow('kit', name || (L.getDrumKit ? L.getDrumKit() : null), !selSettling); }catch(e){}
+      return r;
+    };
+    L.__ssfKit = true;
+  }catch(e){}
+})();
+/* hook 4: THE ACTIVE LAYER SETTLES THE INSTRUMENT (one source of
+   truth). Every layer selection funnels through the SD.sel setter;
+   chained over the follow + readout setters, this block's settle
+   runs last: a drum layer selects its kit as the playing
+   instrument (the crossed state — drum layer over a melodic
+   readout — cannot persist), a melodic layer selects its voice
+   when the keyboard bank carries it, and the surface leads with
+   the layer's type. It never navigates: arranging is never yanked,
+   and the shell's own open doors (header taps) do the opening. */
+function kbHasVoice(name){
+  var pv = $('playVoice'); if (!pv || !name) return false;
+  var opts = pv.options || [];
+  for (var i = 0; i < opts.length; i++){
+    var o = opts[i];
+    if ((o.value || o.textContent) === name) return true;
+  }
+  return false;
+}
+function kitOfRow(r){
+  var inst = (r && r.tr) ? r.tr.inst : null;
+  if (inst && classify(inst) === 'kit') return inst;
+  var L = lab();
+  if (L && L.getDrumKit){ try{ var k = L.getDrumKit(); if (k) return k; }catch(e){} }
+  return inst || 'Spark Kit';
+}
+function settleRow(r){
+  if (!r || r.kind === 'audio' || !r.tr) return;
+  var gi = null; try{ gi = K.getInstrument(); }catch(e){}
+  if (r.tr.role === 'drums'){
+    var kit = kitOfRow(r);
+    if (!(gi && gi.kind === 'kit' && gi.name === kit)){
+      try{ K.selectInstrument('kit', kit); }catch(e){}
+    }
+    follow('kit', kit, false);
+  } else {
+    var inst = r.tr.inst;
+    if (inst && kbHasVoice(inst) && !(gi && gi.kind === 'voice' && gi.name === inst)){
+      try{ K.selectInstrument('voice', inst); }catch(e){}
+    }
+    follow(classify(inst), inst, false);
+  }
+}
+function settleKey(key){
+  if (!key || key === 'master') return;
+  var r = null;
+  try{ r = (SD.findRow) ? SD.findRow(key) : null; }catch(e){}
+  if (r) settleRow(r);
+  else setTimeout(function(){   /* the row may land with the next render */
+    var was = selSettling;
+    selSettling = true;
+    try{
+      var r2 = (SD.findRow) ? SD.findRow(key) : null;
+      if (r2) settleRow(r2);
+    }catch(e){}
+    selSettling = was;
+  }, 0);
+}
+function onSelSettled(v){
+  if (!v || !v.rowKey) return;
+  settleKey(v.rowKey);
+}
+/* a settle that must never navigate (load, backstop): the layer
+   truth applies, the player is not moved */
+function quietSettle(key){
+  var was = selSettling;
+  selSettling = true;
+  try{ settleKey(key); }catch(e){}
+  selSettling = was;
+}
+try{
+  var desc = Object.getOwnPropertyDescriptor(SD, 'sel');
+  var prevGet = desc ? desc.get : null;
+  var prevSet = desc ? desc.set : null;
+  var backing = null;
+  try{ backing = SD.sel; }catch(e){}
+  Object.defineProperty(SD, 'sel', {
+    configurable: true, enumerable: true,
+    get: function(){ return prevGet ? prevGet.call(SD) : backing; },
+    set: function(v){
+      selSettling = true;
+      try{
+        if (prevSet) prevSet.call(SD, v); else backing = v;
+        onSelSettled(v);   /* inside the window: the settle leads, never navigates */
+      }
+      finally{ selSettling = false; }
+    }
+  });
+}catch(e){}
+
+/* ---------- 6. the recording position strip ---------- */
+var stripEl = document.createElement('div');
+stripEl.id = 'spkRecPosStrip';
+stripEl.setAttribute('aria-label', 'Recording position in the arrangement');
+stripEl.style.display = 'none';
+var srpsTop = document.createElement('div'); srpsTop.className = 'srps-top';
+var srpsLab = document.createElement('span'); srpsLab.className = 'srps-lab'; srpsLab.textContent = '● REC';
+var srpsRead = document.createElement('span'); srpsRead.className = 'srps-read'; srpsRead.textContent = 'BAR 001 · BEAT 1';
+srpsTop.appendChild(srpsLab); srpsTop.appendChild(srpsRead);
+var srpsTrack = document.createElement('div'); srpsTrack.className = 'srps-track';
+var srpsCI = document.createElement('div'); srpsCI.className = 'srps-ci';
+var srpsCIT = document.createElement('span'); srpsCIT.className = 'srps-ci-t'; srpsCIT.textContent = 'COUNT-IN';
+var srpsPips = document.createElement('div'); srpsPips.className = 'srps-pips';
+var pipEls = [];
+for (var pi = 0; pi < 4; pi++){ var pip = document.createElement('i'); srpsPips.appendChild(pip); pipEls.push(pip); }
+srpsCI.appendChild(srpsCIT); srpsCI.appendChild(srpsPips);
+var srpsBars = document.createElement('div'); srpsBars.className = 'srps-bars';
+var srpsHead = document.createElement('div'); srpsHead.className = 'srps-head';
+srpsBars.appendChild(srpsHead);
+srpsTrack.appendChild(srpsCI); srpsTrack.appendChild(srpsBars);
+stripEl.appendChild(srpsTop); stripEl.appendChild(srpsTrack);
+if (document.body) document.body.appendChild(stripEl);
+
+function placeStrip(){
+  var pv = $('sdPlayV'), kp = $('spkKeysPanel');
+  var kbView = false;
+  try{ kbView = document.body.getAttribute('data-spk-view') === 'keyboard'; }catch(e){}
+  if (kbView && kp && !(pv && contains(pv, kp))){
+    if (stripEl.parentNode !== kp){
+      var hd = kp.querySelector('.spk4-kb-head');
+      if (hd && hd.nextSibling) kp.insertBefore(stripEl, hd.nextSibling);
+      else if (hd) kp.appendChild(stripEl);
+      else kp.insertBefore(stripEl, kp.firstChild);
+    }
+    return;
+  }
+  if (isPhone()){
+    if (!pv) return;
+    if (stripEl.parentNode !== pv){
+      var ro = $('sdLayerReadout');
+      if (ro && ro.parentNode === pv && ro.nextSibling) pv.insertBefore(stripEl, ro.nextSibling);
+      else {
+        var hd2 = pv.querySelector('.sdm-hd');
+        if (hd2 && hd2.nextSibling) pv.insertBefore(stripEl, hd2.nextSibling);
+        else pv.insertBefore(stripEl, pv.firstChild);
+      }
+    }
+  } else {
+    var host = $('sdHost'); if (!host) return;
+    if (stripEl.parentNode !== host){
+      var ro2 = $('sdLayerReadout');
+      if (ro2 && ro2.parentNode === host && ro2.nextSibling) host.insertBefore(stripEl, ro2.nextSibling);
+      else host.insertBefore(stripEl, host.firstChild);
+    }
+  }
+}
+
+var barCells = [], cellsKey = '';
+function buildCells(count, loopA, loopB){
+  var key = count + '|' + loopA + '|' + loopB;
+  if (key === cellsKey) return;
+  cellsKey = key;
+  while (barCells.length){
+    var c = barCells.pop();
+    if (c.parentNode) c.parentNode.removeChild(c);
+  }
+  for (var i = 0; i < count; i++){
+    var cell = document.createElement('div');
+    cell.className = 'srps-bar' + ((i >= loopA && i <= loopB) ? ' loop' : '');
+    srpsBars.insertBefore(cell, srpsHead);
+    barCells.push(cell);
+  }
+}
+function metroSession(){
+  try{ var M = window.SparkMetroRec; return (M && M.session) ? M.session() : null; }catch(e){ return null; }
+}
+function acNow(){
+  try{
+    var L = lab(); var c = (L && L.ac) ? L.ac() : null;
+    return (c && typeof c.currentTime === 'number') ? c.currentTime : null;
+  }catch(e){ return null; }
+}
+function pad3(n){ n = Math.floor(Math.abs(n)); return (n < 10 ? '00' : n < 100 ? '0' : '') + n; }
+
+var jamBar = 1, lastJamStep = -1, wasVisible = false;
+function tickStrip(){
+  placeStrip();
+  var ms = metroSession();
+  var rec = false;
+  try{ rec = !!(K.recorder && K.recorder.isRecording && K.recorder.isRecording()); }catch(e){}
+  var ciActive = !!(ms && ms.active && ms.phase === 'countin');
+  var visible = !!((ms && ms.active) || rec);
+  if (visible && !wasVisible){ jamBar = 1; lastJamStep = -1; }
+  if (!visible){ wasVisible = false; stripEl.style.display = 'none'; return; }
+  wasVisible = true;
+  var kp = $('spkKeysPanel');
+  var show = (stripEl.parentNode === kp) || isPhone() || (SD.mainView === 'play');
+  stripEl.style.display = show ? '' : 'none';
+  if (!show) return;
+  /* the count-in: the measure before bar 1, its own marked cell */
+  var ciBeat = -1;
+  if (ciActive){
+    var now = acNow();
+    if (now != null && ms && typeof ms.t0 === 'number' && ms.ciDur > 0) ciBeat = Math.floor((now - ms.t0) / ms.ciDur);
+    else {
+      var numEl = $('spkMetroNum');
+      var n = numEl ? parseInt(numEl.textContent, 10) : NaN;
+      ciBeat = isNaN(n) ? 0 : (4 - Math.max(1, Math.min(4, n)));
+    }
+    if (ciBeat < 0) ciBeat = 0;
+    if (ciBeat > 3) ciBeat = 3;
+  }
+  srpsCI.classList.toggle('now', ciActive);
+  for (var i = 0; i < 4; i++) pipEls[i].className = (ciActive && i <= ciBeat) ? 'on' : '';
+  /* position: SD.posSteps() — the transport's real position clock */
+  var steps = 0;
+  try{ steps = +SD.posSteps() || 0; }catch(e){}
+  if (steps < 0) steps = 0;
+  var total = 16;
+  try{ total = +SD.totalSteps() || 16; }catch(e){}
+  var prod = total > 16;
+  if (!prod){
+    try{
+      var L2 = lab(); var ss = (L2 && L2.songSteps) ? (+L2.songSteps() || 0) : 0;
+      if (ss > 16){ total = ss; prod = true; }
+    }catch(e){}
+  }
+  var bar, beat, frac, bi;
+  if (prod){
+    var totalBars = Math.max(1, Math.round(total / 16));
+    var sc = Math.min(steps, total - 0.0001); if (sc < 0) sc = 0;
+    bar = Math.floor(sc / 16) + 1;
+    beat = Math.floor((sc % 16) / 4) + 1;
+    frac = sc / total;
+    var sel = null; try{ sel = SD.sel; }catch(e){}
+    var lA = -1, lB = -1;
+    if (sel && typeof sel.a === 'number' && typeof sel.b === 'number' && sel.b > sel.a){
+      lA = Math.floor(sel.a / 16);
+      lB = Math.floor((sel.b - 1) / 16);
+      if (lB >= totalBars) lB = totalBars - 1;
+    }
+    buildCells(totalBars, lA, lB);
+    for (bi = 0; bi < barCells.length; bi++) barCells[bi].classList.toggle('now', !ciActive && bi === bar - 1);
+    srpsRead.textContent = ciActive ? ('COUNT-IN · ' + (ciBeat + 1) + ' OF 4')
+                                    : ('BAR ' + pad3(bar) + ' · BEAT ' + beat + ' OF ' + pad3(totalBars));
+  } else {
+    var inBar = ((steps % 16) + 16) % 16;
+    if (lastJamStep >= 12 && inBar <= 3) jamBar++;
+    lastJamStep = inBar;
+    bar = jamBar;
+    beat = Math.floor(inBar / 4) + 1;
+    frac = inBar / 16;
+    buildCells(4, 0, 3);   /* the jam's one bar is its loop */
+    for (bi = 0; bi < barCells.length; bi++) barCells[bi].classList.toggle('now', !ciActive && bi === beat - 1);
+    srpsRead.textContent = ciActive ? ('COUNT-IN · ' + (ciBeat + 1) + ' OF 4')
+                                    : ('BAR ' + pad3(bar) + ' · BEAT ' + beat + ' · LOOP');
+  }
+  srpsHead.style.left = (frac * 100) + '%';
+  srpsHead.style.display = ciActive ? 'none' : '';
+  srpsLab.textContent = ciActive ? '● COUNT-IN' : (rec ? '● RECORDING' : '● TAKE');
+}
+setInterval(tickStrip, 100);
+/* backstop: the desktop pads panel goes home when Play is left,
+   the strip re-seats itself wherever its home has moved, and a
+   standing selection that changed without the setter (a restored
+   selection landing after load) settles on its row change only —
+   a manual instrument pick between layer switches is never
+   overridden */
+var lastRowKey = null;
+setInterval(function(){
+  try{
+    if (!isPhone() && SD.mainView !== 'play') parkPads(false);
+    placeStrip();
+    var sel = null; try{ sel = SD.sel; }catch(e){}
+    var rk = (sel && sel.rowKey) ? sel.rowKey : null;
+    if (rk !== lastRowKey){
+      var was = lastRowKey;
+      lastRowKey = rk;
+      if (rk && was !== null) quietSettle(rk);
+    }
+  }catch(e){}
+}, 600);
+
+/* ---------- 7. settle the standing state at load ----------
+   Opening Spark on a drum layer shows the pads: if a selection
+   already stands, its layer settles the instrument and the
+   surface; otherwise the standing instrument leads, in the
+   session's first mode (KEYS — never last session's chords). */
+try{
+  var sel0 = null; try{ sel0 = SD.sel; }catch(e){}
+  if (sel0 && sel0.rowKey){
+    lastRowKey = sel0.rowKey;
+    quietSettle(sel0.rowKey);
+  } else {
+    var cs = currentSel();
+    applyLead(cs ? cs.type : 'keys');
+    if (cs && cs.type !== 'kit') applyMode();
+  }
+  placeStrip();
+}catch(e){}
+
+window.galaSparkSurfaces = {
+  version: '1.0.0', date: 'Dec 11, 2026',
+  classify: classify, typeOf: classify,
+  registerType: function(name, t){ var n = normType(t); if (name && n) typeReg[name] = n; },
+  current: currentSel,
+  follow: follow,
+  lead: function(){ return leadType; },
+  mode: function(){ return lastMode; }
+};
+})();
+</script>
+<<!-- SPARK-MOVE 1.1.0 --><script src="/spark-move.js" defer></script>
 </body>
 </html>

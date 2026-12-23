@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<!-- TG-AGE-GATE 1.1.0 --><script src="/age-gate.js"></script>
 <!-- SPARK-HOST 1.0.0 --><script src="/spark-host.js"></script>
 <!-- GALA♾️ Age Screen rung 1.0 · Dec 3, 2026 · TNT Legal & Trust fixes, approved by Trevor, Dec 3 2026 · E-04 part 1: sign-up guard. Every sb.auth.signUp on the site (/signup, /launch, /training, /work)
      runs only after this tab answered the age question on /signup with 13 or older. Under 13: no account, final. -->
@@ -406,17 +405,7 @@ body.gm-open .gm-link{opacity:1;transform:translateX(0)}
 <div class="gm-shade" id="galaMenuShade"></div>
 <aside class="gm-panel" id="galaMenu" aria-hidden="true">
   <div class="gm-top"><img src="/gala-logo-clear.png" alt="GALA"><b>DROP</b><button class="gm-x" id="galaMenuClose" aria-label="Close menu">✕</button></div>
-    <a id="galaProfileChip" href="/member" style="display:flex;align-items:center;gap:.65rem;background:#000;border:1px solid #C9A227;border-radius:12px;padding:.55rem .65rem;margin:.35rem 0 .6rem;text-decoration:none">
-    <img id="galaProfileChipImg" src="/member-super-human-head.webp" alt="" width="44" height="44" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid rgba(201,162,39,.7);flex:none;background:#0c0c0c">
-    <span style="min-width:0">
-      <span id="galaProfileChipName" style="display:block;font-family:Orbitron,system-ui,sans-serif;color:#C9A227;font-weight:700;font-size:.88rem;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Future Super Human</span>
-      <span id="galaProfileChipMeta" style="display:block;color:#d8cdb4;font-size:.76rem;line-height:1.4;margin-top:.12rem">Your profile awaits — enlist at /work →</span>
-    </span>
-    <span style="margin-left:auto;color:#C9A227;font-size:1.25rem;flex:none">›</span>
-  </a>
-<div class="gm-member" id="galaMemberLine"><a class="gm-link" href="/">🏠 Home</a>
-    <a class="gm-link" href="/training">🎓 Member Sign-In — Training HQ</a></div>
-  <div class="gm-member" id="galaLogoutRow" hidden><a class="gm-link" href="#" id="galaLogoutBtn">🚪 Log Out — back to the entrance</a></div>
+<div class="gm-member"><a class="gm-link" href="/">🏠 Home</a></div>
     <!-- galaNav2: nine plain doors, everything one tap deeper — declutter pass (Trevor, Nov 28, 2026) -->
   <div class="gm-group">
     <button type="button" class="gm-tab" aria-expanded="false">🎵 MUSIC <span class="gm-chev">▾</span></button>
@@ -474,9 +463,8 @@ body.gm-open .gm-link{opacity:1;transform:translateX(0)}
     <button type="button" class="gm-tab" aria-expanded="false">🎓 TRAINING <span class="gm-chev">▾</span></button>
     <div class="gm-links">
     <a class="gm-link" href="/work">💪 Work — Super Human Training</a>
-    <a class="gm-link" href="/training">🎓 Training HQ — Members</a>
+    <a class="gm-link" href="/training">🎓 Training HQ</a>
     <a class="gm-link" href="/assignments">📚 Assignments</a>
-    <a class="gm-link" href="/member">👤 Member</a>
     </div>
   </div>
   <div class="gm-group">
@@ -857,7 +845,7 @@ body.gm-open .gm-link{opacity:1;transform:translateX(0)}
  var NOTE_ID='sparkProfileSaveNote';
  var KEYS=['galaSparkDJV1','galaSparkCustomV1'];
  var DEVICE_TEXT='💾 Your music saves on this device as you work.';
- var SIGNIN_TEXT='💾 Save on this device — sign in to keep your music on your profile.';
+ var SIGNIN_TEXT='💾 Your music saves on this device as you work.';
  var PROFILE_TEXT='☁️ Your music saves to your member profile.';
  var SAVED_TEXT='☁️ Saved to your profile ✓';
  var state='device';
@@ -3285,29 +3273,6 @@ window.galaSingAlong={ isOn:function(){ return singOn; }, pos:curPos };
 })();
 </script>
 
-<script id="gala-session-script">
-(function(){
- var line=document.getElementById('galaMemberLine'); if(!line) return;
- var URL_='https://ybfqhbbpntfsvzkixrmd.supabase.co', KEY_='sb_publishable_eql-gimqJiKlIG7jFeb5ew_uw_QuQa1';
- function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
- function start(){
-  if(!window.supabase||!window.supabase.createClient) return;
-  var sb; try{ sb=window.supabase.createClient(URL_,KEY_); }catch(e){ return; }
-  sb.auth.getSession().then(function(r){
-   var sess=r&&r.data?r.data.session:null;
-   if(!sess||!sess.user) return;
-   sb.from('profiles').select('hero_name').eq('id',sess.user.id).single().then(function(p){
-    var nm=(p&&p.data&&p.data.hero_name)?p.data.hero_name:(sess.user.email||'Super Human');
-    line.innerHTML='<span class="gm-who">🦸 Signed in as <strong>'+esc(nm)+'</strong></span><button type="button" class="gm-signout" id="galaSignOut">🚪 Sign out</button>';
-    var b=document.getElementById('galaSignOut');
-    if(b)b.addEventListener('click',function(){ sb.auth.signOut().then(function(){ location.reload(); }); });
-   }).catch(function(){});
-  }).catch(function(){});
- }
- if(window.supabase&&window.supabase.createClient){ start(); }
- else{ var s=document.createElement('script'); s.src='/vendor/supabase-js-2.120.0.min.js'; s.onload=start; document.head.appendChild(s); }
-})();
-</script>
 
 <script id="gala-motion-script">
 (function(){
@@ -3323,81 +3288,7 @@ window.galaSingAlong={ isOn:function(){ return singOn; }, pos:curPos };
 </script>
 
 
-<script id="gala-logout-script">
-/* DROP menu Log Out: signs the member out and returns them to the entrance
-   (the homepage, where the member gate greets them). Trevor's direction, Nov 22, 2026. */
-(function(){
- var row=document.getElementById('galaLogoutRow'), btn=document.getElementById('galaLogoutBtn');
- if(!row||!btn) return;
- var sb=null;
- function client(){
-  if(sb) return sb;
-  if(window.__galaSb){ sb=window.__galaSb; return sb; }
-  if(!window.supabase||!window.supabase.createClient) return null;
-  sb=window.supabase.createClient('https://ybfqhbbpntfsvzkixrmd.supabase.co','sb_publishable_eql-gimqJiKlIG7jFeb5ew_uw_QuQa1');
-  return sb;
- }
- function paint(sess){ row.hidden = !sess; }
- function wire(){
-  var c=client(); if(!c) return;
-  c.auth.getSession().then(function(r){ paint(r&&r.data?r.data.session:null); }).catch(function(){});
-  try{ c.auth.onAuthStateChange(function(_e,s){ paint(s); }); }catch(e){}
-  btn.addEventListener('click',function(ev){
-   ev.preventDefault();
-   btn.textContent='🚪 Signing you out…';
-   c.auth.signOut().then(function(){ window.location.href='/'; }).catch(function(){ window.location.href='/'; });
-  });
- }
- if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',wire); } else { wire(); }
-})();
-</script>
 
-<script id="gala-profile-chip-script">
-/* ---------- PROFILE CHIP — your profile follows you around the site ----------
-   Trevor's refinement (Mon Nov 23, 2026): a compact profile card rides at
-   the top of the DROP drawer on every page of TrevorGalactic.com and links
-   to /member. Dependency-light by design: it reads only this device's
-   local record — galaWorkV1 (hero name, training days, streak; the cloud
-   badge window.GALA_CLOUD_BADGE wins when it holds more days) and a
-   profile picture cached at galaAvatarV1 by /member when the member is
-   signed in there. No network calls. Re-renders on window focus, on
-   'storage' events, and every 15 seconds, so the card stays current as
-   the member journeys. */
-(function(){
- 'use strict';
- var chip=document.getElementById('galaProfileChip'); if(!chip)return;
- function parseKey(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
- function dayKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
- function render(){
-  var ws=parseKey('galaWorkV1');
-  var name=(ws&&ws.name)?String(ws.name):'';
-  var daysMap=(ws&&ws.days)?ws.days:{};
-  var days=Object.keys(daysMap).length;
-  var streak=0;var d=new Date();
-  if(!daysMap[dayKey(d)]){d.setDate(d.getDate()-1);}
-  while(daysMap[dayKey(d)]){streak++;d.setDate(d.getDate()-1);}
-  var cb=window.GALA_CLOUD_BADGE;
-  if(cb&&cb.days>days){days=cb.days;streak=cb.streak||0;}
-  var tier=days>=30?'👑 Super Hero':(days>=7?'🦸 Hero':'🎖️ Cadet');
-  var img=document.getElementById('galaProfileChipImg');
-  var av=null;try{av=localStorage.getItem('galaAvatarV1');}catch(e){}
-  if(img&&av&&av.indexOf('data:')===0&&img.getAttribute('src')!==av){img.src=av;}
-  var nm=document.getElementById('galaProfileChipName');
-  var meta=document.getElementById('galaProfileChipMeta');
-  if(name||days>0){
-   if(nm)nm.textContent=name||'Super Human';
-   if(meta)meta.textContent=tier+' · '+days+' training day'+(days===1?'':'s')+' · 🔥 '+streak+' streak';
-  }else{
-   if(nm)nm.textContent='Future Super Human';
-   if(meta)meta.textContent='Your profile awaits — enlist at /work →';
-  }
- }
- render();
- window.addEventListener('focus',render);
- window.addEventListener('storage',render);
- setInterval(render,15000);
-})();
-</script>
 <style id="gala-chat-widget-style">
 #galaChatWidget{position:fixed;z-index:9998;display:flex;gap:.5rem;font-family:Georgia,serif}
 #galaChatWidget.gcw-up{flex-direction:column-reverse}
@@ -3488,7 +3379,6 @@ window.galaSingAlong={ isOn:function(){ return singOn; }, pos:curPos };
       <textarea id="gcwText" rows="2" maxlength="500" placeholder="Message the HQ Lobby…"></textarea>
       <button type="button" class="gcw-send" id="gcwSend">SEND</button>
     </div>
-    <div class="gcw-signin" id="gcwSignin">🔐 <a href="/signin">Sign in</a> to join the chat — membership is free at <a href="/signup">/signup</a>. You can read the lobby right here.</div>
   </div>
   <button type="button" id="gcwBtn" aria-label="Ask Fairy — open or close the Fairy chat" title="Ask Fairy">🧚</button>
 </div>

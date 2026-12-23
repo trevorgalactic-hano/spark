@@ -28,7 +28,7 @@
     if (document.getElementById("sparkMoveCss")) return;
     var st = document.createElement("style"); st.id = "sparkMoveCss";
     st.textContent = [
-      "#sparkMove{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2147483600;max-height:calc(100vh - 24px);overflow:auto;width:min(94vw,460px);box-sizing:border-box;background:rgba(8,12,22,.97);color:#e8ecf4;border:1px solid rgba(57,213,232,.45);border-radius:16px;padding:16px 16px 12px;box-shadow:0 18px 50px rgba(0,0,0,.55);font:15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}",
+      "#sparkMove{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:95000;max-height:calc(100vh - 24px);overflow:auto;width:min(94vw,460px);box-sizing:border-box;background:rgba(8,12,22,.97);color:#e8ecf4;border:1px solid rgba(57,213,232,.45);border-radius:16px;padding:16px 16px 12px;box-shadow:0 18px 50px rgba(0,0,0,.55);font:15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}",
       "#sparkMove h2{font-size:16px;margin:0 0 6px;color:#fff}",
       "#sparkMove p{margin:0 0 10px}",
       "#sparkMove .row{display:flex;flex-wrap:wrap;gap:8px}",

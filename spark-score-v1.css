@@ -1,0 +1,53 @@
+/* SPARK PROFESSIONAL · SHEET MUSIC · spark-score-v1.css · Spark Design, Dec 23, 2026 */
+#midiEditorPanel .sps-switch{display:inline-flex;gap:6px;padding:4px;margin:6px 0 12px;border-radius:14px;border:1px solid rgba(201,162,39,.45);background:#070C16}
+#midiEditorPanel .sps-switch button{min-height:44px;min-width:120px;padding:8px 18px;border-radius:10px;border:1px solid transparent;background:transparent;color:#D5DDEA;font:600 15px 'Barlow',system-ui,sans-serif;cursor:pointer}
+#midiEditorPanel .sps-switch button.on{background:linear-gradient(180deg,#EFD27A,#C9A227);color:#14102e}
+.sps-sheet{color:#EAF0F8;font-family:'Barlow',system-ui,sans-serif}
+.sps-sheet[hidden],#midiEditorPanel .me-wrap[hidden]{display:none!important}
+.sps-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
+.sps-group{display:inline-flex;gap:4px;padding:4px;border-radius:12px;border:1px solid rgba(57,213,232,.25);background:#080E19}
+.sps-tools button{min-height:44px;min-width:44px;padding:4px 12px;border-radius:9px;border:1px solid rgba(174,185,201,.3);background:#0C1422;color:#E6F6FA;font:600 14px 'Barlow',system-ui,sans-serif;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.sps-tools button small{font-size:11px;font-weight:500;color:#B8C3D3;margin-top:2px}
+.sps-tools button.on{border-color:#E6C65C;background:rgba(201,162,39,.2);color:#fff}
+.sps-tools button.on small{color:#F4E3A8}
+.sps-dg{font-size:22px;line-height:1}
+.sps-clefsel{display:inline-flex;align-items:center;gap:8px;color:#C5D0DF;font-size:14px}
+.sps-clefsel select{min-height:44px;border-radius:10px;background:#0B1220;color:#fff;border:1px solid rgba(174,185,201,.38);padding:6px 10px;font-size:15px}
+.sps-help{margin:4px 0 10px;color:#C5D0DF;font-size:14px;line-height:1.5}
+.sps-partlist{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+.sps-partbtn{min-height:44px;min-width:44px;padding:6px 14px;border-radius:999px;border:1px solid rgba(57,213,232,.4);background:#0C1422;color:#E6F6FA;font:600 14px 'Barlow',system-ui,sans-serif;cursor:pointer}
+.sps-partbtn.on{background:linear-gradient(180deg,#EFD27A,#C9A227);color:#14102e;border-color:#C9A227}
+.sps-partbtn.add{border-style:dashed}
+.sps-nowpart{color:#E6C65C;font-weight:600;margin-right:6px}
+.sps-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border-radius:14px;border:1px solid rgba(201,162,39,.35);background:#F6F0E2;padding:6px}
+#spsSvg{display:block}
+.sps-line{stroke:#2A2620;stroke-width:1.1}
+.sps-bar{stroke:#2A2620}
+.sps-beat{stroke:#9A8F78;stroke-width:1}
+.sps-clef,.sps-acc,.sps-time,.sps-restglyph{fill:#14110C;font-family:'Bravura','Noto Music','Segoe UI Symbol','Apple Symbols',serif}
+.sps-time{font-family:'Barlow',system-ui,sans-serif;font-weight:700}
+.sps-head{fill:#14110C;stroke:#14110C;stroke-width:1.4}
+.sps-head.open{fill:#F6F0E2;stroke-width:2}
+.sps-head.sel{fill:#0B7F93;stroke:#0B7F93}
+.sps-head.open.sel{fill:#F6F0E2;stroke:#0B7F93;stroke-width:3}
+.sps-stem{stroke:#14110C;stroke-width:1.5}
+.sps-flag{fill:none;stroke:#14110C;stroke-width:1.8}
+.sps-rest{fill:#14110C}
+.sps-tie{fill:none;stroke:#6B6253;stroke-width:1.2;stroke-dasharray:3 2}
+.sps-label{fill:#5A4410;font:700 13px 'Barlow',system-ui,sans-serif}
+.sps-part.editable .sps-label{fill:#0B5E6E}
+.sps-barnum{fill:#7A6E58;font:600 10px 'Barlow',system-ui,sans-serif}
+.sps-hit{fill:transparent;cursor:pointer}
+.sps-hit:hover{fill:rgba(11,127,147,.12)}
+.sps-bracket{stroke:#5A4410;stroke-width:4}
+.sps-status{min-height:22px;margin:8px 0 0;color:#E6C65C;font-size:14px}
+.sps-dlg{position:fixed;inset:0;z-index:95000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.62);padding:16px}
+.sps-dlg .box{width:100%;max-width:420px;background:#0A111D;border:1px solid rgba(201,162,39,.45);border-radius:18px;padding:22px;color:#EAF0F8;font-family:'Barlow',system-ui,sans-serif}
+.sps-dlg h2{margin:0 0 12px;font-size:20px}
+.sps-dlg label{display:flex;flex-direction:column;gap:6px;color:#C5D0DF}
+.sps-dlg select{min-height:46px;border-radius:10px;background:#0B1220;color:#fff;border:1px solid rgba(174,185,201,.38);font-size:16px;padding:6px 10px}
+.sps-dlg .row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.sps-dlg button{min-height:44px;min-width:44px;padding:8px 16px;border-radius:12px;border:1px solid rgba(57,213,232,.45);background:#0C1422;color:#E6F6FA;font:600 15px 'Barlow',system-ui,sans-serif;cursor:pointer}
+.sps-dlg button.gold{background:linear-gradient(180deg,#EFD27A,#C9A227);color:#14102e;border-color:#C9A227}
+#midiEditorPanel :focus-visible,.sps-dlg :focus-visible{outline:3px solid #E6C65C;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.sps-sheet *,.sps-dlg *{transition:none!important;animation:none!important}}

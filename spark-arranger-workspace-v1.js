@@ -180,12 +180,14 @@ function dock(){
   }
   var phone = isPhone();
   if (phone) {
-    var steps = $('sp2Steps'), main = $('sdMain');
-    if (steps && steps.parentNode) { if (d.previousSibling !== steps) steps.parentNode.insertBefore(d, steps.nextSibling); }
+    var pt = $('sdPhoneTools'), steps = $('sp2Steps'), main = $('sdMain');
+    if (pt) { if (d.parentNode !== pt) pt.insertBefore(d, pt.firstChild); }
+    else if (steps && steps.parentNode) { if (d.previousSibling !== steps) steps.parentNode.insertBefore(d, steps.nextSibling); }
     else if (main && d.parentNode !== main) main.insertBefore(d, main.firstChild);
   } else {
     var tools = $('sdTools');
-    if (tools && tools.parentNode && d.nextSibling !== tools) tools.parentNode.insertBefore(d, tools);
+    /* Dec 24: Windows sits inline at the left of the Arranger toolbar row (no separate empty row) */
+    if (tools && d.parentNode !== tools) tools.insertBefore(d, tools.firstChild);
   }
   document.body.classList.add('saw-on');
   try { var dr = d.getBoundingClientRect(); if (dr && dr.bottom > 40) document.documentElement.style.setProperty('--saw-dock-bottom', Math.round(dr.bottom + 6) + 'px'); } catch(e){}

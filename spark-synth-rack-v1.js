@@ -857,7 +857,7 @@ SC.notation=function(id){
 var HELP_KEY='sparkSynthHelperOnV1';
 var helperOn=false; try{ helperOn=localStorage.getItem(HELP_KEY)==='1'; }catch(e){}
 var proposal=null, undoStack=[];
-var SCALES_H={'Major':[0,2,4,5,7,9,11],'Natural Minor':[0,2,3,5,7,8,10],'Dorian':[0,2,3,5,7,9,10],'Mixolydian':[0,2,4,5,7,9,10],'Major Pentatonic':[0,2,4,7,9],'Minor Pentatonic':[0,3,5,7,10]};
+var SCALES_H={'Major':[0,2,4,5,7,9,11],'Natural Minor':[0,2,3,5,7,8,10],'Dorian':[0,2,3,5,7,9,10],'Phrygian':[0,1,3,5,7,8,10],'Lydian':[0,2,4,6,7,9,11],'Mixolydian':[0,2,4,5,7,9,10],'Locrian':[0,1,3,5,6,8,10],'Major Pentatonic':[0,2,4,7,9],'Minor Pentatonic':[0,3,5,7,10]};
 var PROGS_H={'I–V–vi–IV (pop)':[0,4,5,3],'i–VI–III–VII (epic minor)':[0,5,2,6],'I–IV–V–IV (classic)':[0,3,4,3],'vi–IV–I–V (anthem)':[5,3,0,4],'I–vi–IV–V (50s)':[0,5,3,4]};
 var STYLES=[{id:'auto',name:'Match the instrument'},{id:'melody',name:'Melody'},{id:'bass',name:'Bass line'},{id:'chords',name:'Chords'},{id:'sustained',name:'Sustained harmony'},{id:'rhythm',name:'Percussion rhythm'}];
 function songProg(){ try{ var P=lab.getP(); return PROGS_H[P.prog]||[0,4,5,3]; }catch(e){ return [0,4,5,3]; } }

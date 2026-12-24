@@ -10,11 +10,23 @@
 (function(){
 'use strict';
 if (window.sparkKeyFollowV1) return;
-var SCALES = {'Major':[0,2,4,5,7,9,11],'Natural Minor':[0,2,3,5,7,8,10],'Dorian':[0,2,3,5,7,9,10],'Mixolydian':[0,2,4,5,7,9,10],'Major Pentatonic':[0,2,4,7,9],'Minor Pentatonic':[0,3,5,7,10]};
+var SCALES = {'Major':[0,2,4,5,7,9,11],'Natural Minor':[0,2,3,5,7,8,10],'Dorian':[0,2,3,5,7,9,10],'Phrygian':[0,1,3,5,7,8,10],'Lydian':[0,2,4,6,7,9,11],'Mixolydian':[0,2,4,5,7,9,10],'Locrian':[0,1,3,5,6,8,10],'Major Pentatonic':[0,2,4,7,9],'Minor Pentatonic':[0,3,5,7,10]};
 var SHARP = ['C','C\u266f','D','D\u266f','E','F','F\u266f','G','G\u266f','A','A\u266f','B'];
 var FLAT  = ['C','D\u266d','D','E\u266d','E','F','G\u266d','G','A\u266d','A','B\u266d','B'];
 var FLAT_MAJOR = {1:1,3:1,5:1,8:1,10:1}, FLAT_MINOR = {0:1,2:1,5:1,7:1};
 var LS = 'sparkKeyFollowV1';
+/* Dec 24, 2026: Diatonic Mode right on the Keyboard — all 7 diatonic modes. Values are Spark's saved scale names. */
+var MODES = [['Major','Ionian (Major)'],['Dorian','Dorian'],['Phrygian','Phrygian'],['Lydian','Lydian'],['Mixolydian','Mixolydian'],['Natural Minor','Aeolian (Natural Minor)'],['Locrian','Locrian']];
+var DIA_LS = 'sparkKbDiatonicV1', diaOn = false, diaPrevMode = null;
+try { diaOn = localStorage.getItem(DIA_LS) === '1'; } catch (e) {}
+if (diaOn) { diaPrevMode = opt.mode; opt.mode = 'scale'; }
+function isMode(n){ return MODES.some(function(m){ return m[0] === n; }); }
+function modeLabel(n){ for (var i = 0; i < MODES.length; i++) if (MODES[i][0] === n) return MODES[i][1]; return n; }
+function setSongScale(name){
+  var ss = $('scaleSel'); if (!ss || !SCALES[name]) return;
+  if (ss.value !== name) { ss.value = name; try { ss.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} }
+  setTimeout(onKey, 0);
+}
 var opt = { labels: 'names', mode: 'all', onlyInKey: false };
 try { var sv = JSON.parse(localStorage.getItem(LS) || 'null'); if (sv) { if (sv.labels) opt.labels = sv.labels; if (sv.mode) opt.mode = sv.mode; opt.onlyInKey = !!sv.onlyInKey; } } catch (e) {}
 function save(){ try { localStorage.setItem(LS, JSON.stringify(opt)); } catch (e) {} }
@@ -95,6 +107,7 @@ function applyKeyboard(){
     if (lab) {
       if (el.dataset.kfLab == null) el.dataset.kfLab = lab.textContent;
       if (opt.labels === 'off') lab.textContent = '';
+      else if (diaOn) { var dg = isIn ? degreeOf(m) : ''; lab.textContent = ''; if (dg) { var a = document.createElement('b'); a.className = 'dm-deg'; a.textContent = dg; var b2 = document.createElement('i'); b2.className = 'dm-note'; b2.textContent = K.names[pc]; lab.appendChild(a); lab.appendChild(b2); } else if (opt.labels !== 'off') lab.textContent = K.names[pc]; }
       else if (opt.labels === 'degrees') lab.textContent = degreeOf(m);
       else lab.textContent = (m % 12 === 0 ? K.names[0] + (Math.floor(m / 12) - 1) : K.names[pc]);
     }
@@ -102,8 +115,9 @@ function applyKeyboard(){
     el.setAttribute('aria-label', 'Play ' + nm + (isIn ? ', in ' + keyName() : ', outside ' + keyName()));
   });
   b.classList.toggle('kf-scalekeys', opt.mode === 'scale');
-  if (status) status.textContent = 'Keyboard key: ' + keyName() + ' \u00b7 ' + (opt.mode === 'snap' ? 'Snap to key on' : opt.mode === 'scale' ? 'Scale keys: computer keys A\u2013K play the scale' : 'All notes');
-  var ro = $('kfKeyReadout'); if (ro) ro.textContent = keyName();
+  if (status) status.textContent = diaOn ? ('Diatonic Mode on \u00b7 ' + K.names[K.root] + ' ' + modeLabel(K.scale) + ' \u00b7 the white keys play the mode\u2019s scale degrees in order') : 'Keyboard key: ' + keyName() + ' \u00b7 ' + (opt.mode === 'snap' ? 'Snap to key on' : opt.mode === 'scale' ? 'Scale keys: computer keys A\u2013K play the scale' : 'All notes');
+  var ro = $('kfKeyReadout'); if (ro) ro.textContent = diaOn ? (K.names[K.root] + ' ' + modeLabel(K.scale)) : keyName();
+  paintDiatonic();
 }
 
 /* Scale keys: lay the selected scale out on the white keys, left to right, starting on the tonic. */
@@ -217,9 +231,47 @@ function buildPanel(){
   var host = b.closest('.spk4-panel') || b.parentElement;
   host.parentElement.insertBefore(panel, host); panel.__kfHost = host;
   paintOptions();
+  buildDiatonic(panel);
 }
 
-function refreshAll(){ if (panel && panel.__kfHost && panel.nextElementSibling !== panel.__kfHost) panel.__kfHost.parentElement.insertBefore(panel, panel.__kfHost); scaleLayout(); applyKeyboard(); }
+var diaBox = null;
+function paintDiatonic(){
+  if (!diaBox) return;
+  var K = keyInfo();
+  var t = diaBox.querySelector('[data-dm-toggle]'); if (t) t.setAttribute('aria-pressed', String(diaOn));
+  var sel = diaBox.querySelector('[data-dm-modes]'); if (sel) sel.hidden = !diaOn;
+  diaBox.querySelectorAll('[data-dm-mode]').forEach(function(b){ b.setAttribute('aria-pressed', String(diaOn && b.getAttribute('data-dm-mode') === K.scale)); });
+}
+function setDiatonic(on){
+  if (on === diaOn) return;
+  diaOn = on;
+  try { localStorage.setItem(DIA_LS, on ? '1' : '0'); } catch (e) {}
+  if (on) {
+    diaPrevMode = opt.mode; opt.mode = 'scale';
+    var K = keyInfo();
+    if (!isMode(K.scale)) setSongScale(/Minor/.test(K.scale) ? 'Natural Minor' : 'Major');
+  } else {
+    opt.mode = diaPrevMode || 'all'; diaPrevMode = null;
+  }
+  save(); refreshAll(); paintOptions(); paintDiatonic();
+}
+function buildDiatonic(panel){
+  diaBox = document.createElement('div'); diaBox.className = 'dm-box'; diaBox.setAttribute('role', 'group'); diaBox.setAttribute('aria-label', 'Diatonic Mode');
+  var t = document.createElement('button'); t.type = 'button'; t.className = 'kf-btn dm-toggle'; t.setAttribute('data-dm-toggle', '');
+  t.textContent = '\uD83C\uDFBC Diatonic Mode'; t.title = 'Open the keyboard in any of the 7 diatonic modes';
+  t.addEventListener('click', function(){ setDiatonic(!diaOn); });
+  diaBox.appendChild(t);
+  var sel = document.createElement('div'); sel.className = 'dm-modes'; sel.setAttribute('data-dm-modes', ''); sel.setAttribute('role', 'group'); sel.setAttribute('aria-label', 'Choose a diatonic mode');
+  MODES.forEach(function(m){
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'kf-btn dm-mode'; b.setAttribute('data-dm-mode', m[0]); b.textContent = m[1];
+    b.addEventListener('click', function(){ setSongScale(m[0]); });
+    sel.appendChild(b);
+  });
+  diaBox.appendChild(sel);
+  panel.insertBefore(diaBox, panel.firstChild.nextSibling);
+  paintDiatonic();
+}
+function refreshAll(){ if (diaOn && opt.mode !== 'scale') opt.mode = 'scale'; if (panel && panel.__kfHost && panel.nextElementSibling !== panel.__kfHost) panel.__kfHost.parentElement.insertBefore(panel, panel.__kfHost); scaleLayout(); applyKeyboard(); }
 function onKey(){ refreshChordPlayers(); refreshAll(); }
 
 function css(){
@@ -233,6 +285,22 @@ function css(){
     + '#spk4Bed .kf-tonic>.lab{color:#C9A227;font-weight:700}#spk4Bed .kf-hide{opacity:.18;pointer-events:none}'
     + '#spk4Bed .kf-scalehide{display:none!important}#spk4Bed .bkey .kf-blab{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:10px;color:#10131c;pointer-events:none}'
     + '#spk4Bed.kf-scalekeys .wkey .lab{font-weight:600}'
+    + '#kfPanel .kf-btn{border:1.5px solid rgba(57,213,232,.5)!important;background:#10131c!important;color:#f5eeda!important}'
+    + '#kfPanel .kf-btn[aria-pressed="true"]{background:#C9A227!important;color:#10131c!important;border-color:#C9A227!important}'
+    + '.dm-box{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.dm-toggle{font-weight:700}'
+    + '.dm-modes{display:flex;flex-wrap:wrap;gap:6px}.dm-modes[hidden]{display:none!important}'
+    + '.dm-mode[aria-pressed="true"]{background:#C9A227;color:#10131c;border-color:#C9A227}'
+    + '#spk4Bed .dm-deg{display:block;font-size:13px;line-height:1.1;font-weight:700;color:#3b3526}'
+    + '#spk4Bed .dm-note{display:block;font-style:normal;font-size:10px;line-height:1.1;font-weight:500;color:#7a725c}'
+    + '#spk4Bed .bkey .dm-deg{color:#f5eeda}#spk4Bed .bkey .dm-note{color:#cfd8e6}'
+    + '#spk4Bed .kf-tonic .dm-deg{color:#8a6d12}'
+    /* Dec 24, 2026 (Trevor): keyboard keys never turn or stay highlighted when clicked/tapped — they just play */
+    + '#spk4Bed,#spk4Bed *{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}'
+    + '#spkKeysPanel #spk4Bed .wkey.on,#spkKeysPanel #spk4Bed .wkey:active{background:linear-gradient(180deg,#fdfbf4 0%,#f6f2e7 78%,#ddd6c2 100%)!important;box-shadow:inset 0 -8px 12px rgba(20,24,36,.18)!important}'
+    + '#spkKeysPanel #spk4Bed .bkey.on,#spkKeysPanel #spk4Bed .bkey:active{background:linear-gradient(180deg,#232c4d 0%,#0a0f22 75%,#05081a 100%)!important;box-shadow:0 8px 14px rgba(0,0,0,.6), inset 0 -6px 8px rgba(57,213,232,.12)!important}'
+    + '#spkKeysPanel #spk4Bed [data-midi]{box-shadow:none}'
+    + '#spkKeysPanel #spk4Bed .wkey{box-shadow:inset 0 -8px 12px rgba(20,24,36,.18)!important}'
+    + '#spkKeysPanel #spk4Bed .bkey{box-shadow:0 8px 14px rgba(0,0,0,.6), inset 0 -6px 8px rgba(57,213,232,.12)!important}'
     + '@media (prefers-reduced-motion:reduce){#kfPanel *{transition:none!important}}';
   document.head.appendChild(s);
 }
@@ -255,5 +323,5 @@ function boot(){
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
-window.sparkKeyFollowV1 = { version: '1.0.0', keyInfo: keyInfo, options: function(){ return JSON.parse(JSON.stringify(opt)); }, refresh: onKey, snap: snap };
+window.sparkKeyFollowV1 = { version: '1.0.0', keyInfo: keyInfo, options: function(){ return JSON.parse(JSON.stringify(opt)); }, refresh: onKey, snap: snap, diatonic: function(){ return { on: diaOn }; }, modes: MODES.map(function(m){ return m[0]; }) };
 })();

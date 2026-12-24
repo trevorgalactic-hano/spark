@@ -17,6 +17,9 @@ var SCALES = {
   'Natural Minor':    { iv:[0,2,3,5,7,8,10], q:['min','dim','maj','min','min','maj','maj'] },
   'Dorian':           { iv:[0,2,3,5,7,9,10], q:['min','min','maj','maj','min','dim','maj'] },
   'Mixolydian':       { iv:[0,2,4,5,7,9,10], q:['maj','min','dim','maj','min','min','maj'] },
+  'Phrygian':         { iv:[0,1,3,5,7,8,10], q:['min','maj','maj','min','dim','maj','min'] },
+  'Lydian':           { iv:[0,2,4,6,7,9,11], q:['maj','maj','min','dim','maj','min','min'] },
+  'Locrian':          { iv:[0,1,3,5,6,8,10], q:['dim','maj','min','min','maj','maj','min'] },
   'Major Pentatonic': { iv:[0,2,4,5,7,9,11], q:['maj','min','min','maj','maj','min','dim'] },
   'Minor Pentatonic': { iv:[0,2,3,5,7,8,10], q:['min','dim','maj','min','min','maj','maj'] }
 };
@@ -34,8 +37,8 @@ function theory(){
   if (ss && SCALES[ss.value]) s = ss.value;
   return { key: k, scale: s };
 }
-function keyName(k, scale){ var minorish = /Minor|Dorian/.test(scale); return (minorish && FLAT[k]) ? FLAT[k] : NAMES[k]; }
-function noteName(pc, scale){ pc = (pc % 12 + 12) % 12; var minorish = /Minor|Dorian/.test(scale); return (minorish && FLAT[pc]) ? FLAT[pc] : NAMES[pc]; }
+function keyName(k, scale){ var minorish = /Minor|Dorian|Phrygian|Locrian/.test(scale); return (minorish && FLAT[k]) ? FLAT[k] : NAMES[k]; }
+function noteName(pc, scale){ pc = (pc % 12 + 12) % 12; var minorish = /Minor|Dorian|Phrygian|Locrian/.test(scale); return (minorish && FLAT[pc]) ? FLAT[pc] : NAMES[pc]; }
 
 /* chord shapes: movable barre shapes, chosen so the chord sits near the nut */
 function shapeFor(rootPc, q){

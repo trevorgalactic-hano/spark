@@ -1217,7 +1217,7 @@ function playTone(instName,midi,t,durSteps,stepDur,vol){
 }
 /* ============ MUSIC THEORY ============ */
 var KEYS=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-var SCALES={'Major':[0,2,4,5,7,9,11],'Natural Minor':[0,2,3,5,7,8,10],'Dorian':[0,2,3,5,7,9,10],'Mixolydian':[0,2,4,5,7,9,10],'Major Pentatonic':[0,2,4,7,9],'Minor Pentatonic':[0,3,5,7,10]};
+var SCALES={'Major':[0,2,4,5,7,9,11],'Natural Minor':[0,2,3,5,7,8,10],'Dorian':[0,2,3,5,7,9,10],'Phrygian':[0,1,3,5,7,8,10],'Lydian':[0,2,4,6,7,9,11],'Mixolydian':[0,2,4,5,7,9,10],'Locrian':[0,1,3,5,6,8,10],'Major Pentatonic':[0,2,4,7,9],'Minor Pentatonic':[0,3,5,7,10]};
 var PROGS={'I–V–vi–IV (pop)':[0,4,5,3],'i–VI–III–VII (epic minor)':[0,5,2,6],'I–IV–V–IV (classic)':[0,3,4,3],'vi–IV–I–V (anthem)':[5,3,0,4],'I–vi–IV–V (50s)':[0,5,3,4]};
 function scaleNotes(keyIdx,scaleName,baseOct){ var iv=SCALES[scaleName]; var out=[]; for(var o=0;o<2;o++) for(var i=0;i<iv.length;i++) out.push(baseOct+keyIdx+iv[i]+o*12); return out; }
 function degToMidi(deg,keyIdx,scaleName,oct){ var iv=SCALES[scaleName]; var n=iv.length; var o=Math.floor(deg/n); var d=((deg%n)+n)%n; return oct+keyIdx+iv[d]+o*12; }
@@ -1275,7 +1275,8 @@ loadProj();
 /* ============ UI ============ */
 var keySel=document.getElementById('keySel'), scaleSel=document.getElementById('scaleSel'), progSel=document.getElementById('progSel');
 KEYS.forEach(function(k,i){ var o=document.createElement('option'); o.value=i; o.textContent=k; keySel.appendChild(o); });
-Object.keys(SCALES).forEach(function(s){ var o=document.createElement('option'); o.textContent=s; scaleSel.appendChild(o); });
+var SCALE_LABELS={'Major':'Ionian (Major)','Natural Minor':'Aeolian (Natural Minor)'}; /* Dec 24, 2026: all 7 diatonic modes; option VALUES stay the saved names so saved songs load unchanged */
+Object.keys(SCALES).forEach(function(s){ var o=document.createElement('option'); o.value=s; o.textContent=SCALE_LABELS[s]||s; scaleSel.appendChild(o); });
 Object.keys(PROGS).forEach(function(s){ var o=document.createElement('option'); o.textContent=s; progSel.appendChild(o); });
 keySel.value=P.key; scaleSel.value=P.scale; progSel.value=P.prog;
 function theoryChanged(){ P.key=parseInt(keySel.value,10); P.scale=scaleSel.value; P.prog=progSel.value; tracks.forEach(function(t){ if(t.role!=='drums') t.events=genEvents(t.role,P); }); saveProj(); }
@@ -3774,7 +3775,7 @@ var NOTE_NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 /* Mirror of the engine's SCALES table (engine block, "MUSIC THEORY").
    Used ONLY to shade in-key rows and to draw the typing map; every
    actual snap decision goes through the engine's own snapToKey(). */
-var SCALES_ED={'Major':[0,2,4,5,7,9,11],'Natural Minor':[0,2,3,5,7,8,10],'Dorian':[0,2,3,5,7,9,10],'Mixolydian':[0,2,4,5,7,9,10],'Major Pentatonic':[0,2,4,7,9],'Minor Pentatonic':[0,3,5,7,10]};
+var SCALES_ED={'Major':[0,2,4,5,7,9,11],'Natural Minor':[0,2,3,5,7,8,10],'Dorian':[0,2,3,5,7,9,10],'Phrygian':[0,1,3,5,7,8,10],'Lydian':[0,2,4,6,7,9,11],'Mixolydian':[0,2,4,5,7,9,10],'Locrian':[0,1,3,5,6,8,10],'Major Pentatonic':[0,2,4,7,9],'Minor Pentatonic':[0,3,5,7,10]};
 var ROWS=24, ROW_H=18, CELL_W=26, LABEL_W=46;
 var DRAFT_KEY='galaSparkMidiEdV1', CUSTOMS_KEY='galaSparkCustomV1';
 
@@ -5034,7 +5035,7 @@ function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
 var lab = window.galaSparkLab || null;
 var EDH = window.galaSparkMidiEditor || null;
 var NOTE_NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-var SCALES_ED={'Major':[0,2,4,5,7,9,11],'Natural Minor':[0,2,3,5,7,8,10],'Dorian':[0,2,3,5,7,9,10],'Mixolydian':[0,2,4,5,7,9,10],'Major Pentatonic':[0,2,4,7,9],'Minor Pentatonic':[0,3,5,7,10]};
+var SCALES_ED={'Major':[0,2,4,5,7,9,11],'Natural Minor':[0,2,3,5,7,8,10],'Dorian':[0,2,3,5,7,9,10],'Phrygian':[0,1,3,5,7,8,10],'Lydian':[0,2,4,6,7,9,11],'Mixolydian':[0,2,4,5,7,9,10],'Locrian':[0,1,3,5,6,8,10],'Major Pentatonic':[0,2,4,7,9],'Minor Pentatonic':[0,3,5,7,10]};
 function P(){ try{ return lab.getP(); }catch(e){ return {key:0, scale:'Major', tempo:96}; } }
 function scaleIv(){ var iv=SCALES_ED[P().scale]; return iv||SCALES_ED.Major; }
 function stepDurS(){ return 60/(P().tempo||96)/4; }
@@ -8944,7 +8945,7 @@ var KEY_ORDER = ['a','w','s','e','d','f','t','g','y','h','u','j','k'];
 var BLACKROW = ['w','e',null,'t','y','u',null];
 var WHITES = ['a','s','d','f','g','h','j','k'];
 var NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-var SCALES = {'Major':[0,2,4,5,7,9,11],'Natural Minor':[0,2,3,5,7,8,10],'Dorian':[0,2,3,5,7,9,10],'Mixolydian':[0,2,4,5,7,9,10],'Major Pentatonic':[0,2,4,7,9],'Minor Pentatonic':[0,3,5,7,10]};
+var SCALES = {'Major':[0,2,4,5,7,9,11],'Natural Minor':[0,2,3,5,7,8,10],'Dorian':[0,2,3,5,7,9,10],'Phrygian':[0,1,3,5,7,8,10],'Lydian':[0,2,4,6,7,9,11],'Mixolydian':[0,2,4,5,7,9,10],'Locrian':[0,1,3,5,6,8,10],'Major Pentatonic':[0,2,4,7,9],'Minor Pentatonic':[0,3,5,7,10]};
 var octave = 0, isOpen = false, caps = {};
 
 function degrees(){

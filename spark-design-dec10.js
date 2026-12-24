@@ -974,14 +974,19 @@ var CV_SHARP=['C','C\u266f','D','D\u266f','E','F','F\u266f','G','G\u266f','A','A
 var CV_HUES=['#D4AF37','#22D3EE','#A78BFA','#34D399','#FB7185','#FB923C','#60A5FA'];
 function cvKey(){ try{ var k=window.SparkKeys&&SparkKeys.getSongKey&&SparkKeys.getSongKey(); if(k) return {root:((k.root%12)+12)%12, mode:k.mode==='minor'?'minor':'major', sf:k.sf}; }catch(e){}
   try{ var P=lab().getP(); return {root:((P.key%12)+12)%12, mode:P.scale==='Natural Minor'?'minor':'major'}; }catch(e){} return {root:0,mode:'major'}; }
+/* Dec 24, 2026: true diatonic triads for all 7 diatonic modes (read from Spark's own #scaleSel). Pentatonic scales keep the earlier Major/Minor family chords. */
+var CV_MODES={'Major':[0,2,4,5,7,9,11],'Natural Minor':[0,2,3,5,7,8,10],'Dorian':[0,2,3,5,7,9,10],'Phrygian':[0,1,3,5,7,8,10],'Lydian':[0,2,4,6,7,9,11],'Mixolydian':[0,2,4,5,7,9,10],'Locrian':[0,1,3,5,6,8,10]};
+var CV_MODE_LABEL={'Major':'Ionian (Major)','Natural Minor':'Aeolian (Natural Minor)'};
+function cvScaleName(){ try{ var ss=document.getElementById('scaleSel'); if(ss&&ss.value) return ss.value; }catch(e){} try{ return lab().getP().scale||'Major'; }catch(e){} return 'Major'; }
+function cvRoman(i,q){ var r=['I','II','III','IV','V','VI','VII'][i]; if(q!=='maj') r=r.toLowerCase(); if(q==='dim') r+='\u00b0'; if(q==='aug') r+='+'; return r; }
 function cvChords(){
-  var K=cvKey(), minor=K.mode==='minor', steps=minor?CV_MIN_STEPS:CV_MAJ_STEPS;
+  var K=cvKey(), SN=cvScaleName(), modal=!!CV_MODES[SN], minor=modal?CV_MODES[SN][2]===3:K.mode==='minor', steps=modal?CV_MODES[SN]:(minor?CV_MIN_STEPS:CV_MAJ_STEPS);
   var flats=minor?[0,2,3,5,7,8,10].indexOf(K.root)>=0:[0,5,10,3,8,1].indexOf(K.root)>=0;   /* flat spelling: major F B♭ E♭ A♭ D♭; minor D G C F B♭ E♭ */
   var names=flats?CV_FLAT:CV_SHARP, out=[];
   for(var i=0;i<7;i++){
     var r=(K.root+steps[i])%12, third=(K.root+steps[(i+2)%7])%12, fifth=(K.root+steps[(i+4)%7])%12;
     var t3=((third-r)+12)%12, t5=((fifth-r)+12)%12, q=t3===3?(t5===6?'dim':'min'):'maj';
-    out.push({root:r, name:names[r]+(q==='min'?'m':q==='dim'?'\u00b0':''), roman:(minor?CV_ROM_MIN:CV_ROM_MAJ)[i], q:q, iv:[0,t3,t5], hue:CV_HUES[i]});
+    out.push({root:r, name:names[r]+(q==='min'?'m':q==='dim'?'\u00b0':''), roman:modal?cvRoman(i,q):(minor?CV_ROM_MIN:CV_ROM_MAJ)[i], q:q, iv:[0,t3,t5], hue:CV_HUES[i]});
   }
   return out;
 }
@@ -1025,14 +1030,14 @@ function cvCell(c,i,oct,mid){
   var tint=oct>cvOct?' sp2-cvhi':oct<cvOct?' sp2-cvlo':'';
   return '<button type="button" class="sp2-cvpad'+tint+'" data-pad="'+i+'" data-oct-row="'+oct+'" data-spark-step="chord-cell-'+oct+'-'+(i+1)+'"'+
     (mid?' data-spark-alias="chord-pad-'+(i+1)+'"':'')+
-    ' style="--hue:'+c.hue+'" aria-label="'+esc(c.name)+' chord, '+esc(c.roman)+', octave '+oct+'"><b>'+esc(c.name)+'</b><small>'+esc(c.roman)+'</small></button>';
+    ' style="--hue:'+c.hue+'" aria-label="'+esc(c.name)+' chord, '+esc(c.roman)+', octave '+oct+'" title="'+esc(c.name)+' \u00b7 '+esc(c.roman)+' \u00b7 octave '+oct+'"></button>'; /* Dec 24, 2026 (Trevor): clean pads — chord name and Roman numeral live in the column header only */
 }
 function cvRenderPads(){
   var pl=$('sp2ChordPlayer'); if(!pl||pl.hidden) return;
   var K=cvKey(), ch=cvChords(), keyName=(K.sf<0?CV_FLAT:CV_SHARP)[K.root];
-  var sig=JSON.stringify([K,cvOct]); if(pl.getAttribute('data-sig')===sig) return; pl.setAttribute('data-sig',sig);
+  var sig=JSON.stringify([K,cvOct,cvScaleName()]); if(pl.getAttribute('data-sig')===sig) return; pl.setAttribute('data-sig',sig);
   var rows=[cvOct+2,cvOct+1,cvOct,cvOct-1,cvOct-2], html='';
-  html+='<div class="sp2-cvtop"><span class="sp2-cvkey">Key of <b>'+esc(keyName)+' '+(K.mode==='minor'?'minor':'major')+'</b></span>'+
+  html+='<div class="sp2-cvtop"><span class="sp2-cvkey">Key of <b>'+esc(keyName)+' '+(CV_MODES[cvScaleName()]?(CV_MODE_LABEL[cvScaleName()]||cvScaleName()):(K.mode==='minor'?'minor':'major'))+'</b></span>'+
     '<div class="sp2-cvoct" role="group" aria-label="Octave window"><button type="button" data-oct="-1" data-spark-step="octave-down" aria-label="Octave window down"'+(cvOct<=3?' disabled':'')+'>\u2212</button><output aria-live="polite">Oct '+cvOct+'</output><button type="button" data-oct="1" data-spark-step="octave-up" aria-label="Octave window up"'+(cvOct>=5?' disabled':'')+'>+</button></div></div>';
   html+='<div class="sp2-cvgrid" role="grid" aria-label="Chord grid: chords of the key across, octaves down">';
   html+='<div class="sp2-cvcorner" aria-hidden="true"></div>'+ch.map(function(c,i){ return '<div class="sp2-cvhead" style="--hue:'+c.hue+'" role="columnheader"><b>'+esc(c.name)+'</b><small>'+esc(c.roman)+'</small></div>'; }).join('');

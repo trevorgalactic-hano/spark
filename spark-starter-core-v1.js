@@ -31,7 +31,7 @@ function toast(m){ try{ var s=SD(); if(s&&s.toast) s.toast(m); }catch(e){} }
 function P(){ try{ return lab.getP(); }catch(e){ return null; } }
 function tracks(){ try{ return lab.getTracks()||[]; }catch(e){ return []; } }
 var KEYS=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-var SCALES={'Major':[0,2,4,5,7,9,11],'Natural Minor':[0,2,3,5,7,8,10],'Dorian':[0,2,3,5,7,9,10],'Mixolydian':[0,2,4,5,7,9,10],'Major Pentatonic':[0,2,4,7,9],'Minor Pentatonic':[0,3,5,7,10]};
+var SCALES={'Major':[0,2,4,5,7,9,11],'Natural Minor':[0,2,3,5,7,8,10],'Dorian':[0,2,3,5,7,9,10],'Phrygian':[0,1,3,5,7,8,10],'Lydian':[0,2,4,6,7,9,11],'Mixolydian':[0,2,4,5,7,9,10],'Locrian':[0,1,3,5,6,8,10],'Major Pentatonic':[0,2,4,7,9],'Minor Pentatonic':[0,3,5,7,10]};
 var PARENT={'Major Pentatonic':'Major','Minor Pentatonic':'Natural Minor'};   /* chords on a pentatonic use its parent scale */
 var DRUMROWS=['kick','snare','hat','clap'];   /* the rows Spark's jam drum machine plays */
 function lic(id,created){ return {type:'original-synthesis', author:'Trevor Galactic / Spark team (TNT)', created:created||'2026-12-10', samples:'none', ledger:'SOUND-LICENSE.md#'+id}; }

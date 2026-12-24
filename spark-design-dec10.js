@@ -1177,6 +1177,9 @@ function secSave(list){ var s=secSong(); if(s){ s.sections=list; try{ lab().save
 function secStarts(list){ var out=[],off=0; list.forEach(function(x){ out.push(off); off+=(x.bars||0)*16; }); return out; }
 var secRow=null, secSel=-1;
 function secEnsureRow(){
+  /* Continuous DAW timeline: fixed 4-section blocks removed */
+  var old=document.getElementById('sp2SecRow'); if(old&&old.parentNode) old.parentNode.removeChild(old);
+  return null;
   var ru=document.getElementById('sdRuler'); if(!ru) return null;
   if(secRow&&secRow.parentNode===ru.parentNode) return secRow;
   secRow=document.createElement('div'); secRow.id='sp2SecRow'; secRow.setAttribute('data-spark-step','section-row'); secRow.setAttribute('role','toolbar'); secRow.setAttribute('aria-label','Song sections');

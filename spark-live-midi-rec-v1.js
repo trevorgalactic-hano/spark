@@ -248,6 +248,14 @@
       return true;
     }
 
+    // 0. Explicitly selected layer in Continuous Arranger (always honored first)
+    var ag = window.sparkArrangerGridV1;
+    if (ag && typeof ag.getSelectedRow === 'function') {
+      r = ag.getSelectedRow();
+      if (r && r.kind !== 'audio' && r.tr) {
+        if (wantDrums == null || matchesKind(r)) return r;
+      }
+    }
     // 1. Currently selected track in Arranger
     if (sd && sd.sel && sd.sel.rowKey) {
       r = findRow(sd.sel.rowKey);
@@ -377,19 +385,27 @@
     var sd = SD();
     if (!sd || !STATE.targetRowKey) return;
     var rk = STATE.targetRowKey;
-    var ppb = sd.ppb || 54;
-    var total = sd.totalSteps ? sd.totalSteps() : 16;
+    var ag = window.sparkArrangerGridV1;
+    var ppb = sd.ppb || 72;
     var c = AC();
     var elapsed = c ? Math.max(0, c.currentTime - STATE.recStartAudioT) : Math.max(0, (performance.now() - STATE.recStartPerfT) / 1000);
-    var curStepOffset = elapsed / stepSec();
-    var a = STATE.targetKind === 'prod' ? STATE.recStartStep : 0;
-    var b = STATE.targetKind === 'prod'
-      ? Math.min(total, Math.max(a + 1, a + curStepOffset))
-      : Math.min(16, Math.max(1, curStepOffset));
-
     var count = STATE.notes.length + STATE.drums.length + Object.keys(STATE.openNotes).length;
-    var x = (a / 16) * ppb;
-    var w = Math.max(16, ((b - a) / 16) * ppb);
+    var x, w;
+    if (ag && typeof ag.beatToPx === 'function') {
+      var startB = STATE.recStartBeat != null ? STATE.recStartBeat : 0;
+      var durB = Math.max(0.25, elapsed / beatSec());
+      x = ag.beatToPx(startB);
+      w = Math.max(16, ag.beatToPx(durB));
+    } else {
+      var total = sd.totalSteps ? sd.totalSteps() : 16;
+      var curStepOffset = elapsed / stepSec();
+      var a = STATE.targetKind === 'prod' ? STATE.recStartStep : 0;
+      var b = STATE.targetKind === 'prod'
+        ? Math.min(total, Math.max(a + 1, a + curStepOffset))
+        : Math.min(16, Math.max(1, curStepOffset));
+      x = (a / 16) * ppb;
+      w = Math.max(16, ((b - a) / 16) * ppb);
+    }
 
     document.querySelectorAll('#sdApp .head[data-row], #sdApp .card[data-row]').forEach(function (h) {
       h.classList.toggle('slmr-rec-row', h.getAttribute('data-row') === rk);
@@ -437,6 +453,9 @@
     });
     STATE.recStartAudioT = c ? c.currentTime : 0;
     STATE.recStartPerfT = performance.now();
+    var ag0 = window.sparkArrangerGridV1;
+    var agSt = ag0 && ag0.getState ? ag0.getState() : null;
+    STATE.recStartBeat = agSt ? (agSt.playing ? agSt.playBeat : agSt.cursorBeat) : 0;
     if (STATE.targetKind === 'prod') {
       var cur = 0;
       try {
@@ -611,11 +630,41 @@
     paintRecButtons();
     if (alsoStopTransport) stopTransportIfStarted();
 
-    var melTarget = findRow(STATE.targetRowKey);
+    var selTarget = findRow(STATE.targetRowKey);
+    var agC = window.sparkArrangerGridV1;
+    if (!selTarget && agC && agC.getSelectedRow) selTarget = agC.getSelectedRow();
+
+    // If Continuous Arranger is active, commit a variable-length clip directly onto the selected layer!
+    if (agC && typeof agC.commitRecordedClip === 'function' && selTarget && selTarget.kind !== 'audio' && (capturedNotes.length || capturedDrums.length)) {
+      var bSecC = beatSec();
+      var recDurSec = (nowAudio && STATE.recStartAudioT) ? Math.max(0.1, nowAudio - STATE.recStartAudioT) : Math.max(0.1, (nowPerf - STATE.recStartPerfT) / 1000);
+      var recDurBeats = Math.max(0.25, recDurSec / bSecC);
+      var startBeatC = STATE.recStartBeat != null ? STATE.recStartBeat : 0;
+      var absNotes = capturedNotes.map(function (n) {
+        var el = (n.onAudioT && STATE.recStartAudioT) ? Math.max(0, n.onAudioT - STATE.recStartAudioT) : Math.max(0, (n.onPerfT - STATE.recStartPerfT) / 1000);
+        var dSec = (n.offAudioT && n.onAudioT) ? Math.max(0.05, n.offAudioT - n.onAudioT) : Math.max(0.05, (n.offPerfT - n.onPerfT) / 1000);
+        return { beat: startBeatC + el / bSecC, midi: n.midi, len: Math.max(0.25, dSec / bSecC), vel: n.vel != null ? Math.round(Math.max(1, Math.min(127, n.vel <= 1 ? n.vel * 127 : n.vel))) : 100 };
+      });
+      var absDrums = capturedDrums.map(function (d) {
+        var elD = (d.onAudioT && STATE.recStartAudioT) ? Math.max(0, d.onAudioT - STATE.recStartAudioT) : Math.max(0, (d.onPerfT - STATE.recStartPerfT) / 1000);
+        return { beat: startBeatC + elD / bSecC, row: d.name || 'kick', vel: 115 };
+      });
+      var committed = agC.commitRecordedClip(selTarget, startBeatC, recDurBeats, absNotes, absDrums);
+      var totalN = absNotes.length + absDrums.length;
+      STATE.lastCommit = { added: totalN, addedMel: absNotes.length, addedDrums: absDrums.length, track: selTarget.name, rowKey: rowKey(selTarget), clipId: committed ? committed.id : null, startBeat: committed ? committed.startBeat : startBeatC, durationBeats: committed ? committed.durationBeats : recDurBeats };
+      var sdC = SD();
+      try { if (sdC && sdC.renderArrange) sdC.renderArrange(); } catch (e) {}
+      try { if (sdC && sdC.renderMixer) sdC.renderMixer(); } catch (e) {}
+      try { if (sdC && sdC.syncToggles) sdC.syncToggles(); } catch (e) {}
+      toast('🎼 Recorded ' + totalN + ' note' + (totalN === 1 ? '' : 's') + ' into ' + selTarget.name + '.');
+      return STATE.lastCommit;
+    }
+
+    var melTarget = selTarget;
     if (melTarget && melTarget.tr && melTarget.tr.role === 'drums') {
       melTarget = resolveTargetRow(false);
     }
-    var drumTarget = findRow(STATE.targetRowKey);
+    var drumTarget = selTarget;
     if (!drumTarget || !drumTarget.tr || drumTarget.tr.role !== 'drums') {
       drumTarget = resolveTargetRow(true);
     }

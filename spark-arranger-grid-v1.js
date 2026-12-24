@@ -1,0 +1,2045 @@
+/* ============================================================================
+   GALA♾️ SPARK CONTINUOUS ARRANGER & METRIC SNAP-TO-GRID v1.0.0 · Dec 24, 2026
+   Trevor's orders:
+   1. No more fixed 4-section blocks — continuous DAW timeline (32+ bars, auto-
+      expanding, horizontal scroll & zoom).
+   2. Variable-length MIDI and Audio clips of any length (startBeat, durationBeats),
+      with drag-move (horizontal + compatible track), left/right drag-resize
+      handles (desktop mouse + iPhone touch), create/split/duplicate/delete + Undo,
+      and visual MIDI note / audio waveform previews + length badges.
+   3. Accurate Metric Snap-to-Grid in active Time Signature (4/4, 3/4, 6/8, 2/4,
+      5/4) with Snap ON/OFF toggle + Grid selector (Bar, 1/2, 1/4 Beat, 1/8, 1/16,
+      Free). Bar ruler & vertical lane grid lines update immediately per meter.
+   4. Always-highlighted Selected Layer that live MIDI & audio recording target,
+      2-way synced with the active playable instrument, enforcing strictly ONE
+      instrument player visible at a time bound to the selected layer.
+   Zero tracking, 44px+ touch targets, prefers-reduced-motion respected.
+   ============================================================================ */
+(function () {
+  'use strict';
+  if (window.sparkArrangerGridV1) return;
+
+  var MIN_BARS = 32;
+  var MIN_CLIP_BEATS = 0.25;
+  var UNDO_LIMIT = 40;
+
+  var METERS = {
+    '4/4': { num: 4, den: 4, unit: 1,   beatsPerBar: 4, ticksPerBar: 4, accentTick: -1, label: '4/4' },
+    '3/4': { num: 3, den: 4, unit: 1,   beatsPerBar: 3, ticksPerBar: 3, accentTick: -1, label: '3/4' },
+    '6/8': { num: 6, den: 8, unit: 0.5, beatsPerBar: 3, ticksPerBar: 6, accentTick: 3,  label: '6/8' },
+    '2/4': { num: 2, den: 4, unit: 1,   beatsPerBar: 2, ticksPerBar: 2, accentTick: -1, label: '2/4' },
+    '5/4': { num: 5, den: 4, unit: 1,   beatsPerBar: 5, ticksPerBar: 5, accentTick: -1, label: '5/4' }
+  };
+
+  var GRID_OPTS = [
+    { id: 'bar',  label: 'Bar' },
+    { id: '1/2',  label: '1/2' },
+    { id: '1/4',  label: '1/4 (Beat)' },
+    { id: '1/8',  label: '1/8' },
+    { id: '1/16', label: '1/16' },
+    { id: 'off',  label: 'Free (Off)' }
+  ];
+
+  var STATE = {
+    version: '1.0.0',
+    meterKey: '4/4',
+    meter: METERS['4/4'],
+    snapOn: true,
+    grid: '1/4',
+    selectedRowKey: null,
+    selectedClipId: null,
+    cursorBeat: 0,
+    undoStack: [],
+    activePlayerMode: 'keys',
+    syncingInst: false,
+    playing: false,
+    playBeat: 0,
+    playNextBeat: 0,
+    playNextAudioT: 0,
+    playTimer: null,
+    playRaf: 0,
+    activeAudioSources: [],
+    lastTapLane: null,
+    lastTapTime: 0,
+    lastTapBeat: 0
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function SD() { return window.galaSparkDeepSpace || null; }
+  function LAB() { return window.galaSparkLab || null; }
+  function BRIDGE() { return window.galaSparkAlbumBridgeV11 || null; }
+  function isPhone() { return window.matchMedia('(max-width:900px)').matches; }
+  function uid(p) { return (p || 'clip') + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6); }
+  function round3(x) { return Math.round(x * 1000) / 1000; }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function toast(msg, ms) {
+    var sd = SD();
+    if (sd && typeof sd.toast === 'function') sd.toast(msg, ms || 2400);
+  }
+  function getTempo() {
+    var sd = SD();
+    var t = (sd && typeof sd.tempo === 'function') ? +sd.tempo() : 112;
+    return (isFinite(t) && t >= 40 && t <= 240) ? t : 112;
+  }
+  function beatSec() { return 60 / getTempo(); }
+
+  /* ======================== METER & SNAP MATH ======================== */
+  function getMeter() { return STATE.meter || METERS['4/4']; }
+
+  function getGridBeats() {
+    if (!STATE.snapOn || STATE.grid === 'off') return 0;
+    var m = getMeter();
+    switch (STATE.grid) {
+      case 'bar':  return m.beatsPerBar;
+      case '1/2':  return m.beatsPerBar / 2;
+      case '1/4':  return m.unit;
+      case '1/8':  return 0.5;
+      case '1/16': return 0.25;
+      default:     return m.unit;
+    }
+  }
+
+  function snapBeat(beat, mode) {
+    var b = Math.max(0, isFinite(+beat) ? +beat : 0);
+    var g = getGridBeats();
+    if (!g || g <= 0) return round3(b);
+    var fn = mode === 'floor' ? Math.floor : (mode === 'ceil' ? Math.ceil : Math.round);
+    return Math.max(0, round3(fn(b / g) * g));
+  }
+
+  function snapDuration(dur) {
+    var g = getGridBeats();
+    var minD = g > 0 ? Math.min(g, MIN_CLIP_BEATS) : MIN_CLIP_BEATS;
+    var d = Math.max(minD, isFinite(+dur) ? +dur : minD);
+    if (!g || g <= 0) return Math.max(MIN_CLIP_BEATS, round3(d));
+    var snapped = Math.round(d / g) * g;
+    if (snapped < g) snapped = g;
+    return Math.max(MIN_CLIP_BEATS, round3(snapped));
+  }
+
+  function pxPerBeat() {
+    var sd = SD();
+    var ppb = (sd && sd.ppb) ? sd.ppb : 72;
+    return ppb / getMeter().beatsPerBar;
+  }
+
+  function beatToPx(beat) { return beat * pxPerBeat(); }
+  function pxToBeat(px) { return Math.max(0, px / pxPerBeat()); }
+
+  function formatLengthBadge(durationBeats) {
+    var m = getMeter();
+    var bars = durationBeats / m.beatsPerBar;
+    if (bars >= 1 - 1e-4) {
+      var rBars = Math.round(bars * 100) / 100;
+      if (Math.abs(rBars - Math.round(rBars)) < 0.01) {
+        var ib = Math.round(rBars);
+        return ib + (ib === 1 ? ' bar' : ' bars');
+      }
+      if (Math.abs(rBars * 2 - Math.round(rBars * 2)) < 0.02) {
+        return (Math.round(rBars * 2) / 2) + ' bars';
+      }
+      return rBars.toFixed(2).replace(/0$/, '') + ' bars';
+    }
+    var dispBeats = durationBeats / m.unit;
+    var rB = Math.round(dispBeats * 100) / 100;
+    var unitWord = m.den === 8 ? (rB === 1 ? '8th' : '8ths') : (rB === 1 ? 'beat' : 'beats');
+    return rB + ' ' + unitWord;
+  }
+
+  function formatPosBBT(beat) {
+    var m = getMeter();
+    var b = Math.max(0, beat || 0);
+    var bar = Math.floor(b / m.beatsPerBar + 1e-6) + 1;
+    var inBar = b - (bar - 1) * m.beatsPerBar;
+    var beatInBar = Math.floor(inBar / m.unit + 1e-6) + 1;
+    if (beatInBar > m.ticksPerBar) beatInBar = m.ticksPerBar;
+    var fracInBeat = Math.max(0, inBar - (beatInBar - 1) * m.unit);
+    var tick = Math.floor((fracInBeat / m.unit) * 4 + 1e-6) + 1;
+    if (tick > 4) tick = 4;
+    return String(bar).padStart(3, '0') + '<i>·</i>' + beatInBar + '<i>·</i>' + tick;
+  }
+
+  function setMeter(meterKey) {
+    if (!METERS[meterKey]) return false;
+    STATE.meterKey = meterKey;
+    STATE.meter = METERS[meterKey];
+    var sd = SD();
+    if (sd) sd.meter = STATE.meter;
+    try { localStorage.setItem('sparkArrangerMeterV1', meterKey); } catch (e) {}
+
+    try {
+      var clocks = [window.galaSparkTransportPackClock, sd && sd.clock && sd.clock()];
+      clocks.forEach(function (k) {
+        if (k && typeof k.setMeter === 'function') {
+          try { k.setMeter([STATE.meter.num, STATE.meter.den]); } catch (e) {}
+        }
+      });
+    } catch (e) {}
+
+    document.querySelectorAll('#sdTp .meta .hud-read.sm, #sdTop .hud-read.sm, [data-sdg-meter-readout]').forEach(function (el) {
+      var t = (el.textContent || '').trim();
+      if (/^\d+\/\d+$/.test(t) || el.hasAttribute('data-sdg-meter-readout')) {
+        el.textContent = meterKey;
+        el.setAttribute('data-sdg-meter-readout', '1');
+      }
+    });
+
+    syncSDLegacySnap();
+    syncToolbarUI();
+    if (sd && typeof sd.renderArrange === 'function') sd.renderArrange();
+    if (sd && typeof sd.movePlayhead === 'function') sd.movePlayhead((STATE.playing ? STATE.playBeat : STATE.cursorBeat) * 4);
+    return true;
+  }
+
+  function setSnapOn(on) {
+    STATE.snapOn = !!on;
+    syncSDLegacySnap();
+    syncToolbarUI();
+  }
+
+  function setGrid(gridId) {
+    var valid = GRID_OPTS.some(function (o) { return o.id === gridId; });
+    if (!valid) return;
+    STATE.grid = gridId;
+    if (gridId === 'off') STATE.snapOn = false;
+    else STATE.snapOn = true;
+    syncSDLegacySnap();
+    syncToolbarUI();
+  }
+
+  function syncSDLegacySnap() {
+    var sd = SD();
+    if (!sd) return;
+    var g = getGridBeats();
+    sd.snap = g > 0 ? round3(g * 4) : 0;
+  }
+
+  /* ======================== CLIP DATA MODEL ======================== */
+  function rows() {
+    var sd = SD();
+    return (sd && typeof sd.rows === 'function') ? sd.rows() : [];
+  }
+
+  function rowKey(r) {
+    var sd = SD();
+    return (sd && typeof sd.rowKey === 'function') ? sd.rowKey(r) : (r.kind + ':' + r.idx);
+  }
+
+  function findRow(key) {
+    var rs = rows();
+    for (var i = 0; i < rs.length; i++) {
+      if (rowKey(rs[i]) === key) return rs[i];
+    }
+    return null;
+  }
+
+  function isDrumGrid(tr, kind) {
+    return tr && tr.role === 'drums' && kind === 'jam' && tr.drums && Array.isArray(tr.drums.kick);
+  }
+
+  function extractRawNotes(tr, kind) {
+    var out = [];
+    if (!tr) return out;
+    if (tr.role === 'drums' && tr.drums) {
+      Object.keys(tr.drums).forEach(function (row) {
+        var arr = tr.drums[row] || [];
+        if (isDrumGrid(tr, kind)) {
+          arr.forEach(function (v, s) { if (v) out.push({ beat: s * 0.25, len: 0.25, row: row, vel: 110 }); });
+        } else {
+          arr.forEach(function (s) { out.push({ beat: s * 0.25, len: 0.25, row: row, vel: 110 }); });
+        }
+      });
+    } else if (Array.isArray(tr.events)) {
+      tr.events.forEach(function (e) {
+        out.push({
+          beat: (e.step || 0) * 0.25,
+          midi: e.midi != null ? e.midi : 60,
+          len: Math.max(0.25, (e.len || 1) * 0.25),
+          vel: e.vel != null ? e.vel : 100
+        });
+      });
+    }
+    out.sort(function (a, b) { return a.beat - b.beat; });
+    return out;
+  }
+
+  function ensureClips(r) {
+    if (!r || !r.tr) return [];
+    var tr = r.tr;
+    if (Array.isArray(tr.sdClips)) return tr.sdClips;
+
+    var m = getMeter();
+    if (r.kind === 'audio') {
+      var durSec = tr.buffer
+        ? Math.max(0.25, (tr.te != null ? tr.te : tr.buffer.duration) - (tr.ts || 0))
+        : (beatSec() * m.beatsPerBar);
+      var durBeats = Math.max(MIN_CLIP_BEATS, round3(durSec / beatSec()));
+      tr.sdClips = [{
+        id: uid('aud'),
+        kind: 'audio',
+        name: r.name || 'Audio Clip',
+        startBeat: Math.max(0, +tr.startBeat || 0),
+        durationBeats: durBeats,
+        offsetBeat: 0
+      }];
+      return tr.sdClips;
+    }
+
+    var raw = extractRawNotes(tr, r.kind);
+    if (!raw.length) {
+      tr.sdClips = [];
+      return tr.sdClips;
+    }
+
+    if (r.kind === 'jam') {
+      var maxEnd = m.beatsPerBar;
+      raw.forEach(function (n) { if (n.beat + n.len > maxEnd) maxEnd = n.beat + n.len; });
+      var clipDur = Math.max(m.beatsPerBar, Math.ceil(maxEnd / m.beatsPerBar) * m.beatsPerBar);
+      tr.sdClips = [{
+        id: uid('mid'),
+        kind: 'midi',
+        name: r.name || 'MIDI Clip',
+        startBeat: 0,
+        durationBeats: round3(clipDur),
+        offsetBeat: 0,
+        notes: raw
+      }];
+      return tr.sdClips;
+    }
+
+    var bpb = m.beatsPerBar;
+    var maxBeat = 0;
+    raw.forEach(function (n) { if (n.beat + n.len > maxBeat) maxBeat = n.beat + n.len; });
+    var nBars = Math.max(1, Math.ceil(maxBeat / bpb));
+    var occ = [];
+    for (var i = 0; i < nBars; i++) occ.push(false);
+    raw.forEach(function (n) {
+      var bi = Math.floor(n.beat / bpb);
+      if (bi >= 0 && bi < nBars) occ[bi] = true;
+    });
+    var spans = [];
+    var sBar = -1;
+    for (var b = 0; b <= nBars; b++) {
+      if (b < nBars && occ[b]) { if (sBar < 0) sBar = b; }
+      else if (sBar >= 0) { spans.push({ a: sBar * bpb, b: b * bpb }); sBar = -1; }
+    }
+    var splits = Array.isArray(tr.sdSplits) ? tr.sdSplits.map(function (st) { return st * 0.25; }).sort(function (x, y) { return x - y; }) : [];
+    var finalSpans = [];
+    spans.forEach(function (sp) {
+      var cuts = splits.filter(function (c) { return c > sp.a && c < sp.b; });
+      var cur = sp.a;
+      cuts.forEach(function (c) { finalSpans.push({ a: cur, b: c }); cur = c; });
+      finalSpans.push({ a: cur, b: sp.b });
+    });
+
+    tr.sdClips = finalSpans.map(function (sp, idx) {
+      var rel = raw.filter(function (n) { return n.beat >= sp.a - 1e-4 && n.beat < sp.b - 1e-4; })
+        .map(function (n) {
+          var copy = Object.assign({}, n);
+          copy.beat = round3(Math.max(0, n.beat - sp.a));
+          return copy;
+        });
+      return {
+        id: uid('mid'),
+        kind: 'midi',
+        name: (r.name || 'MIDI') + (finalSpans.length > 1 ? ' ' + (idx + 1) : ''),
+        startBeat: round3(sp.a),
+        durationBeats: round3(Math.max(MIN_CLIP_BEATS, sp.b - sp.a)),
+        offsetBeat: 0,
+        notes: rel
+      };
+    });
+    return tr.sdClips;
+  }
+
+  function syncTrackFromClips(r) {
+    if (!r || !r.tr) return;
+    var tr = r.tr;
+    var clips = ensureClips(r);
+    if (r.kind === 'audio') {
+      if (clips[0]) {
+        tr.startBeat = clips[0].startBeat;
+        var bSec = beatSec();
+        if (tr.buffer) {
+          tr.ts = clamp((clips[0].offsetBeat || 0) * bSec, 0, Math.max(0, tr.buffer.duration - 0.05));
+          tr.te = clamp(tr.ts + clips[0].durationBeats * bSec, tr.ts + 0.05, tr.buffer.duration);
+        }
+      }
+      return;
+    }
+
+    if (tr.role === 'drums' && tr.drums) {
+      var drumKeys = Object.keys(tr.drums);
+      if (isDrumGrid(tr, r.kind)) {
+        drumKeys.forEach(function (k) { tr.drums[k] = new Array(16).fill(0); });
+        clips.forEach(function (c) {
+          (c.notes || []).forEach(function (n) {
+            if (n.beat < 0 || n.beat >= c.durationBeats - 1e-4) return;
+            var absStep = Math.round((c.startBeat + n.beat) * 4);
+            if (n.row && tr.drums[n.row] && absStep >= 0 && absStep < 16) tr.drums[n.row][absStep] = 1;
+          });
+        });
+      } else {
+        drumKeys.forEach(function (k) { tr.drums[k] = []; });
+        clips.forEach(function (c) {
+          (c.notes || []).forEach(function (n) {
+            if (n.beat < 0 || n.beat >= c.durationBeats - 1e-4) return;
+            var absStep = Math.round((c.startBeat + n.beat) * 4);
+            if (n.row && tr.drums[n.row] && tr.drums[n.row].indexOf(absStep) < 0) tr.drums[n.row].push(absStep);
+          });
+        });
+      }
+    } else {
+      var evs = [];
+      clips.forEach(function (c) {
+        (c.notes || []).forEach(function (n) {
+          if (n.beat < 0 || n.beat >= c.durationBeats - 1e-4) return;
+          var absStep = Math.round((c.startBeat + n.beat) * 4);
+          var lenSteps = Math.max(1, Math.round(Math.min(n.len || 0.25, c.durationBeats - n.beat) * 4));
+          var ev = { step: absStep, midi: n.midi != null ? n.midi : 60, len: lenSteps };
+          if (n.vel != null) ev.vel = n.vel;
+          evs.push(ev);
+        });
+      });
+      evs.sort(function (a, b) { return a.step - b.step || a.midi - b.midi; });
+      tr.events = evs;
+    }
+
+    var sd = SD();
+    if (r.kind === 'prod' && sd && sd.song && sd.song()) {
+      var needSteps = Math.ceil(computeTotalBars() * getMeter().beatsPerBar * 4);
+      if ((sd.song().totalSteps || 0) < needSteps) sd.song().totalSteps = needSteps;
+    }
+    try { if (LAB() && LAB().saveProj) LAB().saveProj(); } catch (e) {}
+  }
+
+  function computeTotalBars() {
+    var m = getMeter();
+    var maxBeat = MIN_BARS * m.beatsPerBar;
+    rows().forEach(function (r) {
+      ensureClips(r).forEach(function (c) {
+        var end = (c.startBeat || 0) + (c.durationBeats || 0);
+        if (end + m.beatsPerBar * 4 > maxBeat) maxBeat = end + m.beatsPerBar * 4;
+      });
+    });
+    return Math.max(MIN_BARS, Math.ceil(maxBeat / m.beatsPerBar));
+  }
+
+  function findClip(r, clipId) {
+    if (!r) return null;
+    var list = ensureClips(r);
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === clipId) return list[i];
+    }
+    return null;
+  }
+
+  function getSelectedRow() {
+    var rs = rows();
+    if (!rs.length) return null;
+    if (STATE.selectedRowKey) {
+      var r = findRow(STATE.selectedRowKey);
+      if (r) return r;
+    }
+    STATE.selectedRowKey = rowKey(rs[0]);
+    return rs[0];
+  }
+
+  function getSelectedClip() {
+    var r = getSelectedRow();
+    if (!r) return null;
+    if (STATE.selectedClipId) {
+      var c = findClip(r, STATE.selectedClipId);
+      if (c) return { row: r, clip: c };
+    }
+    if (STATE.selectedClipId) {
+      var rs = rows();
+      for (var i = 0; i < rs.length; i++) {
+        var cc = findClip(rs[i], STATE.selectedClipId);
+        if (cc) {
+          STATE.selectedRowKey = rowKey(rs[i]);
+          return { row: rs[i], clip: cc };
+        }
+      }
+    }
+    return null;
+  }
+
+  /* ======================== UNDO STACK ======================== */
+  function pushUndo(label) {
+    var snap = {
+      label: label || 'Edit',
+      selectedRowKey: STATE.selectedRowKey,
+      selectedClipId: STATE.selectedClipId,
+      tracks: rows().map(function (r) {
+        return {
+          key: rowKey(r),
+          sdClips: JSON.parse(JSON.stringify(ensureClips(r)))
+        };
+      })
+    };
+    STATE.undoStack.push(snap);
+    if (STATE.undoStack.length > UNDO_LIMIT) STATE.undoStack.shift();
+    syncToolbarUI();
+  }
+
+  function undo() {
+    if (!STATE.undoStack.length) {
+      toast('Nothing to undo.');
+      return false;
+    }
+    var snap = STATE.undoStack.pop();
+    snap.tracks.forEach(function (item) {
+      var r = findRow(item.key);
+      if (r && r.tr) {
+        r.tr.sdClips = JSON.parse(JSON.stringify(item.sdClips));
+        syncTrackFromClips(r);
+      }
+    });
+    STATE.selectedRowKey = snap.selectedRowKey;
+    STATE.selectedClipId = snap.selectedClipId;
+    var sd = SD();
+    if (sd && typeof sd.renderArrange === 'function') sd.renderArrange();
+    syncToolbarUI();
+    toast('↩ Undid: ' + snap.label);
+    return true;
+  }
+
+  /* ======================== SELECTED LAYER & ONE-PLAYER SYNC ======================== */
+  function selectLayer(key, opts) {
+    opts = opts || {};
+    var r = findRow(key);
+    if (!r) return null;
+    STATE.selectedRowKey = rowKey(r);
+    if (!opts.keepClip) {
+      var existing = STATE.selectedClipId ? findClip(r, STATE.selectedClipId) : null;
+      if (!existing) {
+        var list = ensureClips(r);
+        STATE.selectedClipId = list.length ? list[0].id : null;
+      }
+    }
+
+    var sd = SD();
+    var selClip = STATE.selectedClipId ? findClip(r, STATE.selectedClipId) : null;
+    if (sd) {
+      sd.selectedRowKey = STATE.selectedRowKey;
+      sd.sel = {
+        rowKey: STATE.selectedRowKey,
+        clipId: selClip ? selClip.id : null,
+        a: selClip ? round3(selClip.startBeat * 4) : 0,
+        b: selClip ? round3((selClip.startBeat + selClip.durationBeats) * 4) : round3(getMeter().beatsPerBar * 4)
+      };
+    }
+
+    var L = LAB();
+    if (r.kind === 'jam' && L && typeof L.armTrack === 'function' && typeof L.toggleArm === 'function') {
+      try {
+        if (L.armTrack() !== r.tr) L.toggleArm(r.tr);
+      } catch (e) {}
+    }
+
+    syncPlayableInstrumentToRow(r);
+    enforceSinglePlayerForRow(r, false);
+
+    if (!opts.silent && sd && typeof sd.renderArrange === 'function') {
+      sd.renderArrange();
+    } else {
+      paintSelectedLayerHighlight();
+    }
+    syncToolbarUI();
+    return r;
+  }
+
+  function syncPlayableInstrumentToRow(r) {
+    if (!r || !r.tr || r.kind === 'audio') return;
+    STATE.syncingInst = true;
+    try {
+      var isDrums = r.tr.role === 'drums';
+      var instName = isDrums ? (r.tr.inst || 'Spark Kit') : (r.tr.inst || 'Grand Piano');
+      var SK = window.SparkKeys;
+
+      if (!isDrums) {
+        var pv = $('playVoice');
+        if (pv) {
+          var hasOpt = Array.prototype.some.call(pv.options, function (o) { return o.value === instName; });
+          if (hasOpt && pv.value !== instName) {
+            pv.value = instName;
+            try { pv.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
+          }
+        }
+      }
+
+      if (SK && typeof SK.setInstrument === 'function') {
+        try { SK.setInstrument(isDrums ? 'kit' : 'voice', instName); } catch (e) {}
+      } else {
+        var kind = isDrums ? 'kit' : 'voice';
+        var btn = document.querySelector('[data-spk4-kind="' + kind + '"][data-spk4-name="' + instName.replace(/"/g, '\\"') + '"]');
+        if (btn && !btn.classList.contains('spk4-on')) {
+          try { btn.click(); } catch (e) {}
+        }
+      }
+
+      var now = $('spk4KbNow');
+      if (now) now.textContent = (isDrums ? '🥁 ' : '🎹 ') + instName;
+      updatePlayerLayerBanner(r);
+    } finally {
+      setTimeout(function () { STATE.syncingInst = false; }, 60);
+    }
+  }
+
+  function updatePlayerLayerBanner(r) {
+    if (!r) r = getSelectedRow();
+    if (!r) return;
+    var rs = rows();
+    var rk0 = rowKey(r), idx = 0; for (var ii = 0; ii < rs.length; ii++) { if (rowKey(rs[ii]) === rk0) { idx = ii; break; } }
+    var instLabel = r.kind === 'audio' ? 'Audio' : (r.tr.role === 'drums' ? (r.tr.inst || 'Spark Kit') : (r.tr.inst || r.name));
+    var text = 'Layer ' + (idx + 1) + ' · ' + r.name + ' (' + instLabel + ')';
+    document.querySelectorAll('.sdg-layer-pill').forEach(function (el) {
+      el.textContent = '● ' + text;
+    });
+    var ct = $('sawChromeTitle');
+    var ch = $('sawChrome');
+    if (ct && ch && !ch.hidden) {
+      var isPlayerWin = document.body.classList.contains('saw-play') || document.body.classList.contains('saw-pads');
+      if (isPlayerWin) {
+        var prefix = document.body.classList.contains('saw-pads')
+          ? '🥁 Drum Pads'
+          : (document.body.classList.contains('saw-chords') ? '🎼 Chord Player' : '🎹 Keyboard');
+        ct.textContent = prefix + ' — ' + text;
+      }
+    }
+  }
+
+  function enforceSinglePlayerForRow(r, forceOpen) {
+    if (!r || !r.tr) return;
+    var isDrums = r.tr.role === 'drums';
+    var keysOpen = document.body.classList.contains('saw-play') && document.body.classList.contains('saw-keys');
+    var chordsOpen = document.body.classList.contains('saw-play') && document.body.classList.contains('saw-chords');
+    var guitarPanel = $('sgpPanel');
+    var guitarOpen = !!(guitarPanel && !guitarPanel.hidden && guitarPanel.getBoundingClientRect().width > 2);
+    var padsOpen = document.body.classList.contains('saw-pads') || (!isPhone() && !document.body.classList.contains('ssp-dock-collapsed') && $('sdDock') && $('sdDock').getBoundingClientRect().height > 20);
+    var anyOpen = keysOpen || chordsOpen || guitarOpen || padsOpen;
+
+    if (isDrums) {
+      STATE.activePlayerMode = 'pads';
+      if (anyOpen || forceOpen) {
+        if (keysOpen || chordsOpen || guitarOpen) {
+          var b = document.querySelector('#sawDock [data-saw="pads"]');
+          if (b && !padsOpen) b.click();
+        }
+      }
+    } else {
+      if (STATE.activePlayerMode === 'pads') STATE.activePlayerMode = 'keys';
+      if (padsOpen && !keysOpen && !chordsOpen && !guitarOpen) {
+        var targetId = (STATE.activePlayerMode === 'chords' || STATE.activePlayerMode === 'guitar') ? STATE.activePlayerMode : 'keys';
+        var mb = document.querySelector('#sawDock [data-saw="' + targetId + '"]');
+        if (mb) mb.click();
+      }
+    }
+    enforceOnePlayerDOM();
+    updatePlayerLayerBanner(r);
+  }
+
+  function enforceOnePlayerDOM() {
+    var isChords = document.body.classList.contains('saw-chords');
+    var isKeys = document.body.classList.contains('saw-keys');
+    var kh = $('sdKeysHost');
+    var ch = $('sdChordHost');
+    if (isChords) {
+      if (kh) kh.style.display = 'none';
+      if (ch) ch.style.display = '';
+    } else if (isKeys) {
+      if (ch) ch.style.display = 'none';
+      if (kh) kh.style.display = '';
+    }
+    var gPanel = $('sgpPanel');
+    if (gPanel && !gPanel.hidden && gPanel.getBoundingClientRect().width > 2) {
+      if (document.body.classList.contains('saw-play') || document.body.classList.contains('saw-pads')) {
+        document.body.classList.remove('saw-play', 'saw-keys', 'saw-chords', 'saw-pads', 'saw-window');
+        var chrome = $('sawChrome');
+        if (chrome) chrome.hidden = true;
+      }
+    }
+  }
+
+  function paintSelectedLayerHighlight() {
+    var selKey = STATE.selectedRowKey;
+    document.querySelectorAll('#sdHeads .head, #sdArrInner .card, #sdLanes .lane, #sdArrInner .lane').forEach(function (el) {
+      var rk = el.getAttribute('data-row');
+      var on = !!selKey && rk === selKey;
+      el.classList.toggle('sdg-selected', on);
+      if (el.classList.contains('head')) el.classList.toggle('sel', on);
+    });
+  }
+
+  /* ======================== CLIP OPERATIONS ======================== */
+  function createClip(r, startBeat, durationBeats, initialNotes) {
+    if (!r || !r.tr) return null;
+    pushUndo('Create clip');
+    var clips = ensureClips(r);
+    var m = getMeter();
+    var sb = snapBeat(startBeat != null ? startBeat : STATE.cursorBeat, 'floor');
+    var db = snapDuration(durationBeats != null ? durationBeats : m.beatsPerBar);
+
+    var notes = [];
+    if (Array.isArray(initialNotes)) {
+      notes = initialNotes;
+    } else if (r.kind !== 'audio') {
+      if (r.tr.role === 'drums') {
+        notes = [{ beat: 0, len: 0.25, row: 'kick', vel: 112 }];
+      } else {
+        var rootMidi = 60;
+        try { if (LAB() && LAB().snapToKey) rootMidi = LAB().snapToKey(60); } catch (e) {}
+        notes = [{ beat: 0, midi: rootMidi, len: Math.min(1, db), vel: 100 }];
+      }
+    }
+
+    var clip = {
+      id: uid(r.kind === 'audio' ? 'aud' : 'mid'),
+      kind: r.kind === 'audio' ? 'audio' : 'midi',
+      name: (r.name || 'Clip') + ' ' + (clips.length + 1),
+      startBeat: sb,
+      durationBeats: db,
+      offsetBeat: 0,
+      notes: r.kind === 'audio' ? undefined : notes
+    };
+    clips.push(clip);
+    clips.sort(function (a, b) { return a.startBeat - b.startBeat; });
+    syncTrackFromClips(r);
+
+    STATE.selectedRowKey = rowKey(r);
+    STATE.selectedClipId = clip.id;
+    selectLayer(STATE.selectedRowKey, { keepClip: true });
+    toast('＋ Added ' + formatLengthBadge(clip.durationBeats) + ' clip on ' + r.name);
+    return clip;
+  }
+
+  function moveClipTo(fromRow, clipId, newStartBeat, toRow) {
+    var clip = findClip(fromRow, clipId);
+    if (!clip) return false;
+    var targetRow = toRow || fromRow;
+    if (targetRow !== fromRow) {
+      var fromIsAudio = fromRow.kind === 'audio';
+      var toIsAudio = targetRow.kind === 'audio';
+      var fromIsDrums = !fromIsAudio && fromRow.tr.role === 'drums';
+      var toIsDrums = !toIsAudio && targetRow.tr.role === 'drums';
+      if (fromIsAudio !== toIsAudio || fromIsDrums !== toIsDrums) {
+        targetRow = fromRow;
+      }
+    }
+    var sb = Math.max(0, snapBeat(newStartBeat, 'round'));
+    if (targetRow === fromRow && Math.abs(sb - clip.startBeat) < 1e-4) return false;
+
+    pushUndo('Move clip');
+    clip.startBeat = sb;
+    if (targetRow !== fromRow) {
+      var srcList = ensureClips(fromRow);
+      var idx = srcList.indexOf(clip);
+      if (idx >= 0) srcList.splice(idx, 1);
+      var dstList = ensureClips(targetRow);
+      dstList.push(clip);
+      dstList.sort(function (a, b) { return a.startBeat - b.startBeat; });
+      syncTrackFromClips(fromRow);
+      syncTrackFromClips(targetRow);
+      STATE.selectedRowKey = rowKey(targetRow);
+    } else {
+      ensureClips(fromRow).sort(function (a, b) { return a.startBeat - b.startBeat; });
+      syncTrackFromClips(fromRow);
+    }
+    STATE.selectedClipId = clip.id;
+    selectLayer(STATE.selectedRowKey, { keepClip: true });
+    return true;
+  }
+
+  function resizeClip(r, clipId, edge, newStartBeat, newDurationBeats) {
+    var clip = findClip(r, clipId);
+    if (!clip) return false;
+    var sb = Math.max(0, round3(newStartBeat));
+    var db = Math.max(MIN_CLIP_BEATS, round3(newDurationBeats));
+    if (Math.abs(sb - clip.startBeat) < 1e-4 && Math.abs(db - clip.durationBeats) < 1e-4) return false;
+
+    pushUndo('Resize clip');
+    if (edge === 'l') {
+      var delta = sb - clip.startBeat;
+      clip.startBeat = sb;
+      clip.durationBeats = db;
+      clip.offsetBeat = Math.max(0, round3((clip.offsetBeat || 0) + delta));
+      if (Array.isArray(clip.notes)) {
+        clip.notes = clip.notes.map(function (n) {
+          return Object.assign({}, n, { beat: round3(n.beat - delta) });
+        }).filter(function (n) { return n.beat >= -1e-4 && n.beat < db - 1e-4; });
+      }
+    } else {
+      clip.durationBeats = db;
+    }
+    syncTrackFromClips(r);
+    STATE.selectedRowKey = rowKey(r);
+    STATE.selectedClipId = clip.id;
+    selectLayer(STATE.selectedRowKey, { keepClip: true });
+    return true;
+  }
+
+  function splitClipAt(r, clipId, atBeat) {
+    var clip = findClip(r, clipId);
+    if (!clip) return null;
+    var splitB = snapBeat(atBeat, 'round');
+    if (splitB <= clip.startBeat + MIN_CLIP_BEATS - 1e-4 || splitB >= clip.startBeat + clip.durationBeats - MIN_CLIP_BEATS + 1e-4) {
+      toast('Move the playhead inside the clip to split it.');
+      return null;
+    }
+    pushUndo('Split clip');
+    var leftDur = round3(splitB - clip.startBeat);
+    var rightDur = round3((clip.startBeat + clip.durationBeats) - splitB);
+
+    var leftNotes, rightNotes;
+    if (clip.kind === 'midi') {
+      leftNotes = [];
+      rightNotes = [];
+      (clip.notes || []).forEach(function (n) {
+        if (n.beat < leftDur - 1e-4) {
+          var lCopy = Object.assign({}, n);
+          if (lCopy.beat + lCopy.len > leftDur) lCopy.len = round3(Math.max(0.25, leftDur - lCopy.beat));
+          leftNotes.push(lCopy);
+        } else {
+          var rCopy = Object.assign({}, n);
+          rCopy.beat = round3(n.beat - leftDur);
+          rightNotes.push(rCopy);
+        }
+      });
+      clip.notes = leftNotes;
+    }
+    clip.durationBeats = leftDur;
+
+    var rightClip = {
+      id: uid(clip.kind === 'audio' ? 'aud' : 'mid'),
+      kind: clip.kind,
+      name: clip.name + ' (B)',
+      startBeat: splitB,
+      durationBeats: rightDur,
+      offsetBeat: round3((clip.offsetBeat || 0) + leftDur),
+      notes: clip.kind === 'midi' ? rightNotes : undefined
+    };
+    var list = ensureClips(r);
+    list.push(rightClip);
+    list.sort(function (a, b) { return a.startBeat - b.startBeat; });
+    syncTrackFromClips(r);
+    STATE.selectedClipId = rightClip.id;
+    selectLayer(rowKey(r), { keepClip: true });
+    toast('✂ Split clip into ' + formatLengthBadge(leftDur) + ' + ' + formatLengthBadge(rightDur));
+    return rightClip;
+  }
+
+  function duplicateSelectedClip() {
+    var sel = getSelectedClip();
+    if (!sel) { toast('Select a clip to duplicate.'); return null; }
+    pushUndo('Duplicate clip');
+    var copy = JSON.parse(JSON.stringify(sel.clip));
+    copy.id = uid(copy.kind === 'audio' ? 'aud' : 'mid');
+    copy.startBeat = snapBeat(sel.clip.startBeat + sel.clip.durationBeats, 'round');
+    var list = ensureClips(sel.row);
+    list.push(copy);
+    list.sort(function (a, b) { return a.startBeat - b.startBeat; });
+    syncTrackFromClips(sel.row);
+    STATE.selectedClipId = copy.id;
+    selectLayer(rowKey(sel.row), { keepClip: true });
+    toast('⧉ Duplicated clip (' + formatLengthBadge(copy.durationBeats) + ')');
+    return copy;
+  }
+
+  function deleteSelectedClip() {
+    var sel = getSelectedClip();
+    if (!sel) { toast('Select a clip to delete.'); return false; }
+    pushUndo('Delete clip');
+    var list = ensureClips(sel.row);
+    var idx = list.indexOf(sel.clip);
+    if (idx >= 0) list.splice(idx, 1);
+    syncTrackFromClips(sel.row);
+    STATE.selectedClipId = list.length ? list[Math.max(0, idx - 1)].id : null;
+    selectLayer(rowKey(sel.row), { keepClip: true });
+    toast('🗑 Deleted clip (Undo available)');
+    return true;
+  }
+
+  /* ======================== LIVE MIDI RECORDING COMMIT ======================== */
+  function commitRecordedClip(r, startBeat, durationBeats, notes, drums) {
+    if (!r || !r.tr) return null;
+    pushUndo('Record MIDI clip');
+    var sb = STATE.snapOn ? snapBeat(startBeat, 'floor') : round3(Math.max(0, startBeat));
+    var rawEnd = Math.max(sb + MIN_CLIP_BEATS, startBeat + Math.max(MIN_CLIP_BEATS, durationBeats));
+    var endBeat = STATE.snapOn ? snapBeat(rawEnd, 'ceil') : round3(rawEnd);
+    var db = Math.max(MIN_CLIP_BEATS, round3(endBeat - sb));
+
+    var relNotes = [];
+    if (r.tr.role === 'drums') {
+      (drums || []).forEach(function (d) {
+        var b = round3(Math.max(0, (d.beat != null ? d.beat : 0) - sb));
+        if (b >= db) db = round3(b + 0.5);
+        relNotes.push({ beat: b, len: 0.25, row: d.row || d.name || 'kick', vel: d.vel || 115 });
+      });
+    } else {
+      (notes || []).forEach(function (n) {
+        var b = round3(Math.max(0, (n.beat != null ? n.beat : 0) - sb));
+        var len = Math.max(0.25, round3(n.len || 0.25));
+        if (b + len > db) db = STATE.snapOn ? snapBeat(b + len, 'ceil') : round3(b + len);
+        relNotes.push({ beat: b, midi: n.midi, len: len, vel: n.vel || 100 });
+      });
+    }
+
+    var clips = ensureClips(r);
+    var clip = {
+      id: uid('rec'),
+      kind: 'midi',
+      name: r.name + ' Rec',
+      startBeat: sb,
+      durationBeats: Math.max(MIN_CLIP_BEATS, round3(db)),
+      offsetBeat: 0,
+      notes: relNotes
+    };
+    clips.push(clip);
+    clips.sort(function (a, b) { return a.startBeat - b.startBeat; });
+    syncTrackFromClips(r);
+
+    STATE.selectedRowKey = rowKey(r);
+    STATE.selectedClipId = clip.id;
+    selectLayer(STATE.selectedRowKey, { keepClip: true });
+    return clip;
+  }
+
+  /* ======================== CONTINUOUS TIMELINE PLAYBACK ======================== */
+  function stopContinuousPlayback() {
+    if (!STATE.playing) return;
+    STATE.playing = false;
+    window.galaSparkPlaying = false;
+    if (STATE.playTimer) { clearInterval(STATE.playTimer); STATE.playTimer = null; }
+    if (STATE.playRaf) { cancelAnimationFrame(STATE.playRaf); STATE.playRaf = 0; }
+    STATE.activeAudioSources.forEach(function (src) {
+      try { src.stop(); } catch (e) {}
+    });
+    STATE.activeAudioSources = [];
+    var sd = SD();
+    if (sd && typeof sd.syncToggles === 'function') sd.syncToggles();
+    paintPlayButtons(false);
+  }
+
+  function paintPlayButtons(playing) {
+    var sd = SD();
+    if (!sd || !sd.ICON) return;
+    ['sdPlay', 'sdPlayP'].forEach(function (id) {
+      var b = $(id);
+      if (!b) return;
+      var want = playing ? 'pause' : 'play';
+      if (b.getAttribute('data-ic') !== want) {
+        b.innerHTML = sd.ICON[want];
+        b.setAttribute('data-ic', want);
+        b.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+      }
+    });
+  }
+
+  function playMetronomeClick(ctx, t, accent) {
+    try {
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(accent ? 1320 : 880, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(accent ? 0.22 : 0.12, t + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.065);
+    } catch (e) {}
+  }
+
+  function schedulePlaybackWindow(b0, b1, t0, bSec) {
+    var br = BRIDGE();
+    var ctx = (br && br.context && br.context()) || (LAB() && LAB().ac && LAB().ac());
+    if (!ctx) return;
+    var sd = SD();
+    var rs = rows();
+    var anySolo = rs.some(function (r) { return r.tr && r.tr.solo; });
+    var layerSoloKey = sd && sd.layerSoloKey;
+
+    var tp = sd && sd.tpSettings && sd.tpSettings();
+    if (tp && tp.metro) {
+      var m = getMeter();
+      var firstTick = Math.ceil((b0 - 1e-6) / m.unit);
+      var lastTick = Math.floor((b1 - 1e-6) / m.unit);
+      for (var tk = firstTick; tk <= lastTick; tk++) {
+        var tickBeat = tk * m.unit;
+        if (tickBeat >= b0 && tickBeat < b1) {
+          var isDownbeat = (tk % m.ticksPerBar) === 0;
+          playMetronomeClick(ctx, t0 + (tickBeat - b0) * bSec, isDownbeat);
+        }
+      }
+    }
+
+    rs.forEach(function (r) {
+      if (!r || !r.tr) return;
+      var rk = rowKey(r);
+      if (layerSoloKey) {
+        if (rk !== layerSoloKey) return;
+      } else {
+        if (r.tr.mute) return;
+        if (anySolo && !r.tr.solo) return;
+      }
+
+      var clips = ensureClips(r);
+      var vol = (typeof r.tr.vol === 'number') ? r.tr.vol : 0.85;
+
+      if (r.kind === 'audio') {
+        if (!r.tr.buffer) return;
+        clips.forEach(function (c) {
+          if (c.startBeat >= b0 && c.startBeat < b1) {
+            try {
+              var src = ctx.createBufferSource();
+              src.buffer = r.tr.buffer;
+              var g = ctx.createGain();
+              g.gain.value = vol;
+              src.connect(g);
+              var dest = (br && br.masterIn && br.masterIn()) || ctx.destination;
+              g.connect(dest);
+              var when = t0 + (c.startBeat - b0) * bSec;
+              var offsetSec = Math.max(0, (c.offsetBeat || 0) * bSec);
+              var durSec = Math.max(0.05, c.durationBeats * bSec);
+              src.start(when, offsetSec, durSec);
+              STATE.activeAudioSources.push(src);
+              src.onended = function () {
+                var i = STATE.activeAudioSources.indexOf(src);
+                if (i >= 0) STATE.activeAudioSources.splice(i, 1);
+              };
+            } catch (e) {}
+          }
+        });
+        return;
+      }
+
+      if (!br) return;
+      var dest = null;
+      try {
+        var ch = br.ensureChain && br.ensureChain(r.tr);
+        dest = (ch && ch.input) || (br.masterIn && br.masterIn()) || ctx.destination;
+      } catch (e) { dest = ctx.destination; }
+
+      var stepDur = bSec / 4;
+      clips.forEach(function (c) {
+        var cStart = c.startBeat;
+        var cEnd = c.startBeat + c.durationBeats;
+        if (cEnd <= b0 || cStart >= b1) return;
+        br.withVoice(ctx, dest, function () {
+          (c.notes || []).forEach(function (n) {
+            var nb = cStart + n.beat;
+            if (nb < cStart - 1e-5 || nb >= cEnd - 1e-5) return;
+            if (nb >= b0 && nb < b1) {
+              var when = t0 + (nb - b0) * bSec;
+              if (r.tr.role === 'drums') {
+                if (n.row === 'cymbal') br.playTone('Cymbals', 72, when, 1, stepDur, vol);
+                else br.playDrum(n.row || 'kick', when, vol);
+              } else {
+                var durSteps = Math.max(0.5, Math.min(n.len || 0.25, cEnd - nb) * 4);
+                br.playTone(r.tr.inst || 'Grand Piano', n.midi != null ? n.midi : 60, when, durSteps, stepDur, vol);
+              }
+            }
+          });
+        });
+      });
+    });
+  }
+
+  function startContinuousPlayback(fromBeat) {
+    if (window.sparkIosAudioFixV1 && typeof window.sparkIosAudioFixV1.wake === 'function') {
+      try { window.sparkIosAudioFixV1.wake(); } catch (e) {}
+    }
+    var L = LAB();
+    if (L && typeof L.ac === 'function') { try { L.ac(); } catch (e) {} }
+    var br = BRIDGE();
+    var ctx = (br && br.context && br.context()) || (L && L.ac && L.ac());
+    if (!ctx) return false;
+    if (ctx.state === 'suspended' && ctx.resume) { try { ctx.resume(); } catch (e) {} }
+
+    STATE.playing = true;
+    window.galaSparkPlaying = true;
+    STATE.playBeat = Math.max(0, fromBeat != null ? fromBeat : STATE.cursorBeat);
+    STATE.playNextBeat = STATE.playBeat;
+    STATE.playNextAudioT = ctx.currentTime + 0.05;
+    var lastAudioT = STATE.playNextAudioT;
+
+    var sd = SD();
+    paintPlayButtons(true);
+
+    function pump() {
+      if (!STATE.playing) return;
+      var now = ctx.currentTime;
+      var bSec = beatSec();
+      var m = getMeter();
+      var tp = sd && sd.tpSettings && sd.tpSettings();
+      var loopOn = !!(tp && tp.loop);
+      var loopStart = loopOn ? Math.max(0, ((tp.loopA || 1) - 1) * m.beatsPerBar) : 0;
+      var loopEnd = loopOn ? Math.max(loopStart + m.beatsPerBar, (tp.loopB || 4) * m.beatsPerBar) : computeTotalBars() * m.beatsPerBar;
+
+      var lookAheadSec = 0.14;
+      var chunkBeats = 0.25;
+      var guard = 0;
+      while (STATE.playNextAudioT < now + lookAheadSec && guard++ < 32) {
+        var b0 = STATE.playNextBeat;
+        var b1 = b0 + chunkBeats;
+        if (loopOn && b1 > loopEnd) {
+          schedulePlaybackWindow(b0, loopEnd, STATE.playNextAudioT, bSec);
+          var rem = loopEnd - b0;
+          STATE.playNextAudioT += rem * bSec;
+          STATE.playNextBeat = loopStart;
+        } else {
+          schedulePlaybackWindow(b0, b1, STATE.playNextAudioT, bSec);
+          STATE.playNextAudioT += chunkBeats * bSec;
+          STATE.playNextBeat = b1;
+          if (!loopOn && STATE.playNextBeat >= loopEnd) {
+            stopContinuousPlayback();
+            return;
+          }
+        }
+      }
+      var dt = Math.max(0, now - lastAudioT);
+      lastAudioT = now;
+      STATE.playBeat += dt / bSec;
+      if (loopOn && STATE.playBeat >= loopEnd) {
+        STATE.playBeat = loopStart + ((STATE.playBeat - loopStart) % Math.max(0.25, loopEnd - loopStart));
+      }
+      window.galaSparkSongStep = STATE.playBeat * 4;
+      window.galaSparkStep = (STATE.playBeat * 4) % 16;
+    }
+
+    function frame() {
+      if (!STATE.playing) return;
+      var posHtml = formatPosBBT(STATE.playBeat);
+      ['sdPosBig', 'sdPosBigP'].forEach(function (id) { var e = $(id); if (e) e.innerHTML = posHtml; });
+      var secs = STATE.playBeat * beatSec();
+      var mins = Math.floor(secs / 60);
+      var remS = (secs % 60).toFixed(3).padStart(6, '0');
+      var tStr = String(mins).padStart(2, '0') + ':' + remS;
+      ['sdTime', 'sdTimeP'].forEach(function (id) { var e = $(id); if (e) e.textContent = tStr; });
+      if (sd && typeof sd.movePlayhead === 'function') sd.movePlayhead(STATE.playBeat * 4);
+      STATE.playRaf = requestAnimationFrame(frame);
+    }
+
+    STATE.playTimer = setInterval(pump, 25);
+    pump();
+    STATE.playRaf = requestAnimationFrame(frame);
+    return true;
+  }
+
+  /* ======================== STYLES ======================== */
+  function injectStyles() {
+    if ($('sdgStyleV1')) return;
+    var st = document.createElement('style');
+    st.id = 'sdgStyleV1';
+    st.textContent = [
+      '/* Hide legacy fixed 4-section blocks row completely */',
+      '#sp2SecRow{display:none!important}',
+      '#sdRuler .sec{display:none!important}',
+      '',
+      '/* Continuous metric grid lines on lanes */',
+      '#sdApp .lane{',
+      '  background-image:',
+      '    linear-gradient(90deg, rgba(160,195,255,.22) 1px, transparent 1px),',
+      '    linear-gradient(90deg, rgba(140,170,255,.08) 1px, transparent 1px)!important;',
+      '  background-size: var(--ppb,72px) 100%, var(--sdg-beat-px,18px) 100%!important;',
+      '}',
+      '#sdRuler .bar .tk.accent{height:10px;background:rgba(212,175,55,.65)}',
+      '',
+      '/* Selected Layer unmistakable highlight */',
+      '#sdHeads .head.sdg-selected{',
+      '  background:linear-gradient(90deg,rgba(34,211,238,.22),rgba(167,139,250,.10))!important;',
+      '  box-shadow:inset 3px 0 0 #22D3EE, inset 0 1px 0 rgba(34,211,238,.45), inset 0 -1px 0 rgba(34,211,238,.45)!important;',
+      '}',
+      '#sdLanes .lane.sdg-selected, #sdArrInner .lane.sdg-selected{',
+      '  background-color:rgba(34,211,238,.065)!important;',
+      '  box-shadow:inset 0 1px 0 rgba(34,211,238,.28), inset 0 -1px 0 rgba(34,211,238,.28);',
+      '}',
+      '#sdArrInner .card.sdg-selected > .chead{',
+      '  box-shadow:inset 3px 0 0 #22D3EE, inset 0 1px 0 rgba(34,211,238,.55), inset 0 -1px 0 rgba(34,211,238,.55)!important;',
+      '  background:linear-gradient(180deg,#13274a,#0a152e)!important;',
+      '}',
+      '.sdg-rec-badge{',
+      '  display:inline-flex;align-items:center;gap:3px;padding:1px 5px;border-radius:4px;',
+      '  font:700 9px/1.2 var(--font-brand,system-ui);letter-spacing:.08em;text-transform:uppercase;',
+      '  background:rgba(34,211,238,.22);color:#7ff0ff;border:1px solid rgba(34,211,238,.55);flex:none;',
+      '}',
+      '',
+      '/* Variable-length clips + generous left/right touch resize handles */',
+      '#sdApp .clip{min-width:14px;box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none}',
+      '#sdApp .clip .lab{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 10px}',
+      '#sdApp .clip .lab .sdg-len{font:700 9px/1 var(--font-num,monospace);opacity:.88;background:rgba(4,9,20,.28);padding:1px 4px;border-radius:3px;flex:none}',
+      '#sdApp .clip .sdg-h{',
+      '  position:absolute;top:0;bottom:0;width:24px;z-index:4;cursor:ew-resize;touch-action:none;',
+      '  display:flex;align-items:center;justify-content:center;',
+      '}',
+      '#sdApp .clip .sdg-h.l{left:0;justify-content:flex-start;padding-left:4px}',
+      '#sdApp .clip .sdg-h.r{right:0;justify-content:flex-end;padding-right:4px}',
+      '#sdApp .clip .sdg-h::after{',
+      '  content:"";width:3px;height:52%;border-radius:2px;background:rgba(255,255,255,.55);',
+      '  box-shadow:0 0 4px rgba(0,0,0,.6);',
+      '}',
+      '#sdApp .clip.sel .sdg-h::after, #sdApp .clip .sdg-h:hover::after{background:#fff;width:4px}',
+      '#sdApp .clip.sdg-dragging{z-index:9;opacity:.92;box-shadow:0 8px 24px rgba(0,0,0,.55),0 0 0 2px #22D3EE}',
+      '.sdg-drag-tip{',
+      '  position:fixed;z-index:99999;pointer-events:none;padding:4px 8px;border-radius:6px;',
+      '  background:rgba(7,13,30,.95);border:1px solid #22D3EE;color:#E6F8FF;',
+      '  font:700 11px/1.2 var(--font-num,monospace);box-shadow:0 4px 16px rgba(0,0,0,.5);',
+      '}',
+      '',
+      '/* Arranger metric toolbar (Desktop) */',
+      '#sdTools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}',
+      '#sdTools::-webkit-scrollbar{display:none}',
+      '#sdTools .sdg-ctrl{min-height:44px;height:44px;flex:none;white-space:nowrap}',
+      '#sdTools .sdg-btn{',
+      '  min-height:44px;height:44px;padding:0 10px;border-radius:8px;font-size:12px;font-weight:700;',
+      '  color:var(--text,#eef4ff);background:rgba(18,28,56,.78);border:1px solid var(--edge-soft,rgba(140,170,255,.28));',
+      '  cursor:pointer;display:inline-flex;align-items:center;gap:4px;flex:none;white-space:nowrap;',
+      '}',
+      '#sdTools .sdg-btn:hover{border-color:rgba(34,211,238,.6)}',
+      '#sdTools .sdg-btn.on{color:#7ff0ff;border-color:#22D3EE;background:rgba(34,211,238,.18)}',
+      '#sdTools .sdg-btn:disabled{opacity:.42;cursor:not-allowed}',
+      '#sdTools .sdg-sel{',
+      '  min-height:44px;height:44px;padding:0 8px;border-radius:8px;font-size:12px;font-weight:700;',
+      '  color:#eef4ff;background:rgba(18,28,56,.92);border:1px solid var(--edge-soft,rgba(140,170,255,.28));',
+      '  cursor:pointer;flex:none;',
+      '}',
+      '#sdTools .sdg-sel option{background:#0b1328;color:#eef4ff}',
+      '.sdg-layer-pill{',
+      '  display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 10px;border-radius:999px;',
+      '  background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.45);color:#aef6ff;',
+      '  font:700 12px/1 system-ui;white-space:nowrap;flex:none;max-width:220px;overflow:hidden;text-overflow:ellipsis;',
+      '}',
+      '',
+      '/* iPhone Arranger metric toolbar (compact single scrollable strip, 0 page overflow) */',
+      '#sdgPhoneBar{display:none}',
+      '@media (max-width:900px){',
+      '  #sdApp[data-pv="arr"] #sdgPhoneBar{',
+      '    display:flex!important;align-items:center;gap:5px;position:absolute;top:0;left:0;right:0;height:48px;',
+      '    padding:2px 6px;box-sizing:border-box;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;',
+      '    background:rgba(7,12,26,.95);border-bottom:1px solid var(--line,rgba(140,170,255,.2));z-index:8;',
+      '    -webkit-overflow-scrolling:touch;',
+      '  }',
+      '  #sdgPhoneBar::-webkit-scrollbar{display:none}',
+      '  #sdgPhoneBar .sdg-btn, #sdgPhoneBar .sdg-sel{',
+      '    min-height:44px;height:44px;padding:0 8px;border-radius:8px;font-size:12px;font-weight:700;',
+      '    color:#eef4ff;background:rgba(18,28,56,.9);border:1px solid rgba(140,170,255,.32);flex:none;white-space:nowrap;',
+      '  }',
+      '  #sdgPhoneBar .sdg-btn.on{color:#7ff0ff;border-color:#22D3EE;background:rgba(34,211,238,.18)}',
+      '  #sdApp[data-pv="arr"] #sdView > #sdArr{top:48px!important}',
+      '  body.sp2-mobile #sdApp .clip .sdg-h{width:28px}',
+      '}',
+      '@media (prefers-reduced-motion:reduce){',
+      '  #sdApp .clip, #sdApp .sdg-btn{transition:none!important;animation:none!important}',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  /* ======================== TOOLBAR UI ======================== */
+  function meterOptionsHTML() {
+    return Object.keys(METERS).map(function (k) {
+      return '<option value="' + k + '"' + (k === STATE.meterKey ? ' selected' : '') + '>' + k + '</option>';
+    }).join('');
+  }
+
+  function gridOptionsHTML() {
+    return GRID_OPTS.map(function (o) {
+      return '<option value="' + o.id + '"' + (o.id === STATE.grid ? ' selected' : '') + '>' + o.label + '</option>';
+    }).join('');
+  }
+
+  function mountToolbars() {
+    var tools = $('sdTools');
+    if (tools && !$('sdgMeter')) {
+      var oldSnap = $('sdSnap');
+      if (oldSnap && oldSnap.parentNode && oldSnap.parentNode.tagName === 'LABEL') {
+        oldSnap.parentNode.style.display = 'none';
+      }
+
+      var frag = document.createElement('div');
+      frag.id = 'sdgDeskGroup';
+      frag.style.cssText = 'display:inline-flex;align-items:center;gap:5px;flex:none';
+      frag.innerHTML =
+        '<select id="sdgMeter" class="sdg-sel" aria-label="Time signature">' + meterOptionsHTML() + '</select>' +
+        '<button type="button" id="sdgSnapBtn" class="sdg-btn on" aria-pressed="true" aria-label="Toggle snap to grid">Snap: ON</button>' +
+        '<select id="sdgGrid" class="sdg-sel" aria-label="Grid snap division">' + gridOptionsHTML() + '</select>' +
+        '<button type="button" id="sdgAddClip" class="sdg-btn" aria-label="Add clip on selected layer">＋ Clip</button>' +
+        '<button type="button" id="sdgSplitClip" class="sdg-btn" aria-label="Split selected clip at playhead">✂ Split</button>' +
+        '<button type="button" id="sdgDupClip" class="sdg-btn" aria-label="Duplicate selected clip">⧉ Dup</button>' +
+        '<button type="button" id="sdgDelClip" class="sdg-btn" aria-label="Delete selected clip">🗑 Del</button>' +
+        '<button type="button" id="sdgUndo" class="sdg-btn" aria-label="Undo arranger edit">↩ Undo</button>' +
+        '<button type="button" id="sdgZoomOut" class="sdg-btn" aria-label="Zoom out timeline">−</button>' +
+        '<button type="button" id="sdgZoomIn" class="sdg-btn" aria-label="Zoom in timeline">＋</button>' +
+        '<span class="sdg-layer-pill" id="sdgLayerPill" title="Active layer for playing and recording">● Layer 1</span>';
+
+      var sp = tools.querySelector('.sp');
+      if (sp) tools.insertBefore(frag, sp);
+      else tools.appendChild(frag);
+      wireToolbarControls(frag, '');
+    }
+
+    var view = $('sdView');
+    if (view && !$('sdgPhoneBar')) {
+      var pb = document.createElement('div');
+      pb.id = 'sdgPhoneBar';
+      pb.setAttribute('role', 'toolbar');
+      pb.setAttribute('aria-label', 'Arranger metric grid and clip tools');
+      pb.innerHTML =
+        '<select id="sdgMeterP" class="sdg-sel" aria-label="Time signature">' + meterOptionsHTML() + '</select>' +
+        '<button type="button" id="sdgSnapBtnP" class="sdg-btn on" aria-pressed="true" aria-label="Toggle snap to grid">Snap: ON</button>' +
+        '<select id="sdgGridP" class="sdg-sel" aria-label="Grid snap division">' + gridOptionsHTML() + '</select>' +
+        '<button type="button" id="sdgAddClipP" class="sdg-btn" aria-label="Add clip">＋ Clip</button>' +
+        '<button type="button" id="sdgSplitClipP" class="sdg-btn" aria-label="Split clip">✂ Split</button>' +
+        '<button type="button" id="sdgDupClipP" class="sdg-btn" aria-label="Duplicate clip">⧉ Dup</button>' +
+        '<button type="button" id="sdgDelClipP" class="sdg-btn" aria-label="Delete clip">🗑</button>' +
+        '<button type="button" id="sdgUndoP" class="sdg-btn" aria-label="Undo">↩</button>' +
+        '<button type="button" id="sdgZoomOutP" class="sdg-btn" aria-label="Zoom out">−</button>' +
+        '<button type="button" id="sdgZoomInP" class="sdg-btn" aria-label="Zoom in">＋</button>';
+      view.insertBefore(pb, view.firstChild);
+      wireToolbarControls(pb, 'P');
+    }
+  }
+
+  function wireToolbarControls(root, suffix) {
+    var q = function (id) { return root.querySelector('#' + id + suffix); };
+    var meterSel = q('sdgMeter');
+    if (meterSel) meterSel.addEventListener('change', function () { setMeter(meterSel.value); });
+
+    var snapBtn = q('sdgSnapBtn');
+    if (snapBtn) snapBtn.addEventListener('click', function () {
+      if (!STATE.snapOn && STATE.grid === 'off') STATE.grid = '1/4';
+      setSnapOn(!STATE.snapOn);
+    });
+
+    var gridSel = q('sdgGrid');
+    if (gridSel) gridSel.addEventListener('change', function () { setGrid(gridSel.value); });
+
+    var addBtn = q('sdgAddClip');
+    if (addBtn) addBtn.addEventListener('click', function () {
+      var r = getSelectedRow();
+      if (!r) { toast('Add a track first.'); return; }
+      var at = STATE.playing ? STATE.playBeat : STATE.cursorBeat;
+      createClip(r, at, getMeter().beatsPerBar);
+    });
+
+    var splitBtn = q('sdgSplitClip');
+    if (splitBtn) splitBtn.addEventListener('click', function () {
+      var sel = getSelectedClip();
+      if (!sel) { toast('Select a clip to split.'); return; }
+      var at = STATE.playing ? STATE.playBeat : STATE.cursorBeat;
+      if (at <= sel.clip.startBeat + 0.05 || at >= sel.clip.startBeat + sel.clip.durationBeats - 0.05) {
+        at = sel.clip.startBeat + sel.clip.durationBeats / 2;
+      }
+      splitClipAt(sel.row, sel.clip.id, at);
+    });
+
+    var dupBtn = q('sdgDupClip');
+    if (dupBtn) dupBtn.addEventListener('click', duplicateSelectedClip);
+
+    var delBtn = q('sdgDelClip');
+    if (delBtn) delBtn.addEventListener('click', deleteSelectedClip);
+
+    var undoBtn = q('sdgUndo');
+    if (undoBtn) undoBtn.addEventListener('click', undo);
+
+    var zOut = q('sdgZoomOut');
+    if (zOut) zOut.addEventListener('click', function () { adjustZoom(-14); });
+
+    var zIn = q('sdgZoomIn');
+    if (zIn) zIn.addEventListener('click', function () { adjustZoom(14); });
+  }
+
+  function adjustZoom(delta) {
+    var sd = SD();
+    if (!sd) return;
+    sd.ppb = clamp(Math.round((sd.ppb || 72) + delta), 32, 180);
+    var zr = $('sdZoomR');
+    if (zr) zr.value = String(Math.round(((sd.ppb - 32) / (180 - 32)) * 100));
+    if (typeof sd.renderArrange === 'function') sd.renderArrange();
+    if (typeof sd.movePlayhead === 'function') sd.movePlayhead((STATE.playing ? STATE.playBeat : STATE.cursorBeat) * 4);
+  }
+
+  function syncToolbarUI() {
+    ['', 'P'].forEach(function (s) {
+      var ms = $('sdgMeter' + s);
+      if (ms && ms.value !== STATE.meterKey) ms.value = STATE.meterKey;
+      var sb = $('sdgSnapBtn' + s);
+      if (sb) {
+        sb.classList.toggle('on', STATE.snapOn);
+        sb.setAttribute('aria-pressed', String(STATE.snapOn));
+        sb.textContent = STATE.snapOn ? 'Snap: ON' : 'Snap: OFF';
+      }
+      var gs = $('sdgGrid' + s);
+      if (gs && gs.value !== STATE.grid) gs.value = STATE.grid;
+      var hasClip = !!getSelectedClip();
+      var sp = $('sdgSplitClip' + s); if (sp) sp.disabled = !hasClip;
+      var dp = $('sdgDupClip' + s); if (dp) dp.disabled = !hasClip;
+      var dl = $('sdgDelClip' + s); if (dl) dl.disabled = !hasClip;
+      var un = $('sdgUndo' + s); if (un) un.disabled = STATE.undoStack.length === 0;
+    });
+    updatePlayerLayerBanner(getSelectedRow());
+  }
+
+  /* ======================== CUSTOM RENDERING ======================== */
+  function hexA(hex, a) {
+    var h = (hex || '#22D3EE').replace('#', '');
+    var n = parseInt(h.length === 3 ? h.split('').map(function (c) { return c + c; }).join('') : h, 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+
+  function drawVariableClip(cv, r, clip) {
+    if (!cv) return;
+    var w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    var g = cv.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+
+    if (clip.kind === 'audio') {
+      var buf = r.tr && r.tr.buffer;
+      g.fillStyle = hexA(r.color, 0.9);
+      if (buf) {
+        var ch = buf.getChannelData(0);
+        var bSec = beatSec();
+        var sStart = Math.floor(clamp((clip.offsetBeat || 0) * bSec, 0, buf.duration) * buf.sampleRate);
+        var sEnd = Math.floor(clamp(((clip.offsetBeat || 0) + clip.durationBeats) * bSec, 0, buf.duration) * buf.sampleRate);
+        var span = Math.max(1, sEnd - sStart);
+        var cols = Math.max(1, Math.floor(w));
+        for (var x = 0; x < cols; x++) {
+          var a0 = sStart + Math.floor((x / cols) * span);
+          var a1 = sStart + Math.floor(((x + 1) / cols) * span);
+          var peak = 0;
+          var inc = Math.max(1, Math.floor((a1 - a0) / 24));
+          for (var i = a0; i < a1 && i < ch.length; i += inc) {
+            var v = Math.abs(ch[i]);
+            if (v > peak) peak = v;
+          }
+          var hh = Math.max(2, peak * (h - 20) * 0.92);
+          g.fillRect(x, 18 + ((h - 18) - hh) / 2, 1, hh);
+        }
+      } else {
+        var cols2 = Math.max(1, Math.floor(w / 2));
+        for (var x2 = 0; x2 < cols2; x2++) {
+          var amp = 0.25 + 0.55 * Math.abs(Math.sin(x2 * 0.27) * Math.cos(x2 * 0.11));
+          var hh2 = Math.max(3, amp * (h - 22));
+          g.fillRect(x2 * 2, 18 + ((h - 18) - hh2) / 2, 1.5, hh2);
+        }
+      }
+      return;
+    }
+
+    var notes = clip.notes || [];
+    if (!notes.length) return;
+    var ppb = w / Math.max(MIN_CLIP_BEATS, clip.durationBeats);
+    var topPad = 19, botPad = 4, availH = Math.max(10, h - topPad - botPad);
+
+    if (r.tr && r.tr.role === 'drums') {
+      var allRows = (r.tr.drums ? Object.keys(r.tr.drums) : ['kick', 'snare', 'hat', 'clap']);
+      var nr = Math.max(1, allRows.length);
+      g.fillStyle = hexA(r.color, 0.95);
+      notes.forEach(function (n) {
+        if (n.beat < 0 || n.beat >= clip.durationBeats) return;
+        var ri = Math.max(0, allRows.indexOf(n.row));
+        var y = topPad + (ri + 0.5) * (availH / nr);
+        var x = n.beat * ppb + 2;
+        g.beginPath();
+        g.arc(x, y, 2.5, 0, Math.PI * 2);
+        g.fill();
+      });
+    } else {
+      var lo = 127, hi = 0;
+      notes.forEach(function (n) { if (n.midi < lo) lo = n.midi; if (n.midi > hi) hi = n.midi; });
+      if (hi - lo < 12) { var mid = (hi + lo) / 2; lo = mid - 6; hi = mid + 6; }
+      g.fillStyle = hexA(r.color, 0.95);
+      notes.forEach(function (n) {
+        if (n.beat < 0 || n.beat >= clip.durationBeats) return;
+        var y = topPad + (1 - (n.midi - lo) / (hi - lo)) * Math.max(4, availH - 4);
+        var x = n.beat * ppb + 1;
+        var ww = Math.max(3, Math.min(n.len || 0.25, clip.durationBeats - n.beat) * ppb - 1);
+        g.fillRect(x, y, ww, 3.5);
+      });
+    }
+  }
+
+  function renderMetricRuler() {
+    var ru = $('sdRuler');
+    var sd = SD();
+    if (!ru || !sd) return;
+    var m = getMeter();
+    var nb = computeTotalBars();
+    var ppb = sd.ppb || 72;
+    var html = '';
+    for (var b = 0; b < nb; b++) {
+      var ticks = '';
+      if (ppb >= 34) {
+        for (var k = 1; k < m.ticksPerBar; k++) {
+          var isAcc = (k === m.accentTick);
+          ticks += '<i class="tk' + (isAcc ? ' accent' : '') + '" style="left:' + ((k * ppb) / m.ticksPerBar).toFixed(2) + 'px"></i>';
+        }
+      }
+      html += '<div class="bar" data-bar="' + (b + 1) + '" data-meter="' + m.label + '" style="left:' + (b * ppb) + 'px;width:' + ppb + 'px"><b>' + (b + 1) + '</b>' + ticks + '</div>';
+    }
+    html += '<div class="loopbg" id="sdLoopBg" hidden></div><div class="loop" id="sdLoopBar" hidden><i class="a" data-lh="a"></i><i class="b" data-lh="b"></i></div><div id="sdPhead"></div>';
+    ru.innerHTML = html;
+    ru.style.width = (nb * ppb) + 'px';
+    if (typeof sd.renderLoop === 'function') { try { sd.renderLoop(); } catch (e) {} }
+  }
+
+  function laneClipsHTML(r) {
+    var clips = ensureClips(r);
+    var rk = rowKey(r);
+    return clips.map(function (c) {
+      var x = beatToPx(c.startBeat);
+      var w = Math.max(16, beatToPx(c.durationBeats));
+      var sel = (STATE.selectedClipId === c.id && STATE.selectedRowKey === rk);
+      var lenBadge = formatLengthBadge(c.durationBeats);
+      return '<div class="clip' + (sel ? ' sel' : '') + (c.kind === 'audio' ? ' audio-clip' : ' midi-clip') + '"' +
+        ' data-row="' + rk + '"' +
+        ' data-clip-id="' + esc(c.id) + '"' +
+        ' data-start-beat="' + c.startBeat + '"' +
+        ' data-dur-beats="' + c.durationBeats + '"' +
+        ' data-a="' + round3(c.startBeat * 4) + '"' +
+        ' data-b="' + round3((c.startBeat + c.durationBeats) * 4) + '"' +
+        ' style="left:' + x.toFixed(2) + 'px;width:' + w.toFixed(2) + 'px;--tc:' + r.color + ';--tc2:' + r.color + ';--cc-edge:' + hexA(r.color, 0.72) + ';--cc-bg1:' + hexA(r.color, 0.28) + ';--cc-bg2:' + hexA(r.color, 0.12) + '"' +
+        ' tabindex="0" role="button" aria-label="' + esc(c.name) + ', ' + esc(lenBadge) + '">' +
+        '<canvas class="cc" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>' +
+        '<div class="lab"><span>' + esc(c.name) + '</span><span class="sdg-len">' + esc(lenBadge) + '</span></div>' +
+        '<span class="sdg-h l" data-edge="l" aria-label="Resize clip start" title="Drag to resize start"></span>' +
+        '<span class="sdg-h r" data-edge="r" aria-label="Resize clip end" title="Drag to resize length"></span>' +
+        '</div>';
+    }).join('');
+  }
+
+  /* ======================== POINTER INTERACTIONS ======================== */
+  var dragTip = null;
+  function showDragTip(x, y, txt) {
+    if (!dragTip) {
+      dragTip = document.createElement('div');
+      dragTip.className = 'sdg-drag-tip';
+      document.body.appendChild(dragTip);
+    }
+    dragTip.textContent = txt;
+    dragTip.style.left = Math.min(window.innerWidth - 180, Math.max(8, x + 12)) + 'px';
+    dragTip.style.top = Math.max(8, y - 34) + 'px';
+    dragTip.hidden = false;
+  }
+  function hideDragTip() {
+    if (dragTip) dragTip.hidden = true;
+  }
+
+  var activeDrag = null;
+
+  function beatFromClientX(laneEl, clientX) {
+    var rect = laneEl.getBoundingClientRect();
+    return Math.max(0, pxToBeat(clientX - rect.left));
+  }
+
+  function installArrangerPointerHandlers() {
+    var arr = $('sdArr');
+    if (!arr || arr.__sdgWired) return;
+    arr.__sdgWired = true;
+
+    arr.addEventListener('pointerdown', function (e) {
+      if (e.button != null && e.button !== 0) return;
+
+      var head = e.target.closest && e.target.closest('#sdHeads .head, #sdArrInner .chead');
+      if (head) {
+        var host = head.classList.contains('chead') ? head.closest('.card') : head;
+        var hrk = host && host.getAttribute('data-row');
+        if (hrk) {
+          selectLayer(hrk, { silent: false });
+        }
+        return;
+      }
+
+      var ruScroll = e.target.closest && e.target.closest('#sdRulerScroll');
+      if (ruScroll) {
+        if (e.target.closest && e.target.closest('.loop')) return;
+        var ru = $('sdRuler');
+        if (ru) {
+          var rect = ru.getBoundingClientRect();
+          var rawB = pxToBeat(e.clientX - rect.left);
+          var snappedB = snapBeat(rawB, 'round');
+          STATE.cursorBeat = snappedB;
+          if (STATE.playing) {
+            stopContinuousPlayback();
+            startContinuousPlayback(snappedB);
+          } else {
+            var sd = SD();
+            if (sd) {
+              sd.cursor = round3(snappedB * 4);
+              if (sd.movePlayhead) sd.movePlayhead(snappedB * 4);
+            }
+            var ph = formatPosBBT(snappedB);
+            ['sdPosBig', 'sdPosBigP'].forEach(function (id) { var el = $(id); if (el) el.innerHTML = ph; });
+          }
+          e.stopImmediatePropagation();
+        }
+        return;
+      }
+
+      var lane = e.target.closest && e.target.closest('.lane');
+      if (!lane) return;
+      var rk = lane.getAttribute('data-row');
+      var r = findRow(rk);
+      if (!r) return;
+
+      var sd = SD();
+      var handle = e.target.closest && e.target.closest('.sdg-h');
+      var clipEl = e.target.closest && e.target.closest('.clip');
+
+      e.stopImmediatePropagation();
+
+      if (sd && sd.tool === 'split' && clipEl) {
+        var cId = clipEl.getAttribute('data-clip-id');
+        var rawSplit = beatFromClientX(lane, e.clientX);
+        selectLayer(rk, { keepClip: true, silent: true });
+        splitClipAt(r, cId, rawSplit);
+        return;
+      }
+
+      if (clipEl) {
+        var clipId = clipEl.getAttribute('data-clip-id');
+        var clip = findClip(r, clipId);
+        if (!clip) return;
+
+        STATE.selectedRowKey = rk;
+        STATE.selectedClipId = clipId;
+        selectLayer(rk, { keepClip: true, silent: true });
+        document.querySelectorAll('#sdArr .clip.sel').forEach(function (c) { c.classList.remove('sel'); });
+        clipEl.classList.add('sel');
+        paintSelectedLayerHighlight();
+        syncToolbarUI();
+
+        var mode = handle ? (handle.getAttribute('data-edge') === 'l' ? 'resize-l' : 'resize-r') : 'move';
+        activeDrag = {
+          mode: mode,
+          row: r,
+          rowKey: rk,
+          clip: clip,
+          clipEl: clipEl,
+          laneEl: lane,
+          x0: e.clientX,
+          y0: e.clientY,
+          origStart: clip.startBeat,
+          origDur: clip.durationBeats,
+          curStart: clip.startBeat,
+          curDur: clip.durationBeats,
+          targetRow: r,
+          moved: false,
+          pointerId: e.pointerId
+        };
+        try { (handle || clipEl).setPointerCapture(e.pointerId); } catch (err) {}
+        return;
+      }
+
+      selectLayer(rk, { silent: false });
+      var clickBeat = beatFromClientX(lane, e.clientX);
+      var now = Date.now();
+      if (STATE.lastTapLane === rk && (now - STATE.lastTapTime) < 380 && Math.abs(clickBeat - STATE.lastTapBeat) < getMeter().beatsPerBar) {
+        STATE.lastTapLane = null;
+        STATE.lastTapTime = 0;
+        createClip(r, clickBeat, getMeter().beatsPerBar);
+      } else {
+        STATE.lastTapLane = rk;
+        STATE.lastTapTime = now;
+        STATE.lastTapBeat = clickBeat;
+      }
+    }, true);
+
+    window.addEventListener('pointermove', function (e) {
+      if (!activeDrag) return;
+      var d = activeDrag;
+      var dx = e.clientX - d.x0;
+      var dy = e.clientY - d.y0;
+      if (!d.moved && (Math.abs(dx) > 3 || Math.abs(dy) > 3)) {
+        d.moved = true;
+        d.clipEl.classList.add('sdg-dragging');
+      }
+      if (!d.moved) return;
+
+      var dBeats = dx / pxPerBeat();
+      if (d.mode === 'move') {
+        var nextStart = Math.max(0, snapBeat(d.origStart + dBeats, 'round'));
+        d.curStart = nextStart;
+        d.clipEl.style.left = beatToPx(nextStart).toFixed(2) + 'px';
+        var under = document.elementsFromPoint ? document.elementsFromPoint(e.clientX, e.clientY) : [];
+        for (var i = 0; i < under.length; i++) {
+          if (under[i].classList && under[i].classList.contains('lane')) {
+            var trk = findRow(under[i].getAttribute('data-row'));
+            if (trk) d.targetRow = trk;
+            break;
+          }
+        }
+        showDragTip(e.clientX, e.clientY, 'Start: ' + formatPosBBT(nextStart).replace(/<[^>]+>/g, '') + ' · ' + formatLengthBadge(d.origDur));
+      } else if (d.mode === 'resize-r') {
+        var rawEnd = d.origStart + d.origDur + dBeats;
+        var snappedEnd = snapBeat(rawEnd, 'round');
+        var g = getGridBeats();
+        var minD = g > 0 ? Math.min(g, MIN_CLIP_BEATS) : MIN_CLIP_BEATS;
+        var nextDur = Math.max(minD, round3(snappedEnd - d.origStart));
+        if (g > 0 && nextDur < g) nextDur = g;
+        d.curDur = nextDur;
+        d.clipEl.style.width = Math.max(16, beatToPx(nextDur)).toFixed(2) + 'px';
+        var lenEl = d.clipEl.querySelector('.sdg-len');
+        if (lenEl) lenEl.textContent = formatLengthBadge(nextDur);
+        showDragTip(e.clientX, e.clientY, 'Length: ' + formatLengthBadge(nextDur));
+      } else if (d.mode === 'resize-l') {
+        var origEnd = d.origStart + d.origDur;
+        var rawStart = Math.max(0, d.origStart + dBeats);
+        var snappedStart = snapBeat(rawStart, 'round');
+        var g2 = getGridBeats();
+        var minD2 = g2 > 0 ? g2 : MIN_CLIP_BEATS;
+        if (snappedStart > origEnd - minD2) snappedStart = round3(origEnd - minD2);
+        snappedStart = Math.max(0, snappedStart);
+        var nextDur2 = Math.max(MIN_CLIP_BEATS, round3(origEnd - snappedStart));
+        d.curStart = snappedStart;
+        d.curDur = nextDur2;
+        d.clipEl.style.left = beatToPx(snappedStart).toFixed(2) + 'px';
+        d.clipEl.style.width = Math.max(16, beatToPx(nextDur2)).toFixed(2) + 'px';
+        var lenEl2 = d.clipEl.querySelector('.sdg-len');
+        if (lenEl2) lenEl2.textContent = formatLengthBadge(nextDur2);
+        showDragTip(e.clientX, e.clientY, 'Start: ' + formatPosBBT(snappedStart).replace(/<[^>]+>/g, '') + ' · ' + formatLengthBadge(nextDur2));
+      }
+    }, true);
+
+    function finishDrag() {
+      if (!activeDrag) return;
+      var d = activeDrag;
+      activeDrag = null;
+      hideDragTip();
+      d.clipEl.classList.remove('sdg-dragging');
+      if (!d.moved) return;
+
+      if (d.mode === 'move') {
+        moveClipTo(d.row, d.clip.id, d.curStart, d.targetRow);
+      } else if (d.mode === 'resize-r') {
+        resizeClip(d.row, d.clip.id, 'r', d.origStart, d.curDur);
+      } else if (d.mode === 'resize-l') {
+        resizeClip(d.row, d.clip.id, 'l', d.curStart, d.curDur);
+      }
+    }
+
+    window.addEventListener('pointerup', finishDrag, true);
+    window.addEventListener('pointercancel', finishDrag, true);
+
+    arr.addEventListener('dblclick', function (e) {
+      var clipEl = e.target.closest && e.target.closest('.clip.midi-clip');
+      if (!clipEl) return;
+      var rk = clipEl.getAttribute('data-row');
+      var r = findRow(rk);
+      var clip = findClip(r, clipEl.getAttribute('data-clip-id'));
+      if (!r || !clip) return;
+      e.stopImmediatePropagation();
+      selectLayer(rk, { keepClip: true });
+      syncTrackFromClips(r);
+      var sd = SD();
+      if (sd && typeof sd.openMidiEditor === 'function') {
+        sd.openMidiEditor(r);
+      } else {
+        var edBtn = document.querySelector('#sdTools [data-mv="editor"]');
+        if (edBtn) edBtn.click();
+      }
+    }, true);
+  }
+
+  /* ======================== PATCH DEEP SPACE ======================== */
+  function patchDeepSpace() {
+    var sd = SD();
+    if (!sd || sd.__sdgPatched) return false;
+    sd.__sdgPatched = true;
+
+    try {
+      var savedM = localStorage.getItem('sparkArrangerMeterV1');
+      if (savedM && METERS[savedM]) {
+        STATE.meterKey = savedM;
+        STATE.meter = METERS[savedM];
+      }
+    } catch (e) {}
+    sd.meter = STATE.meter;
+    if (!sd.ppb || sd.ppb < 56) sd.ppb = isPhone() ? 60 : 72;
+
+    sd.totalBars = function () { return computeTotalBars(); };
+    sd.totalSteps = function () { return Math.round(computeTotalBars() * getMeter().beatsPerBar * 4); };
+    sd.snapStep = function (st) { return round3(snapBeat(st * 0.25, 'round') * 4); };
+
+    sd.movePlayhead = function (steps) {
+      var beat = (steps || 0) * 0.25;
+      var x = beatToPx(beat);
+      var ph = $('sdPlayhead'); if (ph) ph.style.transform = 'translateX(' + x.toFixed(2) + 'px)';
+      var p = $('sdPhead'); if (p) p.style.left = (x - 8).toFixed(2) + 'px';
+      if (sd.app) sd.app.querySelectorAll('.phc').forEach(function (e) { e.style.transform = 'translateX(' + x.toFixed(2) + 'px)'; });
+    };
+
+    sd.renderArrange = function () {
+      var rs = rows();
+      var phone = isPhone();
+      var m = getMeter();
+      var nb = computeTotalBars();
+      var ppb = sd.ppb || (phone ? 60 : 72);
+      var W = nb * ppb;
+
+      var selRow = getSelectedRow();
+      var selKey = selRow ? rowKey(selRow) : null;
+      sd.selectedRowKey = selKey;
+
+      if (sd.app) {
+        sd.app.style.setProperty('--ppb', ppb + 'px');
+        sd.app.style.setProperty('--sdg-beat-px', (ppb / m.ticksPerBar).toFixed(2) + 'px');
+      }
+
+      renderMetricRuler();
+
+      if (!phone) {
+        var rs0 = $('sdRulerScroll'), arr0 = $('sdArr');
+        if (rs0 && arr0 && rs0.parentNode !== arr0) arr0.insertBefore(rs0, $('sdHeadsScroll'));
+        var heads = $('sdHeads'), lanes = $('sdLanes');
+        if (heads) {
+          heads.innerHTML = rs.map(function (r, i) {
+            var rk = rowKey(r);
+            var isSel = (rk === selKey);
+            var vol = Math.round(clamp(typeof r.tr.vol === 'number' ? r.tr.vol : 0.8, 0, 1) * 100);
+            return '<div class="head' + (isSel ? ' sel sdg-selected' : '') + (sd.layerSoloKey === rk ? ' soloing' : '') + '" data-row="' + rk + '" style="--tc:' + r.color + '">' +
+              '<div class="r1"><span class="ico">' + (i + 1) + '</span><span class="nm" title="' + esc(r.name) + '">' + esc(r.name) + '</span>' +
+              (isSel ? '<span class="sdg-rec-badge" aria-label="Selected recording layer">● REC</span>' : '<span class="ty">' + r.type + '</span>') +
+              (sd.lpBtnHTML ? sd.lpBtnHTML(r) : '') + '</div>' +
+              '<div class="r2">' + (sd.msrHTML ? sd.msrHTML(r) : '') + '<div class="vol"><input type="range" min="0" max="100" value="' + vol + '" data-act="vol" aria-label="Volume ' + esc(r.name) + '"></div></div></div>';
+          }).join('');
+        }
+        if (lanes) {
+          var keep = [$('sdPlayhead'), $('sdSplitGuide')];
+          lanes.innerHTML = '';
+          rs.forEach(function (r, i) {
+            var rk = rowKey(r);
+            var ln = document.createElement('div');
+            ln.className = 'lane' + (i % 2 ? ' alt' : '') + (r.tr.mute ? ' muted' : '') + (rk === selKey ? ' sdg-selected' : '') + (sd.layerSoloKey === rk ? ' soloing' : '');
+            ln.setAttribute('data-row', rk);
+            ln.style.width = W + 'px';
+            ln.innerHTML = laneClipsHTML(r);
+            lanes.appendChild(ln);
+          });
+          keep.forEach(function (k) { if (k) lanes.appendChild(k); });
+          lanes.style.width = W + 'px';
+          lanes.style.height = (rs.length * 74) + 'px';
+        }
+      } else {
+        var inner = $('sdArrInner');
+        if (inner) {
+          var rsP = $('sdRulerScroll');
+          if (rsP && rsP.parentNode !== inner) inner.insertBefore(rsP, inner.firstChild);
+          var cards = inner.querySelector('.sd-cards');
+          if (!cards) { cards = document.createElement('div'); cards.className = 'sd-cards'; inner.appendChild(cards); }
+          cards.innerHTML = rs.map(function (r, i) {
+            var rk = rowKey(r);
+            var isSel = (rk === selKey);
+            return '<div class="card' + (isSel ? ' sdg-selected' : '') + (sd.layerSoloKey === rk ? ' soloing' : '') + '" data-row="' + rk + '" style="--tc:' + r.color + '">' +
+              '<div class="chead"><span class="ico">' + (i + 1) + '</span><div class="nm"><b>' + esc(r.name) + '</b><span>' + (isSel ? '● REC · ' : '') + (r.type === 'AUDIO' ? 'Audio' : (r.tr.role === 'drums' ? 'Drums' : 'MIDI')) + '</span></div>' +
+              (sd.lpBtnHTML ? sd.lpBtnHTML(r) : '') + (sd.msrHTML ? sd.msrHTML(r) : '') + '</div>' +
+              '<div class="lane' + (r.tr.mute ? ' muted' : '') + (isSel ? ' sdg-selected' : '') + '" data-row="' + rk + '" style="width:' + W + 'px"><div class="phc"></div>' + laneClipsHTML(r) + '</div></div>';
+          }).join('');
+          inner.style.width = W + 'px';
+          var phP = $('sdPlayhead'); if (phP && phP.parentNode !== inner) inner.appendChild(phP);
+        }
+      }
+
+      if (sd.app) {
+        sd.app.querySelectorAll('.clip').forEach(function (el) {
+          var r = findRow(el.getAttribute('data-row'));
+          var clip = findClip(r, el.getAttribute('data-clip-id'));
+          if (r && clip) drawVariableClip(el.querySelector('canvas'), r, clip);
+        });
+      }
+
+      var mc = $('sdMixCount');
+      if (mc) mc.textContent = 'Mixer · ' + rs.length + ' track' + (rs.length === 1 ? '' : 's') + ' + Master';
+      syncToolbarUI();
+    };
+
+    sd.play = function () {
+      if (STATE.playing) {
+        STATE.cursorBeat = STATE.playBeat;
+        stopContinuousPlayback();
+        return;
+      }
+      startContinuousPlayback(STATE.cursorBeat);
+    };
+    sd.stop = function () {
+      stopContinuousPlayback();
+      STATE.cursorBeat = 0;
+      sd.cursor = 0;
+      if (sd.movePlayhead) sd.movePlayhead(0);
+      var ph = formatPosBBT(0);
+      ['sdPosBig', 'sdPosBigP'].forEach(function (id) { var e = $(id); if (e) e.innerHTML = ph; });
+      ['sdTime', 'sdTimeP'].forEach(function (id) { var e = $(id); if (e) e.textContent = '00:00.000'; });
+      try { sd.click('stStop'); } catch (e) {}
+    };
+    sd.returnToStart = sd.stop;
+
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest && e.target.closest('#sdPlay,#sdPlayP,#sdStop,#sdStopP,#sdBack,#sdBackP');
+      if (!b) return;
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      if (b.id === 'sdPlay' || b.id === 'sdPlayP') sd.play();
+      else sd.stop();
+    }, true);
+
+    var zr = $('sdZoomR');
+    if (zr) {
+      zr.value = String(Math.round(((sd.ppb - 32) / (180 - 32)) * 100));
+      zr.addEventListener('input', function (e) {
+        e.stopImmediatePropagation();
+        sd.ppb = Math.round(32 + (+zr.value / 100) * (180 - 32));
+        sd.renderArrange();
+        sd.movePlayhead((STATE.playing ? STATE.playBeat : STATE.cursorBeat) * 4);
+      }, true);
+    }
+
+    document.addEventListener('click', function (e) {
+      if (STATE.syncingInst) return;
+      var instBtn = e.target && e.target.closest && e.target.closest('[data-spk4-name]');
+      if (!instBtn) return;
+      var kind = instBtn.getAttribute('data-spk4-kind');
+      var name = instBtn.getAttribute('data-spk4-name');
+      var r = getSelectedRow();
+      if (!r || !r.tr || r.kind === 'audio' || !name) return;
+      if (kind === 'voice' && r.tr.role !== 'drums') {
+        r.tr.inst = name;
+        if (!r.tr.label) r.name = name;
+        try { if (LAB() && LAB().saveProj) LAB().saveProj(); } catch (err) {}
+        sd.renderArrange();
+        updatePlayerLayerBanner(r);
+      } else if (kind === 'kit' && r.tr.role === 'drums') {
+        r.tr.inst = name;
+        try { if (LAB() && LAB().saveProj) LAB().saveProj(); } catch (err) {}
+        sd.renderArrange();
+        updatePlayerLayerBanner(r);
+      }
+    }, true);
+
+    var pv = $('playVoice');
+    if (pv) {
+      pv.addEventListener('change', function () {
+        if (STATE.syncingInst) return;
+        var r = getSelectedRow();
+        if (r && r.tr && r.kind !== 'audio' && r.tr.role !== 'drums' && pv.value) {
+          r.tr.inst = pv.value;
+          try { if (LAB() && LAB().saveProj) LAB().saveProj(); } catch (err) {}
+          sd.renderArrange();
+          updatePlayerLayerBanner(r);
+        }
+      });
+    }
+
+    document.addEventListener('click', function (e) {
+      var sawBtn = e.target && e.target.closest && e.target.closest('#sawDock [data-saw]');
+      if (!sawBtn) return;
+      var id = sawBtn.getAttribute('data-saw');
+      if (id === 'keys' || id === 'chords' || id === 'guitar' || id === 'pads') {
+        STATE.activePlayerMode = id;
+        setTimeout(function () {
+          var r = getSelectedRow();
+          if (r) syncPlayableInstrumentToRow(r);
+          enforceOnePlayerDOM();
+        }, 80);
+      }
+    }, false);
+
+    document.addEventListener('keydown', function (e) {
+      if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+        if (STATE.undoStack.length) { e.preventDefault(); undo(); }
+      }
+    });
+
+    var legacySec = $('sp2SecRow');
+    if (legacySec && legacySec.parentNode) legacySec.parentNode.removeChild(legacySec);
+
+    mountToolbars();
+    installArrangerPointerHandlers();
+
+    var initialRows = rows();
+    if (initialRows.length) {
+      selectLayer(rowKey(initialRows[0]), { silent: true });
+    }
+    sd.renderArrange();
+    sd.movePlayhead(0);
+    setMeter(STATE.meterKey);
+    return true;
+  }
+
+  /* ======================== PUBLIC API ======================== */
+  window.sparkArrangerGridV1 = {
+    version: STATE.version,
+    METERS: METERS,
+    GRID_OPTS: GRID_OPTS,
+    getState: function () {
+      return {
+        meter: STATE.meterKey,
+        beatsPerBar: STATE.meter.beatsPerBar,
+        ticksPerBar: STATE.meter.ticksPerBar,
+        snapOn: STATE.snapOn,
+        grid: STATE.grid,
+        gridBeats: getGridBeats(),
+        selectedRowKey: STATE.selectedRowKey,
+        selectedClipId: STATE.selectedClipId,
+        cursorBeat: STATE.cursorBeat,
+        playing: STATE.playing,
+        playBeat: STATE.playBeat,
+        totalBars: computeTotalBars(),
+        undoDepth: STATE.undoStack.length,
+        activePlayerMode: STATE.activePlayerMode
+      };
+    },
+    setMeter: setMeter,
+    setSnapOn: setSnapOn,
+    setGrid: setGrid,
+    snapBeat: snapBeat,
+    snapDuration: snapDuration,
+    getGridBeats: getGridBeats,
+    getMeter: getMeter,
+    pxPerBeat: pxPerBeat,
+    beatToPx: beatToPx,
+    pxToBeat: pxToBeat,
+    ensureClips: ensureClips,
+    syncTrackFromClips: syncTrackFromClips,
+    selectLayer: selectLayer,
+    getSelectedRow: getSelectedRow,
+    getSelectedClip: getSelectedClip,
+    createClip: createClip,
+    moveClipTo: moveClipTo,
+    resizeClip: resizeClip,
+    splitClipAt: splitClipAt,
+    duplicateSelectedClip: duplicateSelectedClip,
+    deleteSelectedClip: deleteSelectedClip,
+    commitRecordedClip: commitRecordedClip,
+    undo: undo,
+    startPlayback: startContinuousPlayback,
+    stopPlayback: stopContinuousPlayback,
+    enforceOnePlayerDOM: enforceOnePlayerDOM
+  };
+
+  function boot() {
+    injectStyles();
+    if (!patchDeepSpace()) {
+      var tries = 0;
+      var t = setInterval(function () {
+        tries++;
+        if (patchDeepSpace() || tries > 80) clearInterval(t);
+      }, 100);
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();

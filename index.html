@@ -22721,5 +22721,23 @@ window.galaSparkSurfaces = {
 <!-- SPARK CONTINUOUS ARRANGER & METRIC SNAP-TO-GRID v1.0.0 · Dec 24, 2026 --><script src="/spark-arranger-grid-v1.js"></script>
 <!-- SPARK PROFESSIONAL MIDI EDITOR v1.0.0 · Dec 24, 2026 · Full-screen MIDI editor for the selected layer & clip: multi-select, drag to shrink/grow note lengths, move, undo -->
 <script src="/spark-midi-editor-v1.js"></script>
+<!-- SPARK ARRANGER TRACK M/S/R COMPACT v1.0.0 · Dec 24, 2026 · sleek compact DAW-style Mute / Solo / Record-arm badges in the Arranger track headers, kept inside their own track row -->
+<style id="sparkMsrCompactV1">
+#sdApp #sdHeads .head{padding-top:3px!important;gap:2px!important}
+#sdApp #sdHeads .head > .r2{align-items:center!important;min-height:0!important}
+#sdApp #sdHeads .head > .r2 > button.msr.m,
+#sdApp #sdHeads .head > .r2 > button.msr.s,
+#sdApp #sdHeads .head > .r2 > button.msr.r{height:22px!important;min-height:22px!important;max-height:22px!important;width:24px!important;min-width:24px!important;padding:0!important;font-size:11px!important;line-height:20px!important;border-radius:5px!important;box-sizing:border-box!important}
+#sdApp #sdHeads .head > .r2 > button.msr.m::after,
+#sdApp #sdHeads .head > .r2 > button.msr.s::after,
+#sdApp #sdHeads .head > .r2 > button.msr.r::after{height:26px!important;width:max(100%,28px)!important}
+#sdApp #sdHeads .head > .r2 > .vol{height:22px!important;min-height:0!important}
+#sdApp #sdHeads .head > .r2 > .vol input[type="range"]{height:22px!important;min-height:22px!important}
+body.sp2-mobile #sdApp .card > .chead > button.msr.m,
+body.sp2-mobile #sdApp .card > .chead > button.msr.s,
+body.sp2-mobile #sdApp .card > .chead > button.msr.r{height:32px!important;min-height:32px!important;max-height:32px!important;border-radius:8px!important;font-size:12px!important}
+</style>
+<!-- SPARK GUITAR CHORD STRUMMING v1.0.0 · Dec 24, 2026 · diatonic chord bar + mode selector, swipe/drag strumming across all 6 strings, ↓ Strum / ↑ Upstrum, Palm Mute --><script src="/spark-guitar-strum-v1.js"></script>
+<!-- SPARK MUSICAL TYPING OCTAVE v1.0.0 · Dec 24, 2026 · Z = octave down, X = octave up for musical typing on the Keyboard --><script src="/spark-typing-octave-v1.js"></script>
 </body>
 </html>

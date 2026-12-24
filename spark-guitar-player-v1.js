@@ -40,16 +40,18 @@ function theory(){
 function keyName(k, scale){ var minorish = /Minor|Dorian|Phrygian|Locrian/.test(scale); return (minorish && FLAT[k]) ? FLAT[k] : NAMES[k]; }
 function noteName(pc, scale){ pc = (pc % 12 + 12) % 12; var minorish = /Minor|Dorian|Phrygian|Locrian/.test(scale); return (minorish && FLAT[pc]) ? FLAT[pc] : NAMES[pc]; }
 
-/* chord shapes: movable barre shapes, chosen so the chord sits near the nut */
+/* chord shapes: SIX-STRING voicings (Dec 24, 2026, chord strumming) — every diatonic chord sounds on all six
+   strings so a strum across the guitar rings the full chord. Standard low-E-root barre shapes (E-form / Em-form)
+   where they fit inside the 12 frets shown; compact low-position six-string voicings with the root in the bass otherwise
+   (D# major, D# minor) and for diminished chords. Index = root pitch class. */
+var SIX = {
+  maj: [[8,10,10,9,8,8],[9,11,11,10,9,9],[10,12,12,11,10,10],[11,10,8,8,8,11],[0,2,2,1,0,0],[1,3,3,2,1,1],[2,4,4,3,2,2],[3,5,5,4,3,3],[4,6,6,5,4,4],[5,7,7,6,5,5],[6,8,8,7,6,6],[7,9,9,8,7,7]],
+  min: [[8,10,10,8,8,8],[9,11,11,9,9,9],[10,12,12,10,10,10],[11,9,8,8,11,11],[0,2,2,0,0,0],[1,3,3,1,1,1],[2,4,4,2,2,2],[3,5,5,3,3,3],[4,6,6,4,4,4],[5,7,7,5,5,5],[6,8,8,6,6,6],[7,9,9,7,7,7]],
+  dim: [[8,6,4,5,4,8],[9,7,5,6,5,9],[10,8,6,7,6,10],[11,9,7,8,7,11],[0,1,2,3,5,3],[1,2,3,1,0,1],[2,3,4,2,1,2],[3,1,5,3,2,3],[4,2,0,1,3,4],[5,3,1,2,1,5],[6,4,2,3,2,6],[7,5,3,4,3,7]]
+};
 function shapeFor(rootPc, q){
-  var eFret = (rootPc - 4 + 12) % 12, aFret = (rootPc - 9 + 12) % 12, cands = [];
-  if (q === 'maj') { cands.push({ base: eFret, f: [0,2,2,1,0,0], root: 0 }); cands.push({ base: aFret, f: [-1,0,2,2,2,0], root: 1 }); }
-  else if (q === 'min') { cands.push({ base: eFret, f: [0,2,2,0,0,0], root: 0 }); cands.push({ base: aFret, f: [-1,0,2,2,1,0], root: 1 }); }
-  else { cands.push({ base: eFret, f: [0,1,2,0,-1,-1], root: 0 }); cands.push({ base: aFret, f: [-1,0,1,2,1,-1], root: 1 }); }
-  cands.forEach(function(c){ if (c.base === 0 && c.root === 0 && q !== 'dim') c.open = true; });
-  cands.sort(function(a, b){ return a.base - b.base; });
-  var c = cands[0];
-  return c.f.map(function(x){ return x < 0 ? -1 : x + c.base; });
+  var t = SIX[q] || SIX.maj;
+  return t[((rootPc % 12) + 12) % 12].slice();
 }
 function chordsInKey(){
   var t = theory(), S = SCALES[t.scale], out = [];
@@ -307,5 +309,6 @@ function place(){
 }
 function boot(){ style(); var n = 0; (function w(){ place(); if ((!document.getElementById('sgpBtn') || !document.getElementById('sgpBtnP')) && n++ < 40) setTimeout(w, 500); })(); }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+G.vibrate = vibrate; G.animateStrum = animateStrum; G.isOpen = function(){ return !!(panel && !panel.hidden); };
 G.open = open; G.chordsInKey = chordsInKey; G.theory = theory; G.strum = strum; G.choose = choose; G.chordTones = chordTones; G.notesOf = notesOf;
 })();

@@ -1,28 +1,31 @@
 /* ================================================================
-   SPARK SIGN-IN WALL · fresh build · Dec 23, 2026 · v1.1.0 adds Create account
+   SPARK SIGN-IN WALL · fresh build · Dec 23, 2026 · v2.0.0 uses Firebase Authentication
    Trevor, Dec 23, 2026: "Make a log in wall for the Spark application but restart it fresh."
    Trevor, Dec 23, 2026: "Can you make a sign up for Spark" / "And a database so it rembers the sign ups for login"
+   Trevor, Dec 23, 2026: chose Firebase Auth for Spark's sign-up and login database.
    A new sign-in wall for Spark Professional, written from scratch for this upgrade. It does not use the old
    TG-LOGIN-WALL code (age-gate.js): that file stays on disk unchanged in its rules but its redirect is switched off,
    so only this wall decides entry.
-   - Spark stays covered until the site's own member session (the Supabase session the sign-in page stores on this
-     device) is present and unexpired. Otherwise the wall shows its own sign-in form.
-   - Sign-in uses the site's own account service through the self-hosted library (/vendor/supabase-js). Accounts with
-     two-step verification enter the 6-digit code here.
-   - v1.1.0: a "Create account" tab next to "Sign in". New accounts are created in the same Supabase Auth database,
-     so they can sign in again later from any device. The site's Dec 3 sign-up age guard stays in force: an account is
-     created only after the person confirms they are 13 or older (or have a parent or guardian's permission).
+   - Spark stays covered until a Firebase Auth session for the dedicated Spark Professional project
+     (spark-trevor-galactic) is saved on this device. Otherwise the wall shows its own sign-in form.
+   - v2.0.0: sign-in, Create account and Forgot password use Firebase Authentication (Email/Password) through
+     Google's official Identity Toolkit REST API. No external script library is loaded. Accounts are stored in
+     Firebase, so people can sign in again later from any device.
+   - The site's Dec 3 sign-up age guard stays in force: an account is created only after the person confirms they
+     are 13 or older (or have a parent or guardian's permission).
    - After sign-in, albums and songs saved on this device can be reopened from the Album panel.
-   - Nothing is tracked. The password is sent only to the account service, as the sign-in page already does.
+   - Nothing is tracked. The password is sent only to Firebase Authentication over HTTPS.
    - Controls are 44 px or larger. No animation.
    ================================================================ */
 (function () {
   'use strict';
   if (window.sparkSignInWallFresh) return;
-  var W = window.sparkSignInWallFresh = { version: '1.1.0', date: 'Dec 23, 2026', state: 'checking' };
-  var SB_URL = 'https://ybfqhbbpntfsvzkixrmd.supabase.co';
-  var SB_KEY = 'sb_publishable_eql-gimqJiKlIG7jFeb5ew_uw_QuQa1';
-  var TOKEN_KEY = 'sb-ybfqhbbpntfsvzkixrmd-auth-token';
+  var W = window.sparkSignInWallFresh = { version: '2.0.0', date: 'Dec 23, 2026', state: 'checking', provider: 'firebase' };
+  var FB_KEY = 'AIzaSyBnchkq3cqneDmfQySIbAkTwOjYgs7Wqoo';
+  var FB_PROJECT = 'spark-trevor-galactic';
+  var IDT = 'https://identitytoolkit.googleapis.com/v1/accounts:';
+  var SECURE_TOKEN = 'https://securetoken.googleapis.com/v1/token?key=';
+  var SESSION_KEY = 'spark-firebase-auth-session-v1';
   var AGE_KEY = 'galaAgeBandV1';
   var PW_MIN = 8;
   var doc = document, html = doc.documentElement;
@@ -47,47 +50,86 @@
     '#sparkFreshWall label.sfw-check{display:flex;align-items:center;gap:10px;min-height:44px;margin:12px 0 0;padding:6px 4px;font-size:14px;line-height:1.35;cursor:pointer;box-sizing:border-box}' +
     '#sparkFreshWall .sfw-check input[type=checkbox]{flex:0 0 auto;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;accent-color:#C9A227}' +
     '#sparkFreshWall button.sfw-secondary{background:transparent;color:#FFD968;border:1px solid #C9A227}' +
+    '#sparkFreshWall button.sfw-link{background:transparent;border:0;color:#7deefc;font-weight:500;text-align:left;min-height:44px;margin-top:6px;padding:0;width:auto;text-decoration:underline}' +
     '#sparkFreshWall :focus-visible{outline:3px solid #7deefc;outline-offset:2px}';
   (doc.head || html).appendChild(cover);
   html.classList.add('spark-fresh-wall-locked');
 
+  /* ---------- Session (stored only on this device) ---------- */
   function readSession() {
     var raw = null;
-    try { raw = localStorage.getItem(TOKEN_KEY); } catch (e) { return null; }
+    try { raw = localStorage.getItem(SESSION_KEY); } catch (e) { return null; }
     if (!raw) return null;
-    var o = null; try { o = JSON.parse(raw); } catch (e) { return null; }
-    var s = o && o.currentSession ? o.currentSession : o;
-    if (s && typeof s.length === 'number' && s[0]) s = s[0];
-    return s && s.access_token ? s : null;
+    var s = null; try { s = JSON.parse(raw); } catch (e) { return null; }
+    return s && s.idToken && s.refreshToken ? s : null;
   }
-  function unexpired(s) { return !!(s && typeof s.expires_at === 'number' && s.expires_at * 1000 > Date.now() + 15000); }
-  function aalOf(token) {
-    try { var p = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); var j = JSON.parse(decodeURIComponent(escape(atob(p)))); return j.aal || 'aal1'; } catch (e) { return 'aal1'; }
+  function saveSession(s) { try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (e) {} }
+  function clearSession() { try { localStorage.removeItem(SESSION_KEY); } catch (e) {} }
+  function unexpired(s) { return !!(s && typeof s.expiresAt === 'number' && s.expiresAt > Date.now() + 60000); }
+  function sessionFrom(r, prev) {
+    prev = prev || {};
+    return {
+      idToken: r.idToken || r.id_token,
+      refreshToken: r.refreshToken || r.refresh_token || prev.refreshToken,
+      expiresAt: Date.now() + (parseInt(r.expiresIn || r.expires_in, 10) || 3600) * 1000,
+      email: r.email || prev.email || '',
+      displayName: r.displayName || prev.displayName || '',
+      localId: r.localId || r.user_id || prev.localId || ''
+    };
   }
 
-  var libP = null;
-  function lib() {
-    if (window.supabase && window.supabase.createClient) return Promise.resolve(window.supabase);
-    if (libP) return libP;
-    libP = new Promise(function (res, rej) {
-      var s = doc.createElement('script'); s.src = '/vendor/supabase-js-2.120.0.min.js';
-      s.onload = function () { window.supabase && window.supabase.createClient ? res(window.supabase) : rej(new Error('library missing')); };
-      s.onerror = function () { libP = null; rej(new Error('library failed to load')); };
-      (doc.head || html).appendChild(s);
+  /* ---------- Firebase Authentication REST ---------- */
+  function post(url, body, form) {
+    var opts = { method: 'POST', headers: {}, body: form ? body : JSON.stringify(body) };
+    opts.headers['Content-Type'] = form ? 'application/x-www-form-urlencoded' : 'application/json';
+    return fetch(url, opts).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (j) {
+        if (!res.ok || (j && j.error)) {
+          var e = new Error((j && j.error && j.error.message) || ('HTTP ' + res.status));
+          e.code = String((j && j.error && j.error.message) || '');
+          e.status = res.status;
+          throw e;
+        }
+        return j;
+      });
+    }, function () { var e = new Error('NETWORK'); e.code = 'NETWORK'; throw e; });
+  }
+  function fb(method, body) { return post(IDT + method + '?key=' + FB_KEY, body, false); }
+  function refresh(s) {
+    return post(SECURE_TOKEN + FB_KEY, 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(s.refreshToken), true).then(function (r) {
+      var ns = sessionFrom(r, s); saveSession(ns); return ns;
     });
-    return libP;
   }
-  var client = null;
-  function sb() { return lib().then(function (l) { if (!client) client = l.createClient(SB_URL, SB_KEY); return client; }); }
+  function friendly(err, fallback) {
+    var c = String((err && (err.code || err.message)) || '');
+    if (/^NETWORK/.test(c)) return 'Spark could not reach the account service. Check your connection and try again.';
+    if (/EMAIL_EXISTS/.test(c)) return 'An account with that email already exists. Switch to Sign in to log in.';
+    if (/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND|INVALID_EMAIL_PASSWORD/.test(c)) return 'That email or password did not match. Check them and try again.';
+    if (/INVALID_EMAIL|MISSING_EMAIL/.test(c)) return 'That email address does not look right. Check it and try again.';
+    if (/MISSING_PASSWORD/.test(c)) return 'Enter your password.';
+    if (/WEAK_PASSWORD/.test(c)) return 'Your password is too short. Use at least ' + PW_MIN + ' characters.';
+    if (/TOO_MANY_ATTEMPTS_TRY_LATER/.test(c)) return 'Too many attempts right now. Please wait a few minutes and try again.';
+    if (/USER_DISABLED/.test(c)) return 'This account has been disabled.';
+    if (/OPERATION_NOT_ALLOWED|ADMIN_ONLY_OPERATION|PASSWORD_LOGIN_DISABLED/.test(c)) return 'Email and password accounts are not available right now. Please try again later.';
+    if (/TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_NOT_FOUND|INVALID_ID_TOKEN/.test(c)) return 'Your session has ended. Please sign in again.';
+    if (/API_KEY|PROJECT_NOT_FOUND|CONFIGURATION_NOT_FOUND/.test(c)) return 'The account service is not set up correctly. Please try again later.';
+    return fallback || 'Something went wrong. Please try again.';
+  }
+  function invalidToken(err) { return /TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_NOT_FOUND|USER_DISABLED|INVALID_ID_TOKEN|INVALID_GRANT/.test(String((err && err.code) || '')); }
 
-  var root = null, mfaFactor = null;
-  var lastEmail = '', signupDoneEmail = null;
+  /* ---------- Wall UI ---------- */
+  var root = null;
+  var lastEmail = '';
   function unlock() {
     W.state = 'open';
     html.classList.remove('spark-fresh-wall-locked');
     doc.removeEventListener('keydown', trapKey, true);
     if (root && root.parentNode) root.parentNode.removeChild(root);
     root = null;
+  }
+  function lock() {
+    html.classList.add('spark-fresh-wall-locked');
+    show('signin');
   }
   function focusables() {
     if (!root) return [];
@@ -118,26 +160,18 @@
     t.appendChild(a); t.appendChild(b); card.appendChild(t);
   }
 
-  /* mode: 'signin' | 'signup' | 'signupdone' | 'mfa'. opts: { email, focus } */
+  /* mode: 'signin' | 'signup' | 'reset'. opts: { email, focus } */
   function show(mode, text, opts) {
     opts = opts || {};
     W.state = mode;
+    html.classList.add('spark-fresh-wall-locked');
     if (!root) { root = el('div', { id: 'sparkFreshWall', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'sfwTitle' }); (doc.body || html).appendChild(root); }
     root.innerHTML = '';
     var card = el('div', { class: 'sfw-card' }); root.appendChild(card);
-    var ok = false;
-    if (mode === 'mfa') {
-      card.appendChild(el('h1', { id: 'sfwTitle' }, 'Sign in to Spark Professional'));
-      card.appendChild(el('p', null, 'Two-step verification is on for this account. Enter the 6-digit code from your authenticator app.'));
-      card.appendChild(el('label', { for: 'sfwCode' }, 'Two-step code'));
-      var code = el('input', { id: 'sfwCode', type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '8' }); card.appendChild(code);
-      var vb = el('button', { type: 'button', id: 'sfwVerify' }, 'Verify and open Spark'); card.appendChild(vb);
-      vb.addEventListener('click', function () { verify(code.value); });
-      code.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); verify(code.value); } });
-    } else if (mode === 'signup') {
+    if (mode === 'signup') {
       tabs(card, 'signup');
       card.appendChild(el('h1', { id: 'sfwTitle' }, 'Create your Spark account'));
-      card.appendChild(el('p', null, 'Create a free Trevor Galactic account to open Spark Professional. Your account is saved securely, so you can sign in again later from any device.'));
+      card.appendChild(el('p', null, 'Create a free Spark account to open Spark Professional. Your account is saved securely, so you can sign in again later from any device.'));
       var g = el('form', { id: 'sfwUpForm', novalidate: 'novalidate' }); card.appendChild(g);
       g.appendChild(el('label', { for: 'sfwName' }, 'Artist / display name (optional)'));
       var nm = el('input', { id: 'sfwName', type: 'text', autocomplete: 'nickname', maxlength: '80' }); g.appendChild(nm);
@@ -155,28 +189,34 @@
       g.appendChild(lab);
       var cb = el('button', { type: 'submit', id: 'sfwCreate' }, 'Create account'); g.appendChild(cb);
       g.addEventListener('submit', function (e) { e.preventDefault(); signUp(nm.value, ue.value, up.value, up2.value, age.checked, cb); });
-    } else if (mode === 'signupdone') {
-      card.appendChild(el('h1', { id: 'sfwTitle' }, 'Check your email'));
-      card.appendChild(el('p', null, 'Account created! Check your email for the confirmation link, then sign in here.'));
-      var sb2 = el('button', { type: 'button', id: 'sfwToSignIn' }, 'Go to Sign in'); card.appendChild(sb2);
-      sb2.addEventListener('click', function () { show('signin', '', { email: signupDoneEmail || lastEmail, focus: 'sfwPass' }); });
-      ok = true;
+    } else if (mode === 'reset') {
+      card.appendChild(el('h1', { id: 'sfwTitle' }, 'Reset your password'));
+      card.appendChild(el('p', null, 'Enter the email for your Spark account and we will send you a link to choose a new password.'));
+      var rf = el('form', { id: 'sfwResetForm', novalidate: 'novalidate' }); card.appendChild(rf);
+      rf.appendChild(el('label', { for: 'sfwResetEmail' }, 'Email'));
+      var re = el('input', { id: 'sfwResetEmail', type: 'email', autocomplete: 'username', inputmode: 'email', autocapitalize: 'off', spellcheck: 'false' }); rf.appendChild(re);
+      if (opts.email || lastEmail) re.value = opts.email || lastEmail;
+      var rb = el('button', { type: 'submit', id: 'sfwResetSend' }, 'Send reset link'); rf.appendChild(rb);
+      rf.addEventListener('submit', function (e) { e.preventDefault(); resetPassword(re.value, rb); });
+      var back = el('button', { type: 'button', id: 'sfwResetBack', class: 'sfw-secondary' }, 'Back to Sign in'); card.appendChild(back);
+      back.addEventListener('click', function () { show('signin', '', { email: re.value || lastEmail }); });
     } else {
       tabs(card, 'signin');
       card.appendChild(el('h1', { id: 'sfwTitle' }, 'Sign in to Spark Professional'));
-      card.appendChild(el('p', null, 'Spark Professional opens after you sign in with your Trevor Galactic account. Your albums and songs are saved on this device and can be reopened here after you sign in.'));
+      card.appendChild(el('p', null, 'Spark Professional opens after you sign in with your Spark account. Your albums and songs are saved on this device and can be reopened here after you sign in.'));
       var f = el('form', { id: 'sfwForm', novalidate: 'novalidate' }); card.appendChild(f);
       f.appendChild(el('label', { for: 'sfwEmail' }, 'Email'));
-      var em = el('input', { id: 'sfwEmail', type: 'email', autocomplete: 'username' }); f.appendChild(em);
-      if (opts.email) em.value = opts.email;
+      var em = el('input', { id: 'sfwEmail', type: 'email', autocomplete: 'username', inputmode: 'email', autocapitalize: 'off', spellcheck: 'false' }); f.appendChild(em);
+      if (opts.email || lastEmail) em.value = opts.email || lastEmail;
       f.appendChild(el('label', { for: 'sfwPass' }, 'Password'));
       var pw = el('input', { id: 'sfwPass', type: 'password', autocomplete: 'current-password' }); f.appendChild(pw);
       var go = el('button', { type: 'submit', id: 'sfwGo' }, 'Sign in'); f.appendChild(go);
       f.addEventListener('submit', function (e) { e.preventDefault(); signIn(em.value, pw.value, go); });
-      var p2 = el('p'); var a = el('a', { href: '/reset.html' }, 'Forgot password?'); p2.appendChild(a); card.appendChild(p2);
+      var fp = el('button', { type: 'button', id: 'sfwForgot', class: 'sfw-link' }, 'Forgot password?'); card.appendChild(fp);
+      fp.addEventListener('click', function () { lastEmail = em.value || lastEmail; show('reset', '', { email: em.value }); });
       em.addEventListener('input', function () { lastEmail = em.value; });
     }
-    var m = el('p', { class: 'sfw-msg' + (ok ? ' sfw-ok' : ''), id: 'sfwMsg', role: 'status', 'aria-live': 'polite' }, text || ''); card.appendChild(m);
+    var m = el('p', { class: 'sfw-msg', id: 'sfwMsg', role: 'status', 'aria-live': 'polite' }, text || ''); card.appendChild(m);
     doc.removeEventListener('keydown', trapKey, true);
     doc.addEventListener('keydown', trapKey, true);
     var first = (opts.focus && doc.getElementById(opts.focus)) || focusables()[0];
@@ -184,54 +224,40 @@
   }
   function msg(t, good) { var m = doc.getElementById('sfwMsg'); if (m) { m.textContent = t || ''; m.className = 'sfw-msg' + (good ? ' sfw-ok' : ''); } }
 
-  function needsMfa(c) {
-    return c.auth.mfa.getAuthenticatorAssuranceLevel().then(function (a) { var d = a && a.data; return !!(d && d.currentLevel === 'aal1' && d.nextLevel === 'aal2'); }, function () { return false; });
-  }
+  /* ---------- Sign in ---------- */
   function signIn(email, pw, btn) {
     email = String(email || '').trim();
     if (!email || !pw) { msg('Enter your email and password.'); return; }
+    lastEmail = email;
     btn.disabled = true; msg('Signing in\u2026');
-    sb().then(function (c) {
-      return c.auth.signInWithPassword({ email: email, password: pw }).then(function (r) {
-        btn.disabled = false;
-        if (!r || r.error || !r.data || !r.data.session) { msg((r && r.error && r.error.message) ? r.error.message : 'Sign-in failed. Check your email and password.'); return; }
-        return needsMfa(c).then(function (need) { if (need) show('mfa'); else unlock(); });
-      });
-    }).catch(function () { btn.disabled = false; msg('Sign-in could not reach the account service. Check your connection and try again.'); });
-  }
-  function verify(code) {
-    code = String(code || '').replace(/\s+/g, '');
-    if (code.length < 6) { msg('Enter the 6-digit code.'); return; }
-    msg('Checking your code\u2026');
-    sb().then(function (c) {
-      return c.auth.mfa.listFactors().then(function (f) {
-        var all = (f && f.data && (f.data.totp || f.data.all)) || [];
-        mfaFactor = all.filter(function (x) { return x.status === 'verified'; })[0] || all[0];
-        if (!mfaFactor) { msg('No two-step key was found on this account.'); return; }
-        return c.auth.mfa.challenge({ factorId: mfaFactor.id }).then(function (ch) {
-          if (ch.error) { msg(ch.error.message || 'Could not start the check.'); return; }
-          return c.auth.mfa.verify({ factorId: mfaFactor.id, challengeId: ch.data.id, code: code }).then(function (v) {
-            if (v && v.error) { msg('That code did not match. Try the current code.'); return; }
-            unlock();
-          });
-        });
-      });
-    }).catch(function () { msg('The check could not reach the account service.'); });
+    fb('signInWithPassword', { email: email, password: String(pw), returnSecureToken: true }).then(function (r) {
+      btn.disabled = false;
+      if (!r.idToken || !r.refreshToken) { msg('Sign-in failed. Check your email and password.'); return; }
+      saveSession(sessionFrom(r));
+      unlock();
+    }, function (err) { btn.disabled = false; msg(friendly(err, 'Sign-in failed. Check your email and password.')); });
   }
 
-  /* ---------- Create account (v1.1.0) ---------- */
+  /* ---------- Forgot password ---------- */
+  function resetPassword(email, btn) {
+    email = String(email || '').trim();
+    if (!email) { msg('Enter your email address.'); return; }
+    if (!validEmail(email)) { msg('That email address does not look right. Check it and try again.'); return; }
+    lastEmail = email;
+    btn.disabled = true; msg('Sending\u2026');
+    fb('sendOobCode', { requestType: 'PASSWORD_RESET', email: email }).then(function () {
+      btn.disabled = false;
+      msg('If an account exists for ' + email + ', a password reset email is on its way. Check your inbox and spam folder.', true);
+    }, function (err) {
+      btn.disabled = false;
+      if (/EMAIL_NOT_FOUND/.test(String(err.code || ''))) { msg('If an account exists for ' + email + ', a password reset email is on its way. Check your inbox and spam folder.', true); return; }
+      msg(friendly(err, 'The reset email could not be sent. Please try again.'));
+    });
+  }
+
+  /* ---------- Create account ---------- */
   function ageBand() { try { return sessionStorage.getItem(AGE_KEY); } catch (e) { return null; } }
   function validEmail(s) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s); }
-  function friendly(err) {
-    var t = String((err && (err.message || err.msg)) || '');
-    var code = String((err && err.code) || '');
-    if (/already registered|already exists|user_already_exists|email_exists/i.test(t + ' ' + code)) return 'An account with that email already exists. Switch to Sign in to log in.';
-    if (/rate limit|too many|over_email_send_rate_limit|over_request_rate_limit/i.test(t + ' ' + code)) return 'Too many attempts right now. Please wait a few minutes and try again.';
-    if (/signup.*disabled|signups not allowed|signup_disabled/i.test(t + ' ' + code)) return 'New accounts cannot be created right now. Please try again later.';
-    if (/password/i.test(t) && /short|least|weak|characters/i.test(t)) return t;
-    if (/invalid.*email|email.*invalid|email_address_invalid/i.test(t + ' ' + code)) return 'That email address does not look right. Check it and try again.';
-    return t || 'The account could not be created. Please try again.';
-  }
   function signUp(name, email, pw, pw2, ageOk, btn) {
     name = String(name || '').trim();
     email = String(email || '').trim();
@@ -244,83 +270,40 @@
     if (pw !== pw2) { msg('The two passwords do not match. Type the same password in both boxes.'); return; }
     if (!ageOk) { msg('Please tick the box to confirm you are 13 or older, or have a parent or guardian\u2019s permission.'); return; }
     lastEmail = email;
-    /* The site's Dec 3 sign-up guard (index.html) lets auth.signUp() run only after the 13-or-older answer.
-       The checkbox above is that answer; only the age band is kept, for this tab only, and no birth date. */
+    /* The site's Dec 3 sign-up guard: the checkbox above is the 13-or-older answer.
+       Only the age band is kept, for this tab only, and no birth date. */
     try { if (ageBand() !== '18plus') sessionStorage.setItem(AGE_KEY, '13to17'); } catch (e) {}
     btn.disabled = true; msg('Creating your account\u2026');
-    sb().then(function (c) {
-      return c.auth.signUp({ email: email, password: pw, options: { data: name ? { display_name: name } : {}, emailRedirectTo: location.origin + '/' } }).then(function (r) {
-        btn.disabled = false;
-        if (!r || r.error) { msg(friendly(r && r.error)); return; }
-        var d = r.data || {};
-        if (d.session) { return needsMfa(c).then(function (need) { if (need) show('mfa'); else unlock(); }); }
-        if (d.user) {
-          if (d.user.identities && d.user.identities.length === 0) { msg('An account with that email already exists. Switch to Sign in to log in.'); return; }
-          signupDoneEmail = email;
-          show('signupdone');
-          return;
-        }
-        msg('The account could not be created. Please try again.');
-      });
-    }).catch(function () { btn.disabled = false; msg('Creating your account could not reach the account service. Check your connection and try again.'); });
+    fb('signUp', { email: email, password: pw, returnSecureToken: true }).then(function (r) {
+      if (!r.idToken || !r.refreshToken) { btn.disabled = false; msg('The account could not be created. Please try again.'); return; }
+      var s = sessionFrom(r);
+      if (!name) { saveSession(s); unlock(); return; }
+      return fb('update', { idToken: s.idToken, displayName: name, returnSecureToken: true }).then(function (u) {
+        s.displayName = u.displayName || name;
+        if (u.idToken) { s.idToken = u.idToken; if (u.refreshToken) s.refreshToken = u.refreshToken; }
+        saveSession(s); unlock();
+      }, function () { s.displayName = name; saveSession(s); unlock(); });
+    }, function (err) { btn.disabled = false; msg(friendly(err, 'The account could not be created. Please try again.')); });
   }
 
   /* ---------- Entry decision ---------- */
-  function callbackInfo() {
-    var h = String(location.hash || ''), q = String(location.search || '');
-    var all = h + ' ' + q;
-    var info = { pending: false, error: '' };
-    if (h.indexOf('access_token=') !== -1 || /[?&#]code=/.test(q) || /[?&#]token_hash=/.test(all)) info.pending = true;
-    if (/[?&#]error(_code|_description)?=/.test(all)) {
-      info.pending = true;
-      try {
-        var p = new URLSearchParams(h.replace(/^#/, ''));
-        var p2 = new URLSearchParams(q.replace(/^\?/, ''));
-        info.error = p.get('error_description') || p2.get('error_description') || p.get('error') || p2.get('error') || '';
-      } catch (e) {}
-    }
-    return info;
-  }
-  function cleanCallbackUrl() {
-    try {
-      var q = String(location.search || '').replace(/([?&])(code|token_hash|type|error|error_code|error_description)=[^&]*/g, '$1').replace(/[?&]+$/, '').replace(/\?&/, '?');
-      if (q === '?') q = '';
-      history.replaceState(null, '', location.pathname + q);
-    } catch (e) {}
-  }
-  function afterSession(c, ns) {
-    if (!ns) return false;
-    return needsMfa(c).then(function (need) { if (need) show('mfa'); else unlock(); return true; });
-  }
   function decide() {
-    var cb = callbackInfo();
-    if (cb.pending) {
-      /* Email confirmation link or auth callback: let supabase-js read #access_token= / ?code= and save the session first. */
-      return sb().then(function (c) { return c.auth.getSession(); }).then(function (r) {
-        var ns = (r && r.data && r.data.session) || readSession();
-        if (ns) { cleanCallbackUrl(); return afterSession(c, ns); }
-        show('signin', cb.error ? 'That confirmation link did not work (' + cb.error + '). Sign in, or create your account again.' : (cb.error === '' && /error/.test(location.hash + location.search) ? 'That confirmation link did not work. Sign in, or create your account again.' : ''));
-      }, function () { show('signin'); });
-    }
     var s = readSession();
-    if (unexpired(s)) {
-      return sb().then(function (c) { return needsMfa(c); }).then(function (need) { if (need) show('mfa'); else unlock(); }, function () { unlock(); });
-    }
-    if (s && s.refresh_token) {
-      return sb().then(function (c) { return c.auth.getSession(); }).then(function (r) {
-        var ns = r && r.data && r.data.session;
-        if (!ns) { show('signin'); return; }
-        return needsMfa(c).then(function (need) { if (need) show('mfa'); else unlock(); });
-      }, function () { show('signin'); });
-    }
-    show('signin');
-    return Promise.resolve();
+    if (!s) { show('signin'); return; }
+    if (unexpired(s)) { unlock(); return; }
+    refresh(s).then(function () { unlock(); }, function (err) {
+      if (invalidToken(err)) { clearSession(); show('signin', 'Your session has ended. Please sign in again.'); return; }
+      /* Offline or the service is briefly unreachable: keep the saved sign-in on this device. */
+      unlock();
+    });
   }
   function start() {
     if (!doc.body) { doc.addEventListener('DOMContentLoaded', start); return; }
     decide();
   }
-  W.signOutCheck = function () { if (!unexpired(readSession())) location.reload(); };
+  W.signOut = function () { clearSession(); lock(); };
+  W.signOutCheck = function () { if (!readSession() && W.state === 'open') location.reload(); };
+  W.session = function () { var s = readSession(); return s ? { email: s.email, displayName: s.displayName, localId: s.localId, expiresAt: s.expiresAt } : null; };
   setInterval(function () { if (W.state === 'open' && !readSession()) location.reload(); }, 5000);
   start();
 })();

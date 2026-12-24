@@ -290,22 +290,12 @@ function createSong(s){
   var ks=$('keySel'), ss=$('scaleSel'), ps=$('progSel'); if(ks) ks.value=String(s.key); if(ss) ss.value=scaleName; if(ps) ps.value=st.prog;
   var te=$('tempo'); if(te){ te.value=String(s.tempo); te.dispatchEvent(new Event('input',{bubbles:true})); }
   function part(){ var t={id:Math.random().toString(36).slice(2,8),inst:s.voice,role:'chords',vol:0.85,mute:false,solo:false,drums:null,events:[]}; try{ L.eqOf(t); L.fxOf(t); }catch(e){} return t; }
+  /* Trevor's order (Dec 24, 2026): a new song starts cleanly with 0 existing tracks */
   var live=L.getTracks();
-  if(s.len==='song'){
-    var b=$('prodSongBtn'); if(!b){ showError('load'); return false; }
-    b.click();
-    var S=SD.song(); if(!S||!S.tracks){ showError('load'); return false; }
-    S.tracks.push({inst:s.voice,role:'chords',vol:0.85,events:[],drums:null,mute:false,solo:false});
-    var partKind='prod', partIdx=S.tracks.length-1;
-    var lb=$('songLayersBtn'); if(lb) lb.click();   /* the page's own "layer by layer": gives every layer EQ/FX and saves the production */
-  } else {
-    var S2=SD.song(); if(S2&&S2.tracks) S2.tracks.length=0;
-    live.length=0;
-    [['Spark Kit','drums'],['Rocket Bass','bass']].forEach(function(x){ var t={id:Math.random().toString(36).slice(2,8),inst:x[0],role:x[1],vol:0.8,mute:false,solo:false,drums:null,events:x[1]==='drums'?null:[]}; try{ L.eqOf(t); L.fxOf(t); }catch(e){} live.push(t); });
-    var jb=$('jamBtn'); if(jb) jb.click();   /* Spark DJ writes the drum and bass parts in the new key */
-    live.push(part());
-    var partKind='jam', partIdx=live.length-1;
-  }
+  if(Array.isArray(live)) live.length=0;
+  var S0=SD.song(); if(S0&&Array.isArray(S0.tracks)) S0.tracks.length=0;
+  var aud0=L.getAudioLayers?L.getAudioLayers():null; if(Array.isArray(aud0)) aud0.length=0;
+  var partKind='jam', partIdx=-1;
   save();
   try{ if(typeof SD.setSongKey==='function') SD.setSongKey(s.key,s.mode); }catch(e){}   /* Muse's key changer: syncs the wheel, key display and selects */
   try{ if(window.SparkKeys&&SparkKeys.selectInstrument) SparkKeys.selectInstrument('voice',s.voice); }catch(e){}
@@ -836,8 +826,9 @@ function mount(){
        (it clicks Muse's #spdawMedallion, which clicks #galaWandBtn). Nothing about the wand's function or hooks changes. */
 function emptyStart(){
   if(!FRESH||G.started) return; FRESH=false;
-  try{ var Lb=lab(); if(!Lb) return; var T=Lb.getTracks(); var n=0;
-    T.forEach(function(t){ if(t.drums) Object.keys(t.drums).forEach(function(k){ t.drums[k]=t.drums[k].map(function(){ return 0; }); }); if(Array.isArray(t.events)){ t.events.length=0; } else if(t.role!=='drums') t.events=[]; });
+  try{ var Lb=lab(); if(!Lb) return;
+    var T=Lb.getTracks(); if(Array.isArray(T)) T.length=0;
+    var S0=SD.song&&SD.song(); if(S0&&Array.isArray(S0.tracks)) S0.tracks.length=0;
     refreshAll(); H.last=snap(); window.__sparkEmptyStart=true;
   }catch(e){}
 }
@@ -1120,11 +1111,38 @@ function rgDo(what){
 function rgEnsureBar(){
   if(rgBar) return rgBar;
   rgBar=document.createElement('div'); rgBar.id='sp2RegionBar'; rgBar.setAttribute('role','toolbar'); rgBar.setAttribute('aria-label','Region actions'); rgBar.hidden=true;
-  rgBar.innerHTML='<button type="button" data-rg="dup" data-spark-step="region-duplicate" aria-label="Duplicate this region" title="Duplicate (Ctrl/⌘ + D)"><span aria-hidden="true">⧉</span> Duplicate</button>'+
-    '<button type="button" data-rg="loop" data-spark-step="region-loop" aria-label="Loop this region: add one more repeat" title="Loop: add one more repeat (L)"><span aria-hidden="true">🔁</span> Loop</button>';
+  rgBar.innerHTML='<button type="button" data-rg="midi" data-spark-step="region-midi" aria-label="Edit MIDI for this clip" title="Edit MIDI"><span aria-hidden="true">🎹</span> Edit MIDI</button>'+
+    '<button type="button" data-rg="dup" data-spark-step="region-duplicate" aria-label="Duplicate this region" title="Duplicate (Ctrl/⌘ + D)"><span aria-hidden="true">⧉</span> Duplicate</button>'+
+    '<button type="button" data-rg="loop" data-spark-step="region-loop" aria-label="Loop this region: add one more repeat" title="Loop: add one more repeat (L)"><span aria-hidden="true">🔁</span> Loop</button>'+
+    '<button type="button" data-rg="del" data-spark-step="region-delete" aria-label="Delete this clip" title="Delete clip (Undo restores)"><span aria-hidden="true">🗑</span> Delete</button>';
   document.body.appendChild(rgBar);
   rgBar.addEventListener('pointerdown',function(e){ e.stopPropagation(); });
-  rgBar.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-rg]'); if(!b) return; rgDo(b.getAttribute('data-rg')==='dup'?'dup':'loop'); });
+  rgBar.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-rg]'); if(!b) return;
+    var act=b.getAttribute('data-rg');
+    var AG=window.sparkArrangerGridV1;
+    if(act==='midi'){
+      rgBar.hidden=true;
+      var sel=AG&&AG.getSelectedClip?AG.getSelectedClip():null;
+      if(window.sparkProMidiEditorV1&&typeof window.sparkProMidiEditorV1.open==='function'){
+        if(sel&&sel.row&&sel.clip) window.sparkProMidiEditorV1.open(sel.row, sel.clip);
+        else window.sparkProMidiEditorV1.open();
+      } else {
+        var el=document.querySelector('.clip.sp2-rsel, .clip.sel');
+        if(el) el.dispatchEvent(new MouseEvent('dblclick',{bubbles:true,cancelable:true,view:window}));
+      }
+      return;
+    }
+    if(act==='del'){
+      rgBar.hidden=true;
+      if(AG&&typeof AG.deleteSelectedClip==='function'){ AG.deleteSelectedClip(); setTimeout(rgPlace,60); return; }
+      return;
+    }
+    if(act==='dup'&&AG&&typeof AG.duplicateSelectedClip==='function'){
+      AG.duplicateSelectedClip(); setTimeout(rgPlace,60); return;
+    }
+    rgDo(act==='dup'?'dup':'loop');
+  });
   return rgBar;
 }
 function rgArrangeVisible(){ try{ var l=document.querySelector('.lane'); return !!(l&&l.getClientRects().length); }catch(e){ return false; } }
@@ -1135,6 +1153,7 @@ function rgPlace(){
   document.querySelectorAll('.clip.sp2-rsel').forEach(function(c){ if(c!==el) c.classList.remove('sp2-rsel'); });
   el.classList.add('sp2-rsel');
   if(!el.getAttribute('data-spark-step')) el.setAttribute('data-spark-step','region-select');
+  var mb=bar.querySelector('[data-rg="midi"]'); if(mb) mb.hidden=!!(s&&s.r&&s.r.kind==='audio');
   bar.hidden=false;
   var r=el.getBoundingClientRect(), bw=bar.offsetWidth||230, bh=bar.offsetHeight||48;
   var x=Math.max(6,Math.min(window.innerWidth-bw-6,r.left));

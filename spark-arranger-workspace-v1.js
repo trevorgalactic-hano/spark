@@ -147,6 +147,29 @@ function dock(){
   var d = $('sawDock');
   if (!d) {
     d = el('nav', { id: 'sawDock', 'aria-label': 'Windows — open Spark tools above the Arranger' });
+    var tog = el('button', { type: 'button', id: 'sawDrawerToggle', 'aria-expanded': 'false', 'aria-label': 'Explore Spark windows' }, '⊞ Windows ▾');
+    tog.addEventListener('click', function(e){
+      e.stopPropagation();
+      var open = d.classList.toggle('saw-open');
+      tog.setAttribute('aria-expanded', open ? 'true' : 'false');
+      tog.textContent = open ? '⊞ Windows ▴' : '⊞ Windows ▾';
+    });
+    d.appendChild(tog);
+    d.addEventListener('click', function(e){
+      var wb = e.target && e.target.closest ? e.target.closest('button.saw-win') : null;
+      if (wb) {
+        d.classList.remove('saw-open');
+        tog.setAttribute('aria-expanded', 'false');
+        tog.textContent = '⊞ Windows ▾';
+      }
+    });
+    document.addEventListener('click', function(e){
+      if (d.classList.contains('saw-open') && !d.contains(e.target)) {
+        d.classList.remove('saw-open');
+        tog.setAttribute('aria-expanded', 'false');
+        tog.textContent = '⊞ Windows ▾';
+      }
+    });
     d.appendChild(el('span', { class: 'saw-label', 'aria-hidden': 'true' }, 'Windows'));
     TOOLS.forEach(function(t){
       var b = el('button', { type: 'button', class: 'saw-win', 'data-saw': t.id, 'aria-pressed': 'false', 'aria-label': t.label + ' window' });

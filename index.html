@@ -22736,8 +22736,110 @@ window.galaSparkSurfaces = {
 body.sp2-mobile #sdApp .card > .chead > button.msr.m,
 body.sp2-mobile #sdApp .card > .chead > button.msr.s,
 body.sp2-mobile #sdApp .card > .chead > button.msr.r{height:32px!important;min-height:32px!important;max-height:32px!important;border-radius:8px!important;font-size:12px!important}
+#sdApp #sdHeads .head > .r2 > button.splm-btn,
+#sdApp #sdHeads .head > .r2 > button:not(.msr),
+#sdApp #sdHeads .head > .r1 > button{height:22px!important;min-height:22px!important;max-height:22px!important;padding:0 6px!important;font-size:10px!important;line-height:20px!important;border-radius:5px!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important}
+#sdApp #sdHeads .head > .r2 > button.splm-btn::after,
+#sdApp #sdHeads .head > .r1 > button::after{height:26px!important;width:max(100%,28px)!important}
+body.sp2-mobile #sdApp .card > .chead > button.splm-btn,
+body.sp2-mobile #sdApp .card > .chead > button:not(.msr){height:32px!important;min-height:32px!important;max-height:32px!important;padding:0 8px!important;border-radius:8px!important;font-size:11px!important;line-height:30px!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important}
+</style>
+<!-- SPARK TRANSPORT LCD POLISH v1.0.0 · Dec 24, 2026 · sleek matching studio-grade DAW LCD pills for Tempo (BPM) & Key in #sdTop -->
+<style id="sparkTransportLcdV1">
+#sdApp #sdTop .hud:not(#sdPos){
+  position:relative!important;
+  display:inline-flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:2px!important;
+  height:44px!important;
+  min-height:44px!important;
+  max-height:44px!important;
+  padding:4px 14px!important;
+  border-radius:10px!important;
+  box-sizing:border-box!important;
+  background:linear-gradient(180deg,rgba(12,19,31,.94),rgba(7,12,21,.98))!important;
+  border:1px solid rgba(57,213,232,.34)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 10px rgba(0,0,0,.35)!important;
+  overflow:hidden!important;
+}
+#sdApp #sdTop .hud:not(#sdPos) .hud-label, #sdApp #sdTop .hud:not(#sdPos) > label{
+  position:static!important;
+  top:auto!important;
+  left:auto!important;
+  transform:none!important;
+  margin:0!important;
+  padding:0!important;
+  background:transparent!important;
+  border:0!important;
+  font-size:9px!important;
+  font-weight:700!important;
+  line-height:1!important;
+  letter-spacing:.14em!important;
+  text-transform:uppercase!important;
+  color:#9ec5d8!important;
+  opacity:.74!important;
+}
+#sdApp #sdTop .hud.sd7-key, #sdApp #sdTop #sdTempoHud{min-width:98px!important;flex:0 0 auto!important}
+#sdApp #sdTop .hud:not(#sdPos) .val.hud-read{
+  height:auto!important;
+  min-height:0!important;
+  max-height:22px!important;
+  display:inline-flex!important;
+  align-items:baseline!important;
+  justify-content:center!important;
+  gap:4px!important;
+  margin:0!important;
+  padding:0!important;
+  font-size:15.5px!important;
+  font-weight:700!important;
+  line-height:1.15!important;
+  font-variant-numeric:tabular-nums!important;
+  color:#7deefc!important;
+  text-shadow:0 0 10px rgba(34,211,238,.38)!important;
+}
+#sdApp #sdTop #sdTempoHud{min-width:96px!important}
+#sdApp #sdTop #sdTempoHud input#sdTempo{
+  width:3.2ch!important;
+  min-width:3.2ch!important;
+  max-width:3.6ch!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:20px!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  outline:none!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  border-radius:0!important;
+  text-align:right!important;
+  font-size:15.5px!important;
+  font-weight:700!important;
+  line-height:1.15!important;
+  font-variant-numeric:tabular-nums!important;
+  color:#7deefc!important;
+  -moz-appearance:textfield!important;
+}
+#sdApp #sdTop #sdTempoHud input#sdTempo:focus{color:#ffe699!important}
+#sdApp #sdTop #sdTempoHud .val small{
+  font-size:10px!important;
+  font-weight:700!important;
+  letter-spacing:.08em!important;
+  color:rgba(158,197,216,.78)!important;
+  margin:0!important;
+  text-shadow:none!important;
+}
+html body #sp2RegionBar:not([hidden]), html body.sd-on #sp2RegionBar:not([hidden]){display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center!important;gap:6px!important;z-index:9800!important;position:fixed!important;pointer-events:auto!important}
+#sawDock:not(.saw-open){display:flex!important;align-items:center!important;height:auto!important;min-height:32px!important;max-height:36px!important;padding:3px 8px!important;overflow:visible!important}
+#sawDock #sawDrawerToggle{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center!important;gap:6px!important;height:26px!important;min-height:26px!important;padding:0 10px!important;border-radius:7px!important;border:1px solid rgba(201,162,39,.52)!important;background:rgba(201,162,39,.14)!important;color:#f2d479!important;font:700 11.5px/1 system-ui,sans-serif!important;cursor:pointer!important;white-space:nowrap!important}
+#sawDock:not(.saw-open) > .saw-label, #sawDock:not(.saw-open) > button.saw-win{display:none!important}
+#sawDock.saw-open{display:flex!important;height:auto!important;max-height:none!important;flex-wrap:wrap!important;padding:6px 8px!important;overflow:visible!important}
+#sawDock.saw-open > button.saw-win{display:inline-flex!important;visibility:visible!important;opacity:1!important}
 </style>
 <!-- SPARK GUITAR CHORD STRUMMING v1.0.0 · Dec 24, 2026 · diatonic chord bar + mode selector, swipe/drag strumming across all 6 strings, ↓ Strum / ↑ Upstrum, Palm Mute --><script src="/spark-guitar-strum-v1.js"></script>
 <!-- SPARK MUSICAL TYPING OCTAVE v1.0.0 · Dec 24, 2026 · Z = octave down, X = octave up for musical typing on the Keyboard --><script src="/spark-typing-octave-v1.js"></script>
+<!-- SPARK MAGIC COMPOSER + COUNTRY INSTRUMENTS v1.0.0 · Dec 24, 2026 · 11 genres, full multi-section song composer, 8 playable Country instruments --><script src="/spark-magic-composer-country-v1.js"></script>
 </body>
 </html>

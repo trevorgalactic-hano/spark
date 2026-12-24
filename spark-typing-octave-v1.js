@@ -41,7 +41,7 @@
     if (!lab || document.getElementById('spk4ZxHint')) return;
     var h = document.createElement('span');
     h.id = 'spk4ZxHint'; h.textContent = 'Z/X Oct';
-    h.title = 'Musical typing: Z = octave down, X = octave up';
+    h.title = 'Ctrl+K: toggle Musical Typing Keyboard · Z = octave down, X = octave up';
     h.setAttribute('aria-hidden', 'true');
     lab.parentNode.insertBefore(h, lab.nextSibling);
     if (!document.getElementById('sparkTypingOctaveStyle')) {
@@ -92,6 +92,35 @@
   function boot() { ensureHint(); var n = 0; (function w() { if (!document.getElementById('spk4ZxHint') && n++ < 40) setTimeout(function () { ensureHint(); w(); }, 300); })(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
+
+  function toggleMusicalTypingKeyboard() {
+    var W = window.sparkArrangerWorkspaceV1 || window.sparkArrangerWorkspaceV1 || window.galaSparkArrangerWorkspace;
+    if (W && typeof W.toggle === 'function') {
+      W.toggle('keys');
+      setTimeout(ensureHint, 60);
+      return true;
+    }
+    var dockBtn = document.querySelector('#sawDock button[data-saw="keys"], #sawDock button[data-win="keys"], #sawDock button.saw-win');
+    if (dockBtn) {
+      dockBtn.click();
+      setTimeout(ensureHint, 60);
+      return true;
+    }
+    return false;
+  }
+
+  /* Ctrl+K (Windows/Linux) or Cmd+K (Mac): toggle on-screen Musical Typing Keyboard (capture phase so Edge/Chrome address bar doesn't hijack it) */
+  window.addEventListener('keydown', function (e) {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+    if ((e.key || '').toLowerCase() !== 'k') return;
+    if (editable(e.target) || editable(document.activeElement)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.repeat) return;
+    toggleMusicalTypingKeyboard();
+  }, true);
+
+  T.toggleKeyboard = toggleMusicalTypingKeyboard;
   T.shift = shift;
   T.base = base;
 })();

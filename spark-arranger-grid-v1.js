@@ -494,6 +494,18 @@
       return false;
     }
     var snap = STATE.undoStack.pop();
+    if (snap.deletedLayer) {
+      var dl = snap.deletedLayer;
+      var L = LAB(), sd0 = SD();
+      var list = dl.kind === 'audio'
+        ? (L && L.getAudioLayers ? L.getAudioLayers() : null)
+        : (dl.kind === 'prod' && sd0 && sd0.song && sd0.song() ? sd0.song().tracks : (L && L.getTracks ? L.getTracks() : null));
+      if (Array.isArray(list)) {
+        list.splice(Math.min(dl.idx, list.length), 0, dl.track);
+        try { if (L && L.renderTracks) L.renderTracks(); } catch (e) {}
+        try { if (L && L.saveProj) L.saveProj(); } catch (e) {}
+      }
+    }
     snap.tracks.forEach(function (item) {
       var r = findRow(item.key);
       if (r && r.tr) {
@@ -516,7 +528,9 @@
     var r = findRow(key);
     if (!r) return null;
     STATE.selectedRowKey = rowKey(r);
-    if (!opts.keepClip) {
+    if (opts.clearClip) {
+      STATE.selectedClipId = null;
+    } else if (!opts.keepClip) {
       var existing = STATE.selectedClipId ? findClip(r, STATE.selectedClipId) : null;
       if (!existing) {
         var list = ensureClips(r);
@@ -864,6 +878,42 @@
     toast('🗑 Deleted clip (Undo available)');
     return true;
   }
+
+  function deleteSelectedLayer() {
+    var r = getSelectedRow();
+    if (!r || !r.tr) { toast('Select a layer to delete.'); return false; }
+    var L = LAB(), sd = SD();
+    var list = r.kind === 'audio'
+      ? (L && L.getAudioLayers ? L.getAudioLayers() : null)
+      : (r.kind === 'prod' && sd && sd.song && sd.song() ? sd.song().tracks : (L && L.getTracks ? L.getTracks() : null));
+    if (!Array.isArray(list)) return false;
+    /* Allow deleting all the way down to 0 tracks cleanly */
+    var idx = list.indexOf(r.tr);
+    if (idx < 0) idx = r.idx;
+    if (idx < 0 || idx >= list.length) return false;
+    pushUndo('Delete layer ' + r.name);
+    var topSnap = STATE.undoStack[STATE.undoStack.length - 1];
+    if (topSnap) {
+      topSnap.deletedLayer = { kind: r.kind, idx: idx, track: r.tr };
+    }
+    var removedName = r.name;
+    list.splice(idx, 1);
+    STATE.selectedClipId = null;
+    try { if (L && L.renderTracks) L.renderTracks(); } catch (e) {}
+    if (sd && typeof sd.renderArrange === 'function') sd.renderArrange();
+    try { if (L && L.saveProj) L.saveProj(); } catch (e) {}
+    var rem = rows();
+    if (rem.length) {
+      var nextRow = rem[Math.min(idx, rem.length - 1)];
+      selectLayer(rowKey(nextRow), { silent: true });
+    } else {
+      STATE.selectedRowKey = null;
+    }
+    syncToolbarUI();
+    toast('🗑 Deleted layer "' + removedName + '" (Undo available)');
+    return true;
+  }
+
 
   /* ======================== LIVE MIDI RECORDING COMMIT ======================== */
   function commitRecordedClip(r, startBeat, durationBeats, notes, drums) {
@@ -1551,13 +1601,29 @@
 
     arr.addEventListener('pointerdown', function (e) {
       if (e.button != null && e.button !== 0) return;
+      var head = e.target.closest && e.target.closest('#sdHeads .head, #sdArrInner .chead');
+      if (!head) return;
+      if (e.target.closest && e.target.closest('button.msr, button.splm-btn, input, select')) return;
+      var host = head.classList.contains('chead') ? head.closest('.card') : head;
+      var hrk = host && host.getAttribute('data-row');
+      if (hrk) {
+        STATE.selectedClipId = null;
+        var sdH = SD(); if (sdH) sdH.sel = null;
+        selectLayer(hrk, { silent: false, clearClip: true });
+      }
+    }, true);
+
+    arr.addEventListener('pointerdown', function (e) {
+      if (e.button != null && e.button !== 0) return;
 
       var head = e.target.closest && e.target.closest('#sdHeads .head, #sdArrInner .chead');
       if (head) {
         var host = head.classList.contains('chead') ? head.closest('.card') : head;
         var hrk = host && host.getAttribute('data-row');
         if (hrk) {
-          selectLayer(hrk, { silent: false });
+          STATE.selectedClipId = null;
+          var sdH = SD(); if (sdH) sdH.sel = null;
+          selectLayer(hrk, { silent: false, clearClip: true });
         }
         return;
       }
@@ -1863,6 +1929,36 @@
       var mc = $('sdMixCount');
       if (mc) mc.textContent = 'Mixer · ' + rs.length + ' track' + (rs.length === 1 ? '' : 's') + ' + Master';
       syncToolbarUI();
+
+      var emptyId = 'sdgEmptyPrompt';
+      var oldEmpty = $(emptyId);
+      if (oldEmpty && oldEmpty.parentNode) oldEmpty.parentNode.removeChild(oldEmpty);
+      var rsNow = rows();
+      if (!rsNow.length) {
+        var lanesHost = isPhone() ? $('sdArrInner') : $('sdLanes');
+        if (lanesHost) {
+          var ep = document.createElement('div');
+          ep.id = emptyId;
+          ep.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:36px 20px;margin:18px auto;max-width:440px;border-radius:16px;border:1px dashed rgba(57,213,232,.35);background:rgba(11,17,28,.72);color:#cfe3ee;text-align:center;font:14px/1.45 system-ui,sans-serif;position:relative;z-index:4';
+          ep.innerHTML = '<div style="font-size:15px;font-weight:700;color:#e5c158">Blank Song — 0 Tracks</div>'
+            + '<div style="font-size:12.5px;color:#9fb4c4">Start fresh by adding your first track or let Magic Composer write a full multi-section song.</div>'
+            + '<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">'
+            + '<button type="button" id="sdgEmptyAdd" style="min-height:44px;padding:0 16px;border-radius:10px;border:1px solid rgba(57,213,232,.5);background:#132433;color:#8debfa;font:700 13px system-ui,sans-serif;cursor:pointer">+ Add Track</button>'
+            + '<button type="button" id="sdgEmptyMagic" style="min-height:44px;padding:0 16px;border-radius:10px;border:0;background:linear-gradient(135deg,#dfb846,#b88918);color:#14100a;font:800 13px system-ui,sans-serif;cursor:pointer">🪄 Magic Composer</button>'
+            + '</div>';
+          lanesHost.appendChild(ep);
+          var bAdd = ep.querySelector('#sdgEmptyAdd');
+          if (bAdd) bAdd.addEventListener('click', function () {
+            var b = $('sdAddTrackP') || $('sdAddTrack') || $('addTrack');
+            if (b) b.click();
+          });
+          var bMag = ep.querySelector('#sdgEmptyMagic');
+          if (bMag) bMag.addEventListener('click', function () {
+            if (window.sparkMagicComposerV1 && window.sparkMagicComposerV1.openPanel) window.sparkMagicComposerV1.openPanel();
+          });
+        }
+      }
+
     };
 
     sd.play = function () {
@@ -1955,12 +2051,26 @@
       }
     }, false);
 
-    document.addEventListener('keydown', function (e) {
-      if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    window.addEventListener('keydown', function (e) {
+      if (e.target && (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable)) return;
+      var sme = $('smeRoot');
+      if (sme && !sme.hidden && getComputedStyle(sme).display !== 'none') return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
         if (STATE.undoStack.length) { e.preventDefault(); undo(); }
+        return;
       }
-    });
+      if ((e.key === 'Delete' || e.key === 'Backspace') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        if (STATE.selectedClipId && getSelectedClip()) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          deleteSelectedClip();
+        } else if (STATE.selectedRowKey && getSelectedRow()) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          deleteSelectedLayer();
+        }
+      }
+    }, true);
 
     var legacySec = $('sp2SecRow');
     if (legacySec && legacySec.parentNode) legacySec.parentNode.removeChild(legacySec);
@@ -2022,6 +2132,7 @@
     splitClipAt: splitClipAt,
     duplicateSelectedClip: duplicateSelectedClip,
     deleteSelectedClip: deleteSelectedClip,
+    deleteSelectedLayer: deleteSelectedLayer,
     commitRecordedClip: commitRecordedClip,
     undo: undo,
     startPlayback: startContinuousPlayback,

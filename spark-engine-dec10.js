@@ -478,7 +478,8 @@ window.addEventListener('click', function(e){
   var b = e.target && e.target.closest ? e.target.closest('#wavBtn,#songWavBtn') : null; if (!b || b.__spkV1Bypass || b.__d11Inner) return;
   var song = b.id === 'songWavBtn', L = window.galaSparkLab;
   var hasSong = false; try{ var S = L && L.getSONG && L.getSONG(); hasSong = !!(S && S.tracks && S.tracks.length); }catch(x){}
-  if (song && !hasSong){ xUI(); X8.job = { kind: 'song', t0: xNow(), stages: [] }; xSet('There is no full production yet. Produce a full song first (or export the jam .WAV).', null, true); return; }
+  /* MILESTONE 1 (Dec 24, 2026, QA B1): no produced SONG -> still export the current arrangement as the production .WAV (see exportWav in index.html), with progress shown. */
+  if (song && !hasSong){ xStart('song'); return; }
   if (X8.job){ e.preventDefault(); e.stopImmediatePropagation(); X8.job.note = 'One export at a time: the ' + (X8.job.kind === 'song' ? 'production' : 'jam') + ' .WAV is still exporting. Cancel it to start another'; X8.job.noteUntil = xNow() + 4000; xSet(X8.job.stage, X8.job.pct); return; }   /* one export at a time, said on screen */
   xStart(song ? 'song' : 'jam');
 }, true);

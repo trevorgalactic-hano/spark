@@ -1624,7 +1624,9 @@ document.getElementById('songRecBtn').addEventListener('click',function(){
   }).catch(function(){ document.getElementById('songMsg').textContent='Microphone permission was not granted — permission is always yours to choose.'; });
 });
 document.getElementById('songWavBtn').addEventListener('click',function(){
-  if(!SONG){ document.getElementById('songMsg').textContent='PRODUCE a full song first.'; return; }
+  /* MILESTONE 1 (Dec 24, 2026, QA B1): classic engine path — with no produced SONG, export the current arrangement (two jam loops) as the production .WAV instead of refusing. */
+  if(!SONG){ document.getElementById('songMsg').textContent='Rendering your arrangement to a true .WAV…';
+    renderOffline(32,false,function(buf){ sparkKeepRender('song',buf); downloadWav(buf,'spark-full-production.wav'); document.getElementById('songMsg').textContent='⬇ spark-full-production.wav saved to your files.'; }); return; }
   document.getElementById('songMsg').textContent='Rendering the full production to a true .WAV…';
   renderOffline(SONG.totalSteps,true,function(buf){ sparkKeepRender('song',buf); downloadWav(buf,'spark-full-production.wav'); document.getElementById('songMsg').textContent='⬇ spark-full-production.wav saved to your files.'; });
 });
@@ -2892,6 +2894,37 @@ window.galaSparkEngineBridge={
   /* offline WAV through Spark Engine v1: route the private voice destination to an OfflineAudioContext for the duration of fn() */
   withOffline:function(ctx,dest,fn){ var pc=CUR,pn=NB; CUR={ctx:ctx,dest:dest}; NB=null; try{ return fn(); } finally{ CUR=pc; NB=pn; } }
 };
+/* SPARK ALBUM ENGINE BRIDGE v1.1.0 · Dec 23, 2026 · Trevor's order (Spark Professional album engine, review fixes).
+   Additive block inside the engine closure, directly after the Spark Engine v1 bridge. It only PUBLISHES private engine
+   functions; nothing here changes behaviour unless /spark-album-engine-v1.1.js uses it.
+   - playTone / playDrum: the engine's own instrument voices (INST table, drum kits, Golden Engine voices), scheduled at time t.
+   - withVoice(ctx, dest, fn): routes those voices to dest on ctx (live or offline) for the duration of fn, then restores.
+   - onStep(fn): fn(kind 'jam'|'song', step, time) after every scheduled step, live (classic + Engine v1) and in offline renders.
+   - chainOf(owner): the cached layer chain {input, output, ctx} so a layer can be routed into the pro mixer. */
+(function(){
+  var stepFns=[];
+  function fire(kind, step, t){ for (var i=0;i<stepFns.length;i++){ try{ stepFns[i](kind, step, t, RC().ctx); }catch(e){} } }
+  var _ss=scheduleStep; scheduleStep=function(step,t){ _ss(step,t); fire('jam', step, t); };
+  var _sss=songScheduleStep; songScheduleStep=function(step,t){ _sss(step,t); fire('song', step, t); };
+  window.galaSparkAlbumBridgeV11={
+    version:'1.1.0', date:'Dec 23, 2026', order:"Trevor's order",
+    playTone:function(inst, midi, t, durSteps, sd, vol){ playTone(inst, midi, t, durSteps, sd, vol); },
+    playDrum:function(name, t, vol){ playDrum(name, t, vol); },
+    hasInst:function(n){ return !!INST[n]; },
+    instNames:function(){ return Object.keys(INST); },
+    drumRows:function(){ return DRUMROWS.slice(); },
+    stepDur:function(){ return stepDur(); },
+    tempo:function(){ return P.tempo; },
+    withVoice:function(ctx, dest, fn){ var pc=CUR, pv=VOICE_DEST, pn=NB; CUR={ctx:ctx, dest:dest}; VOICE_DEST=dest; NB=null; try{ return fn(); } finally { CUR=pc; VOICE_DEST=pv; NB=pn; } },
+    onStep:function(fn){ if (typeof fn==='function') stepFns.push(fn); },
+    chainOf:function(owner){ try{ var c=CHAINCACHE.get(owner); return c?{input:c.input, output:c.output, ctx:c.ctx}:null; }catch(e){ return null; } },
+    ensureChain:function(owner){ try{ chainDest(owner); }catch(e){} return this.chainOf(owner); },
+    masterIn:function(){ return masterIn||masterGain; },
+    context:function(){ return AC; },
+    jamPlaying:function(){ return playing; },
+    songPlaying:function(){ return songPlaying; }
+  };
+})();
 })();
 </script>
 <script id="sparkStudioUIV1">
@@ -13641,7 +13674,11 @@ function proApplyMasterPan(r){
 }
 function exportWav(useSong){
   var c=ctx(); if(!c) return Promise.reject(new Error('no audio'));
-  var steps=useSong?B.songTotalSteps():32; if(!steps) return Promise.reject(new Error('no production'));
+  /* MILESTONE 1 (Dec 24, 2026, QA B1): "Export production .WAV" with no produced SONG used to reject here, so nothing was
+     ever downloaded. It now renders the current arrangement (the jam layers, two loops, same as the jam .WAV) and saves it
+     as spark-full-production.wav. With a produced SONG the production render is unchanged. */
+  var prodSteps=useSong?B.songTotalSteps():0; if(useSong&&!prodSteps) useSong=false;
+  var steps=useSong?prodSteps:32;
   var dur=steps*(60/tempo()/4);
   return E.renderOffline({duration:dur+0.4,sampleRate:c.sampleRate,schedule:function(o){
     B.withOffline(o.ctx,o.mixer.master.input,function(){
@@ -22659,5 +22696,17 @@ window.galaSparkSurfaces = {
 <script src="/spark-studio-polish-v1.js"></script>
 <script src="/spark-key-follow-v1.js"></script>
 <script src="/spark-song-automation-v1.js"></script>
+<!-- GALA Spark Professional Album Engine rungs v1.0.0-v1.2.0 (Milestone 1, Dec 24, 2026) -->
+<script src="/spark-engine-v1/spark-comp.js"></script>
+<script src="/spark-engine-v1/spark-autosave.js"></script>
+<script src="/spark-engine-v1/spark-album.js"></script>
+<script src="/spark-engine-v1/spark-mix-assist.js"></script>
+<script src="/spark-engine-v1/spark-midi-edit.js"></script>
+<script src="/spark-album-engine-v1.js"></script>
+<!-- GALA♾️ Spark Professional Album Engine integration v1.1.0 · Dec 23, 2026 · Trevor's order (review fixes: live MIDI through Spark instruments, comp source of truth, live-edit save/reopen/switch, recorder punch, pro mixer routing) -->
+<script src="/spark-album-engine-v1.1.js"></script>
+<!-- SPARK ALBUM ENGINE v1.2.0 · Dec 23, 2026 · Trevor's order: double click to edit MIDI split or loop options (additive) -->
+<script src="/spark-engine-v1/spark-midi-region-v1.2.js"></script>
+<script src="/spark-album-engine-v1.2.js"></script>
 </body>
 </html>

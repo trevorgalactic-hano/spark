@@ -15,7 +15,7 @@
 (function(){
 'use strict';
 if (window.sparkArrangerWorkspaceV1) return;
-var W = window.sparkArrangerWorkspaceV1 = { version: '1.0.0', errors: [] };
+var W = window.sparkArrangerWorkspaceV1 = { version: '1.1.0', errors: [] };
 function $(id){ return document.getElementById(id); }
 function el(tag, attrs, text){ var e = document.createElement(tag); for (var k in (attrs || {})) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
 function isPhone(){ return document.documentElement.getAttribute('data-sp-layout') === 'mobile' || window.innerWidth <= 900; }
@@ -94,6 +94,11 @@ var CSS = [
 '}',
 '/* existing tool windows: never wider than the screen */',
 '#sgpPanel, #sksPanel, #ssvPanel, #skaPanel, #ssaPanel, #spmPanel{max-width:calc(100vw - 16px)!important;box-sizing:border-box}',
+'/* Score window sits cleanly below the Windows dock so both Close and dock toggle remain accessible */',
+'body.saw-on #ssvPanel{top:var(--saw-dock-bottom,172px)!important;left:8px!important;right:8px!important;bottom:8px!important;max-height:calc(100dvh - var(--saw-dock-bottom,172px) - 8px)!important;z-index:99991!important}',
+'body.saw-on #sawDock{z-index:99998}',
+'/* iPhone Arranger lane space: keep tools bar and transport readout compact single-row strips */',
+'@media (max-width:900px){body.saw-on #sdPhoneTools{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:4px 8px!important;gap:6px!important}body.saw-on #sdPhoneTools::-webkit-scrollbar{display:none}body.saw-on #sdPhoneTools > *{flex:none!important}body.saw-on #sdTp{padding:4px 8px!important;gap:4px!important}body.saw-on #sdTp .row1{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:6px!important;padding:2px 0!important}body.saw-on #sdTp .row1::-webkit-scrollbar{display:none}body.saw-on #sdTp .row1 > *{flex:none!important}body.saw-on #sdTp .row1 .meta{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px!important}body.saw-on #sdTp .btns{padding:2px 0!important;gap:6px!important}}',
 '@media (prefers-reduced-motion:reduce){#sawDock *,#sawChrome *{transition:none!important;animation:none!important}}'
 ].join('\n');
 function style(){ if ($('sawStyle')) return; var s = el('style', { id: 'sawStyle' }); s.textContent = CSS; document.head.appendChild(s); }
@@ -160,6 +165,7 @@ function dock(){
     if (tools && tools.parentNode && d.nextSibling !== tools) tools.parentNode.insertBefore(d, tools);
   }
   document.body.classList.add('saw-on');
+  try { var dr = d.getBoundingClientRect(); if (dr && dr.bottom > 40) document.documentElement.style.setProperty('--saw-dock-bottom', Math.round(dr.bottom + 6) + 'px'); } catch(e){}
   return d;
 }
 

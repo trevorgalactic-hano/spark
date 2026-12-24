@@ -21011,7 +21011,7 @@ window.SparkMixerFX={
      The transport pack's own playback clock is muted while a take session runs, so the
      two click sources never double up; it is restored when the take ends. -->
 <style id="sparkMetroRecV1Style">
-#spkMetroCount{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(2,4,10,.48)}
+#spkMetroCount{display:none!important;pointer-events:none!important}
 #spkMetroCount[hidden]{display:none}
 #spkMetroCount .spkmr-card{min-width:230px;padding:26px 38px 20px;text-align:center;border-radius:18px;background:rgba(9,15,34,.88);border:1px solid rgba(201,162,39,.65);box-shadow:0 0 0 1px rgba(57,213,232,.25),0 18px 60px rgba(0,0,0,.6)}
 #spkMetroCount .spkmr-lab{font-family:'Barlow','Inter',system-ui,sans-serif;font-size:13px;font-weight:700;letter-spacing:.34em;color:#39D5E8}
@@ -21088,18 +21088,20 @@ function buildOverlay(){
   ovNum=ov.querySelector('#spkMetroNum'); ovLab=ov.querySelector('#spkMetroLab');
   return ov;
 }
-function showOverlay(){ buildOverlay(); ov.hidden=false; ov.style.pointerEvents='auto'; if(ovLab) ovLab.textContent='COUNT-IN'; if(ovNum) ovNum.textContent=String(BEATS); }
+function showOverlay(){ /* non-blocking count-in: never cover the screen (Trevor's order) */ if(ov) ov.hidden=true; }
 function flashOverlayNum(n){
-  if(!ovNum) return;
-  if(ovNum.textContent!==String(n)){ ovNum.textContent=String(n); }
-  ovNum.classList.remove('pulse'); void ovNum.offsetWidth; ovNum.classList.add('pulse');
+  var bNum=(BEATS-n)+1;
+  ['micBtn','songRecBtn','instRecBtn'].forEach(function(id){
+    var b=document.getElementById(id);
+    if(b&&b===SES.deferBtn) b.setAttribute('data-ci-beat',String(bNum));
+  });
 }
 function recFlash(){
-  if(!ov) return;
-  if(ovLab) ovLab.textContent='RECORDING';
-  if(ovNum) ovNum.textContent='●';
-  ov.style.pointerEvents='none';
-  setTimeout(function(){ if(ov&&SES.phase!=='countin') ov.hidden=true; },700);
+  ['micBtn','songRecBtn','instRecBtn'].forEach(function(id){
+    var b=document.getElementById(id);
+    if(b) b.removeAttribute('data-ci-beat');
+  });
+  if(ov) ov.hidden=true;
 }
 
 /* ---------- take session ---------- */
@@ -21249,6 +21251,7 @@ function micBtnStop(){
   return !!(b&&/STOP RECORDING/i.test(b.textContent||''));
 }
 function isStopClick(b){
+  if(window.sparkLiveMidiRec && window.sparkLiveMidiRec.isActive && window.sparkLiveMidiRec.isActive()) return true;
   if(b.id==='songRecBtn') return /STOP RECORDING/i.test(b.textContent||'');
   return micBtnStop();
 }
@@ -21256,6 +21259,7 @@ window.addEventListener('click',function(e){
   if(SES.bypass) return;
   var t=e.target, b=(t&&t.closest)?t.closest(REC_SEL):null;
   if(!b) return;
+  if((b.id==='sdRec'||b.id==='sdRecP') && window.sparkLiveMidiRec && window.sparkLiveMidiRec.handleRecordClick(b, e)) return;
   if(SES.active){
     if((SES.phase==='take'||SES.phase==='awaiting')&&isStopClick(b)) endSession();
     return;
@@ -22712,5 +22716,6 @@ window.galaSparkSurfaces = {
 <!-- SPARK ARRANGER WORKSPACE v1.0.0 · Dec 24, 2026 · Milestone 2: Arranger is the main window; other tools open as windows --><script src="/spark-arranger-workspace-v1.js"></script>
 <!-- SPARK HARDWARE I/O v1.0.0 · Dec 24, 2026 · External mic / audio interface + USB & Bluetooth MIDI keyboards (Devices / I/O window) --><script src="/spark-hardware-io-v1.js"></script>
 <!-- SPARK IPHONE COMPACT v1.0.0 · Dec 24, 2026 · compact iPhone transport strip, compact Arranger track cards, Circle of Fifths fits above the transport --><link rel="stylesheet" href="/spark-iphone-compact-v1.css"><script src="/spark-iphone-compact-v1.js" defer></script>
+<!-- SPARK LIVE INSTRUMENT MIDI RECORDER v1.0.0 · Dec 24, 2026 · Non-blocking 4-click count-in + live MIDI capture for Keyboard, Chord Player, Guitar, Drum Pads, and Web MIDI --><script src="/spark-live-midi-rec-v1.js"></script>
 </body>
 </html>

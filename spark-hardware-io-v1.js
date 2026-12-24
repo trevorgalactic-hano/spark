@@ -23,8 +23,8 @@ var H = window.sparkHardwareIOV1 = { version: VERSION, errors: [], log: { gum: [
 function oops(w, e) { H.errors.push(w + ': ' + (e && e.message || e)); }
 function $(id) { return document.getElementById(id); }
 var KEY = 'sparkHardwareIOV1';
-var S = { micId: '', studioRaw: true, gainDb: 0, midiIn: '', midiCh: 0 };
-try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv) { S.micId = sv.micId || ''; S.studioRaw = sv.studioRaw !== false; S.gainDb = +sv.gainDb || 0; S.midiIn = sv.midiIn || ''; S.midiCh = sv.midiCh | 0; } } catch (e) {}
+var S = { micId: '', studioRaw: true, gainDb: 0, midiIn: '', midiCh: 0, micPref: '', outMode: 'default', outId: '' };
+try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv) { S.micId = sv.micId || ''; S.studioRaw = sv.studioRaw !== false; S.gainDb = +sv.gainDb || 0; S.midiIn = sv.midiIn || ''; S.midiCh = sv.midiCh | 0; S.micPref = sv.micPref || ''; S.outMode = sv.outMode || 'default'; S.outId = sv.outId || ''; } } catch (e) {}
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
 /* ======================= MICROPHONE / AUDIO INTERFACE ======================= */
@@ -34,6 +34,24 @@ var micInputs = [], micLabelsVisible = false, micPermission = 'unknown';
 var EXT_RE = /usb|scarlett|focusrite|interface|external|headset|lightning|shure|rode|røde|behringer|presonus|motu|audient|steinberg|zoom|tascam|mackie|m-audio|alesis|apogee|universal audio|ssl|blue|yeti|anker|saramonic|rode|line|digital|aggregate|blackhole|loopback/i;
 var BUILTIN_RE = /built-?in|internal|macbook|iphone microphone|ipad microphone|default/i;
 function isExternalLabel(label) { label = String(label || ''); if (!label) return false; if (EXT_RE.test(label)) return true; return !BUILTIN_RE.test(label) && micInputs.length > 1; }
+var BT_RE = /bluetooth|airpods|air pods|beats|buds|hands-?free|wireless|galaxy buds|pixel buds|bose|jabra|sony wh|sony wf|jbl|skullcandy/i;
+var WIRED_OUT_RE = /headphone|headset|earphone|wired|usb|dac|lightning|aux|jack|external/i;
+var SPEAKER_RE = /speaker|built-?in output|internal speaker/i;
+function isBtLabel(label) { return BT_RE.test(String(label || '')); }
+function isBuiltinLabel(label) { label = String(label || ''); return !!label && BUILTIN_RE.test(label) && !isBtLabel(label); }
+function micKind(d) { if (!d) return ''; if (!d.label) return 'unknown'; if (isBtLabel(d.label)) return 'bluetooth'; if (isBuiltinLabel(d.label) || d.deviceId === 'default') return 'device'; return isExternalLabel(d.label) ? 'external' : 'device'; }
+function findMicFor(pref) {
+  var real = micInputs.filter(function (d) { return d.deviceId !== 'communications'; });
+  if (pref === 'device') {
+    var b = real.filter(function (d) { return d.deviceId !== 'default' && isBuiltinLabel(d.label); });
+    if (b.length) return b[0].deviceId;
+    return '';
+  }
+  if (pref === 'bluetooth') { var t = real.filter(function (d) { return isBtLabel(d.label); }); return t.length ? t[t.length - 1].deviceId : null; }
+  if (pref === 'external') { var x = real.filter(function (d) { return d.deviceId !== 'default' && d.label && !isBtLabel(d.label) && !isBuiltinLabel(d.label) && isExternalLabel(d.label); }); return x.length ? x[x.length - 1].deviceId : null; }
+  return null;
+}
+function currentPrefFromSelection() { if (!S.micId) return ''; var d = micInputs.filter(function (x) { return x.deviceId === S.micId; })[0]; return d && d.label ? micKind(d) : ''; }
 function micLabelOf(id) { for (var i = 0; i < micInputs.length; i++) if (micInputs[i].deviceId === id) return micInputs[i].label; return ''; }
 
 function enumerateMics() {
@@ -48,7 +66,18 @@ function enumerateMics() {
     /* names are hidden until permission: judge a pending plug once its label is visible */
     var ext = micInputs.filter(function (d) { return pendingPlugs.indexOf(d.deviceId) >= 0 && isExternalLabel(d.label); });
     micInputs.forEach(function (d) { if (d.label) { var k = pendingPlugs.indexOf(d.deviceId); if (k >= 0) pendingPlugs.splice(k, 1); } });
-    if (ext.length) { S.micId = ext[ext.length - 1].deviceId; save(); syncLegacyMic(); H.lastHotPlug = ext[ext.length - 1].label; }
+    if (ext.length) {
+      H.lastHotPlug = ext[ext.length - 1].label;
+      /* an explicit "iPhone / Device Mic" choice is never overridden by a plugged-in device */
+      if (S.micPref !== 'device') { S.micId = ext[ext.length - 1].deviceId; S.micPref = isBtLabel(H.lastHotPlug) ? 'bluetooth' : 'external'; save(); syncLegacyMic(); }
+    }
+    /* a chosen Bluetooth / External source that shows up later (or whose name is revealed later) is picked up */
+    if (S.micPref === 'bluetooth' || S.micPref === 'external') {
+      var cur = micInputs.filter(function (d) { return d.deviceId === S.micId; })[0];
+      if (!S.micId || !cur || (cur.label && micKind(cur) !== S.micPref)) { var f = findMicFor(S.micPref); if (f) { S.micId = f; save(); syncLegacyMic(); } }
+    }
+    if (S.micPref === 'device') { var fb = findMicFor('device'); if (S.micId && !micInputs.some(function (d) { return d.deviceId === S.micId && isBuiltinLabel(d.label); })) { S.micId = fb; save(); syncLegacyMic(); } }
+    try { enumerateOutputs(devs); } catch (e) { oops('outputs', e); }
     if (S.micId && !micInputs.some(function (d) { return d.deviceId === S.micId; })) { S.micId = ''; save(); syncLegacyMic(); }
     renderMic();
     return micInputs;
@@ -365,6 +394,9 @@ var CSS = [
 '#shwPanel .shw-readout b{font-size:16px;color:#FFD968}',
 '#shwPanel .shw-compat{margin-top:10px;padding:10px;border-radius:10px;background:#070b16;border-left:4px solid #C9A227;font-size:14px}',
 '#shwPanel ul.shw-list{margin:6px 0 0;padding-left:20px;font-size:14px;color:#c9d4e6}',
+'#shwPanel .shw-quick button{flex:1 1 auto;min-height:44px;min-width:44px}',
+'#shwPanel span.shw-l{display:block;font-weight:600;margin:10px 0 4px}',
+'#shwPanel select:disabled{opacity:.7}',
 '@media (prefers-reduced-motion:reduce){#shwPanel *,#shwMeterFill{transition:none!important;animation:none!important}}'
 ].join('\n');
 function style() { if ($('shwStyle')) return; var s = document.createElement('style'); s.id = 'shwStyle'; s.textContent = CSS; document.head.appendChild(s); }
@@ -380,7 +412,11 @@ function build() {
   panel.innerHTML =
     '<div class="shw-head"><h2>🎛 Devices / I/O</h2><button type="button" class="shw-close" id="shwClose" aria-label="Close Devices / I/O and return to the Arranger">Close</button></div>' +
     '<div class="shw-grid">' +
-    '<section class="shw-card" aria-labelledby="shwMicH"><h3 id="shwMicH">🎙️ External Microphone / Audio Interface</h3>' +
+    '<section class="shw-card" aria-labelledby="shwMicH"><h3 id="shwMicH">🎙️ Microphone / Audio Input (iPhone, External &amp; Bluetooth)</h3>' +
+      '<span class="shw-l" id="shwMicSrcL">Recording microphone</span><div class="shw-row shw-quick" role="group" aria-labelledby="shwMicSrcL">' +
+      '<button type="button" id="shwSrcDevice" aria-pressed="false">📱 iPhone / Device Mic</button>' +
+      '<button type="button" id="shwSrcExternal" aria-pressed="false">🎙️ External Mic</button>' +
+      '<button type="button" id="shwSrcBluetooth" aria-pressed="false">🎧 Bluetooth Mic</button></div>' +
       '<label class="shw-l" for="shwMicSel">Microphone input</label><select id="shwMicSel"><option value="">System default microphone</option></select>' +
       '<div class="shw-row"><button type="button" id="shwMicRefresh">🔄 Refresh / Enable Mic</button>' +
       '<button type="button" id="shwRaw" aria-pressed="true">🎚️ Studio Raw (External Mic): ON</button></div>' +
@@ -391,6 +427,16 @@ function build() {
       '<div class="shw-row"><button type="button" id="shwMonitor" aria-pressed="false">🎧 Direct Monitor: OFF</button><span class="shw-status">Use headphones for monitor</span></div>' +
       '<p class="shw-status" id="shwMicMsg" role="status">Plug in a USB-C / Lightning mic or audio interface, then press Refresh / Enable Mic to show its name.</p>' +
       '<ul class="shw-list" id="shwMicList" aria-label="Detected audio inputs"></ul>' +
+    '</section>' +
+    '<section class="shw-card" aria-labelledby="shwOutH"><h3 id="shwOutH">🎧 Headphones &amp; Bluetooth Output</h3>' +
+      '<span class="shw-l" id="shwOutModeL">Listen through</span><div class="shw-row shw-quick" role="group" aria-labelledby="shwOutModeL">' +
+      '<button type="button" id="shwOutDefault" aria-pressed="true">🔊 System Default</button>' +
+      '<button type="button" id="shwOutWired" aria-pressed="false">🎧 Wired Headphones</button>' +
+      '<button type="button" id="shwOutBluetooth" aria-pressed="false">🔵 Bluetooth</button></div>' +
+      '<label class="shw-l" for="shwOutSel">Audio output</label><select id="shwOutSel"><option value="">System default output</option></select>' +
+      '<p class="shw-status" id="shwOutStatus" role="status"></p>' +
+      '<p class="shw-compat" id="shwOutNote"></p>' +
+      '<ul class="shw-list" id="shwOutList" aria-label="Detected audio outputs"></ul>' +
     '</section>' +
     '<section class="shw-card" aria-labelledby="shwMidiH"><h3 id="shwMidiH">🎹 External MIDI Keyboard (USB &amp; Bluetooth)</h3>' +
       '<div class="shw-row"><button type="button" id="shwMidiConnect">🎹 Connect MIDI Keyboards</button><button type="button" id="shwPanic">⛔ Panic / All Notes Off</button></div>' +
@@ -407,7 +453,7 @@ function build() {
   document.body.appendChild(panel);
   $('shwClose').addEventListener('click', function () { close(); });
   $('shwMicRefresh').addEventListener('click', function () { startInput(); });
-  $('shwMicSel').addEventListener('change', function () { S.micId = this.value || ''; save(); syncLegacyMic(); if (mon.on) startInput(); renderMicStatus(); });
+  $('shwMicSel').addEventListener('change', function () { S.micId = this.value || ''; S.micPref = !S.micId ? '' : currentPrefFromSelection(); save(); syncLegacyMic(); if (mon.on) startInput(); renderMicStatus(); });
   $('shwRaw').addEventListener('click', function () { S.studioRaw = !S.studioRaw; save(); renderRaw(); if (mon.on) startInput(); });
   $('shwGain').addEventListener('input', function () {
     S.gainDb = Math.max(-24, Math.min(24, +this.value || 0)); save();
@@ -417,6 +463,18 @@ function build() {
   });
   $('shwMonitor').addEventListener('click', function () { setMonitor(!mon.monitorOn); });
   $('shwMidiConnect').addEventListener('click', function () { connectMidi(true); });
+  $('shwSrcDevice').addEventListener('click', function () { chooseMicSource('device'); });
+  $('shwSrcExternal').addEventListener('click', function () { chooseMicSource('external'); });
+  $('shwSrcBluetooth').addEventListener('click', function () { chooseMicSource('bluetooth'); });
+  $('shwOutDefault').addEventListener('click', function () { chooseOutput('default'); });
+  $('shwOutWired').addEventListener('click', function () { chooseOutput('wired'); });
+  $('shwOutBluetooth').addEventListener('click', function () { chooseOutput('bluetooth'); });
+  $('shwOutSel').addEventListener('change', function () {
+    S.outId = this.value || '';
+    var d = outInputs.filter(function (x) { return x.deviceId === S.outId; })[0];
+    S.outMode = !S.outId ? 'default' : (d && isBtLabel(d.label) ? 'bluetooth' : (d && WIRED_OUT_RE.test(d.label) && !SPEAKER_RE.test(d.label) ? 'wired' : 'custom'));
+    save(); applyOutput();
+  });
   $('shwPanic').addEventListener('click', function () { panic(true); });
   $('shwMidiIn').addEventListener('change', function () { S.midiIn = this.value || ''; save(); try { var sp = SP(); if (sp && sp.midi) sp.midi.select(S.midiIn); } catch (e) {} renderMidi(); });
   $('shwMidiCh').addEventListener('change', function () { S.midiCh = this.value | 0; save(); try { var sp = SP(); if (sp && sp.midi) sp.midi.channel(S.midiCh); } catch (e) {} renderMidi(); });
@@ -437,9 +495,10 @@ function renderMic() {
   micInputs.forEach(function (d, i) {
     var name = d.label || ('Microphone ' + (i + 1) + ' (name hidden until mic access is allowed)');
     if (d.deviceId !== 'communications') { var o = document.createElement('option'); o.value = d.deviceId; o.textContent = name; sel.appendChild(o); }
-    var li = document.createElement('li'); li.textContent = name + (isExternalLabel(d.label) ? ' — external' : ''); ul.appendChild(li);
+    var li = document.createElement('li'); li.textContent = name + (isBtLabel(d.label) ? ' — Bluetooth' : (d.deviceId !== 'default' && isBuiltinLabel(d.label) ? ' — built-in' : (isExternalLabel(d.label) ? ' — external' : ''))); ul.appendChild(li);
   });
   sel.value = cur; if (sel.value !== cur) sel.value = '';
+  renderMicQuick();
   renderMicStatus();
 }
 function renderMicStatus() {
@@ -447,7 +506,8 @@ function renderMicStatus() {
   var lab = S.micId ? (micLabelOf(S.micId) || 'selected microphone') : 'System default microphone';
   var t = 'Recording input: ' + lab + (mon.on ? ' · input live, meter running.' : ' · press Refresh / Enable Mic to start the live meter.');
   if (!micLabelsVisible && micInputs.length) t += ' Device names appear after you allow microphone access once.';
-  if (H.lastHotPlug) t += ' New device detected: ' + H.lastHotPlug + '.';
+  if (H.lastHotPlug) t += ' New device detected: ' + H.lastHotPlug + (S.micPref === 'device' ? ' (your iPhone / Device Mic choice stays selected).' : '.');
+  if (micSrcNote) t += ' ' + micSrcNote;
   if (micPermission !== 'denied') micMsg(t);
 }
 function paintMeter(peak, db, clip) {
@@ -524,7 +584,7 @@ function open() {
   panel.hidden = false; isOpenFlag = true;
   try { var dk = $('sawDock'); if (dk) document.documentElement.style.setProperty('--saw-dock-bottom', Math.round(dk.getBoundingClientRect().bottom + 6) + 'px'); } catch (e) {}
   dockBtn();
-  enumerateMics(); renderMidi(); renderActivity();
+  enumerateMics(); enumerateOutputs(); renderMidi(); renderActivity();
   if (midiSupported && !MA) {
     /* connect without prompting when permission was already granted; otherwise wait for the Connect button */
     try {
@@ -547,12 +607,125 @@ document.addEventListener('click', function (e) {
   if (b && b.getAttribute('data-saw') !== 'devices') close();
 }, true);
 
+/* ======================= MIC QUICK SOURCES (Dec 24 follow-up) ======================= */
+var micSrcNote = '';
+function chooseMicSource(pref) {
+  S.micPref = pref;
+  var id = findMicFor(pref);
+  if (pref === 'device') { S.micId = id || ''; micSrcNote = id ? '' : 'Using the default device microphone (the built-in iPhone / device mic unless the system routes another mic as default).'; }
+  else if (id) { S.micId = id; micSrcNote = ''; }
+  else {
+    micSrcNote = micLabelsVisible ? ('No ' + (pref === 'bluetooth' ? 'Bluetooth mic / headset' : 'external USB-C / Lightning mic or audio interface') + ' found — connect it and it appears here automatically. Recording stays on ' + (S.micId ? (micLabelOf(S.micId) || 'the selected microphone') : 'the device microphone') + '.') : ('Press Refresh / Enable Mic once so Spark can see device names, then pick ' + (pref === 'bluetooth' ? 'Bluetooth Mic' : 'External Mic') + ' again.');
+    if (micLabelsVisible) S.micPref = currentPrefFromSelection();
+  }
+  save(); syncLegacyMic(); renderMic();
+  if (mon.on) startInput();
+}
+function renderMicQuick() {
+  if (!panel) return;
+  var pref = S.micPref;
+  if (!pref) pref = currentPrefFromSelection();
+  if (!pref && !S.micId) pref = 'device';
+  [['shwSrcDevice', 'device'], ['shwSrcExternal', 'external'], ['shwSrcBluetooth', 'bluetooth']].forEach(function (p) { var b = $(p[0]); if (b) b.setAttribute('aria-pressed', String(pref === p[1])); });
+}
+
+/* ======================= AUDIO OUTPUT (headphones / Bluetooth / speaker) ======================= */
+var outInputs = [], outSupported = false, liveCtxs = [], sinkLog = [];
+function sinkSupported() {
+  var AC = window.AudioContext || window.webkitAudioContext;
+  return !!((AC && AC.prototype && typeof AC.prototype.setSinkId === 'function') || (window.HTMLMediaElement && HTMLMediaElement.prototype && typeof HTMLMediaElement.prototype.setSinkId === 'function'));
+}
+(function trackContexts() {
+  if (typeof Reflect === 'undefined' || !Reflect.construct) return;
+  ['AudioContext', 'webkitAudioContext'].forEach(function (n) {
+    var O = window[n]; if (typeof O !== 'function' || O.__shwTracked) return;
+    var W = function () { var c = Reflect.construct(O, Array.prototype.slice.call(arguments), new.target || O); try { liveCtxs.push(c); if (S.outId && typeof c.setSinkId === 'function') c.setSinkId(S.outId).catch(function () {}); } catch (e) {} return c; };
+    try { Object.setPrototypeOf(W, O); W.prototype = O.prototype; W.__shwTracked = true; window[n] = W; } catch (e) { oops('trackCtx', e); }
+  });
+})();
+function allContexts() {
+  var list = liveCtxs.slice();
+  try { var lab = window.galaSparkLab, a = lab && lab.ac; if (typeof a === 'function') a = a(); if (a && list.indexOf(a) < 0) list.push(a); } catch (e) {}
+  [mon.ctx, trimCtx].forEach(function (c) { if (c && list.indexOf(c) < 0) list.push(c); });
+  return list.filter(function (c) { return c && c.state !== 'closed'; });
+}
+function enumerateOutputs(devs) {
+  outSupported = sinkSupported();
+  var set = function (ds) {
+    outInputs = ds.filter(function (d) { return d.kind === 'audiooutput'; }).map(function (d) { return { deviceId: d.deviceId, label: d.label || '', groupId: d.groupId || '' }; });
+    if (S.outId && outInputs.length && !outInputs.some(function (d) { return d.deviceId === S.outId; })) { S.outId = ''; save(); applyOutput(); }
+    else if (!S.outId && (S.outMode === 'wired' || S.outMode === 'bluetooth') && outSupported) { var m = matchOutput(S.outMode); if (m) { S.outId = m; save(); applyOutput(); } }
+    renderOutputs();
+  };
+  if (devs) { set(devs); return Promise.resolve(outInputs); }
+  if (!md || !md.enumerateDevices) return Promise.resolve([]);
+  return md.enumerateDevices().then(function (ds) { set(ds); return outInputs; }, function () { return []; });
+}
+function matchOutput(mode) {
+  var real = outInputs.filter(function (d) { return d.deviceId !== 'default' && d.deviceId !== 'communications'; });
+  if (mode === 'bluetooth') { var b = real.filter(function (d) { return isBtLabel(d.label); }); if (!b.length) b = outInputs.filter(function (d) { return isBtLabel(d.label); }); return b.length ? b[b.length - 1].deviceId : ''; }
+  if (mode === 'wired') {
+    var w = real.filter(function (d) { return d.label && !isBtLabel(d.label) && WIRED_OUT_RE.test(d.label) && !SPEAKER_RE.test(d.label); });
+    if (!w.length) w = real.filter(function (d) { return d.label && !isBtLabel(d.label) && !SPEAKER_RE.test(d.label); });
+    return w.length ? w[0].deviceId : '';
+  }
+  return '';
+}
+function chooseOutput(mode) {
+  S.outMode = mode;
+  S.outId = mode === 'default' ? '' : matchOutput(mode);
+  save(); applyOutput();
+}
+function applyOutput() {
+  var id = S.outId || '';
+  var jobs = [];
+  if (sinkSupported()) {
+    allContexts().forEach(function (c) { if (typeof c.setSinkId === 'function') { try { jobs.push(Promise.resolve(c.setSinkId(id)).then(function () { sinkLog.push({ kind: 'context', id: id, ok: true }); }, function (e) { sinkLog.push({ kind: 'context', id: id, ok: false, err: e && e.name }); })); } catch (e) {} } });
+    if (window.HTMLMediaElement && typeof HTMLMediaElement.prototype.setSinkId === 'function') {
+      Array.prototype.forEach.call(document.querySelectorAll('audio,video'), function (m) { try { jobs.push(Promise.resolve(m.setSinkId(id)).then(function () { sinkLog.push({ kind: 'media', id: id, ok: true }); }, function (e) { sinkLog.push({ kind: 'media', id: id, ok: false, err: e && e.name }); })); } catch (e) {} });
+    }
+  }
+  if (sinkLog.length > 60) sinkLog.splice(0, sinkLog.length - 60);
+  return Promise.all(jobs).then(function () { renderOutputs(); });
+}
+function outLabelOf(id) { for (var i = 0; i < outInputs.length; i++) if (outInputs[i].deviceId === id) return outInputs[i].label; return ''; }
+function renderOutputs() {
+  if (!panel) return;
+  outSupported = sinkSupported();
+  var sel = $('shwOutSel'); sel.innerHTML = '<option value="">System default output</option>';
+  var ul = $('shwOutList'); ul.innerHTML = '';
+  outInputs.forEach(function (d, i) {
+    if (d.deviceId === 'communications') return;
+    var name = d.label || ('Output ' + (i + 1) + ' (name hidden until audio access is allowed)');
+    var o = document.createElement('option'); o.value = d.deviceId; o.textContent = name; sel.appendChild(o);
+    var li = document.createElement('li'); li.textContent = name + (isBtLabel(d.label) ? ' — Bluetooth' : ''); ul.appendChild(li);
+  });
+  sel.value = S.outId || ''; if (sel.value !== (S.outId || '')) sel.value = '';
+  sel.disabled = !outSupported;
+  [['shwOutDefault', 'default'], ['shwOutWired', 'wired'], ['shwOutBluetooth', 'bluetooth']].forEach(function (p) { $(p[0]).setAttribute('aria-pressed', String(S.outMode === p[1])); });
+  var modeName = S.outMode === 'wired' ? 'Wired Headphones' : (S.outMode === 'bluetooth' ? 'Bluetooth' : (S.outMode === 'custom' ? 'Selected output' : 'System Default'));
+  var st = $('shwOutStatus'), note = $('shwOutNote');
+  if (outSupported) {
+    if (S.outMode === 'default') st.textContent = 'Output: System Default — Spark plays through whatever output your device is using.';
+    else if (S.outId) st.textContent = 'Output: ' + modeName + ' → ' + (outLabelOf(S.outId) || 'selected output') + '. Spark playback is routed there.';
+    else st.textContent = 'Output: ' + modeName + ' selected, but no matching output is listed yet. Connect it (or allow audio access with Refresh / Enable Mic) and Spark routes to it automatically; until then playback uses the system default.';
+  } else {
+    st.textContent = 'Output mode: ' + modeName + '. This browser lets the device, not web pages, choose the speaker, headphones or Bluetooth output.';
+  }
+  var lines = [];
+  if (S.outMode === 'bluetooth') lines.push('Bluetooth adds delay and can echo your own voice: keep Direct Monitor OFF on Bluetooth and listen to playback only.');
+  if (!outSupported) lines.push('On iPhone Safari, switch audio output between Bluetooth, headphones and speaker with the AirPlay / Audio button in iPhone Control Center.');
+  lines.push('Spark records from whichever microphone you pick above — including the iPhone / Device Mic while you listen on Bluetooth or headphones.');
+  note.textContent = lines.join(' ');
+}
+try { if (window.HTMLMediaElement && window.MutationObserver) new MutationObserver(function (muts) { if (!S.outId || typeof HTMLMediaElement.prototype.setSinkId !== 'function') return; muts.forEach(function (mu) { Array.prototype.forEach.call(mu.addedNodes || [], function (n) { if (!n || n.nodeType !== 1) return; var els = []; if (/^(AUDIO|VIDEO)$/.test(n.tagName)) els.push(n); if (n.querySelectorAll) els = els.concat(Array.prototype.slice.call(n.querySelectorAll('audio,video'))); els.forEach(function (m) { try { m.setSinkId(S.outId).catch(function () {}); } catch (e) {} }); }); }); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
+
 if (md && md.addEventListener) md.addEventListener('devicechange', function () { enumerateMics(); });
 else if (md) md.ondevicechange = function () { enumerateMics(); };
 installMicWrapper();
 
 function boot() {
-  build(); dockBtn(); enumerateMics().then(function () { syncLegacyMic(); }); renderMidi();
+  build(); dockBtn(); enumerateMics().then(function () { syncLegacyMic(); enumerateOutputs(); if (S.outId) applyOutput(); }); renderMidi();
   setInterval(function () { try { installMicWrapper(); dockBtn(); } catch (e) {} }, 800);
   try {
     var d0 = $('sawDock');
@@ -571,8 +744,10 @@ H.mic = {
   selected: function () { return S.micId; },
   setStudioRaw: function (on) { S.studioRaw = !!on; save(); renderRaw(); }, studioRaw: function () { return S.studioRaw; },
   setGainDb: function (db) { S.gainDb = +db || 0; save(); }, gainDb: function () { return S.gainDb; },
-  monitor: function () { return !!mon.monitorOn; }, live: function () { return !!mon.on; }
+  monitor: function () { return !!mon.monitorOn; }, live: function () { return !!mon.on; },
+  chooseSource: chooseMicSource, source: function () { return S.micPref; }
 };
+H.output = { outputs: function () { return outInputs.slice(); }, supported: sinkSupported, mode: function () { return S.outMode; }, selected: function () { return S.outId; }, choose: chooseOutput, apply: applyOutput, sinkLog: function () { return sinkLog.slice(); }, contexts: function () { return allContexts().length; } };
 H.midi = {
   connect: connectMidi, supported: function () { return typeof navigator.requestMIDIAccess === 'function'; }, status: function () { return midiStatus; },
   inputs: function () { return midiInputs.slice(); }, activity: function () { return JSON.parse(JSON.stringify(act)); },

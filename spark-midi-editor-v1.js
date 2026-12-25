@@ -488,11 +488,34 @@
   function hideTip() { var t = $('smeDragReadout'); if (t) t.style.display = 'none'; }
 
   /* ------------------------------ audition ------------------------------ */
-  function audition(n) {
+  /* iPhone Safari: unlock / resume Web Audio synchronously inside the user gesture (pointerdown / touchstart) */
+  function unlockAudio() {
     try {
       if (window.sparkIosAudioFixV1 && typeof window.sparkIosAudioFixV1.wake === 'function') window.sparkIosAudioFixV1.wake();
+      var L = LAB();
+      var ctx = L && L.ac ? L.ac() : null;
+      if (ctx && ctx.state !== 'running' && ctx.state !== 'closed' && ctx.resume) { var pr = ctx.resume(); if (pr && pr.catch) pr.catch(function () {}); }
+      try {
+        var br = BR(), c2 = br && br.context && br.context();
+        if (c2 && c2 !== ctx && c2.state !== 'running' && c2.state !== 'closed' && c2.resume) { var p2 = c2.resume(); if (p2 && p2.catch) p2.catch(function () {}); }
+      } catch (e2) {}
+      /* silent one-sample buffer: completes the iOS unlock inside the gesture */
+      if (ctx && ctx.createBuffer && ctx.createBufferSource) {
+        var buf = ctx.createBuffer(1, 1, 22050), src = ctx.createBufferSource();
+        src.buffer = buf; src.connect(ctx.destination); src.start(0);
+      }
+      return ctx;
+    } catch (e) { return null; }
+  }
+  function audition(n, why) {
+    try {
+      unlockAudio();
       var L = LAB(); if (!L) return;
       if (L.ac) L.ac();
+      try {
+        S.auditions = (S.auditions || 0) + 1;
+        S.lastAudition = { why: why || '', drums: !!S.drums, row: n && n.row || null, midi: n && !S.drums ? (n.midi != null ? n.midi : null) : null, inst: (S.row && S.row.tr && S.row.tr.inst) || null, at: Date.now() };
+      } catch (e3) {}
       if (S.drums) { if (L.perfDrum) L.perfDrum(n.row || 'kick'); }
       else if (L.perfKey) L.perfKey(n.midi, (S.row && S.row.tr && S.row.tr.inst) || undefined);
     } catch (e) {}
@@ -541,7 +564,7 @@
     var t = e.target;
     if (t && t.closest && t.closest('.sme-keys')) {
       var k = t.closest('.sme-key');
-      if (k) { var ln = k.getAttribute('data-lane'); audition(ln != null ? { row: S.lanes[+ln] } : { midi: +k.getAttribute('data-midi') }); }
+      if (k) { var ln = k.getAttribute('data-lane'); audition(ln != null ? { row: S.lanes[+ln] } : { midi: +k.getAttribute('data-midi') }, 'key'); }
       return;
     }
     if (!(t && t.closest && t.closest('.sme-grid'))) return;
@@ -562,7 +585,7 @@
       if (edge === 'l' && noteWidth(n) < 34) edge = null;
       if (additive && !edge) {
         if (S.sel[n.id]) delete S.sel[n.id]; else S.sel[n.id] = true;
-        renderNotes(); updateReadout(); audition(n);
+        renderNotes(); updateReadout(); audition(n, 'note');
         S.drag = null;
         return;
       }
@@ -574,7 +597,7 @@
         orig: group.map(function (q) { return { id: q.id, beat: q.beat, len: q.len, li: laneIndexOfNote(q) }; }),
         moved: false, before: snapshot(), pid: e.pointerId, note: n
       };
-      audition(n);
+      audition(n, 'note');
       updateReadout();
       return;
     }
@@ -601,7 +624,7 @@
     var before = snapshot();
     S.notes.push(n);
     clearSel(); S.sel[n.id] = true;
-    audition(n);
+    audition(n, 'pencil');
     S.drag = { kind: 'draw', x0: p.x, y0: p.y, moved: false, pid: e.pointerId, cx: e.clientX, cy: e.clientY, note: n, anchor: n.beat, before: before, li: li };
     renderNotes();
     showTip(e.clientX, e.clientY, 'Length ' + lenLabel(n.len));
@@ -679,7 +702,7 @@
         setLane(q, o.li + dL);
       });
       d.lastDL = dL;
-      if (pitchChanged && dL !== 0) { var an = byId(d.id); if (an) audition(an); }
+      if (pitchChanged && dL !== 0) { var an = byId(d.id); if (an) audition(an, 'drag-pitch'); }
       renderNotes();
       var a1 = byId(d.id);
       showTip(e.clientX, e.clientY, 'Move ' + (d.orig.length > 1 ? d.orig.length + ' notes · ' : '') + (a1 ? posText(a1.beat) + ' · ' + (S.drums ? a1.row : noteName(a1.midi)) : ''));
@@ -834,7 +857,7 @@
     pushUndo();
     S.notes.push(n);
     clearSel(); S.sel[n.id] = true;
-    audition(n);
+    audition(n, 'pencil');
     writeBack(); render();
   }
 
@@ -1021,6 +1044,11 @@
     $('smeZoomIn').addEventListener('click', function () { S.pxb = Math.min(320, Math.round(S.pxb * 1.3)); render(); });
     var grid = $('smeGrid');
     root.addEventListener('pointerdown', onDown);
+    root.addEventListener('touchstart', function (e) {
+      if (!S.open) return;
+      var t = e.target;
+      if (t && t.closest && (t.closest('.sme-grid') || t.closest('.sme-keys'))) unlockAudio();
+    }, { passive: true, capture: true });
     window.addEventListener('pointermove', onMove, { passive: false });
     window.addEventListener('pointerup', function (e) { delete S.pointers[e.pointerId]; if (S.pinch && Object.keys(S.pointers).length < 2) S.pinch = null; onUp(e); });
     window.addEventListener('pointercancel', function (e) { delete S.pointers[e.pointerId]; if (S.drag) { var d = S.drag; S.drag = null; hideTip(); if (d.before) { S.notes = cloneNotes(d.before.notes); S.sel = Object.assign({}, d.before.sel); } var m = $('smeMarq'); if (m && m.parentNode) m.parentNode.removeChild(m); renderNotes(); updateToolbar(); } });
@@ -1201,6 +1229,7 @@
     getState: function () {
       var c = clip();
       return {
+        auditions: S.auditions || 0, lastAudition: S.lastAudition || null,
         open: S.open, rowKey: S.rowKey, clipId: S.clipId, drums: S.drums, mode: S.mode, multi: S.multi, snap: S.snap, pan: S.pan, defLen: S.defLen, vzoom: S.vzoom,
         pxPerBeat: S.pxb, rowH: S.rowh, top: S.top, keysW: keysW(),
         notes: S.notes.map(function (n) { return { id: n.id, beat: n.beat, len: n.len, midi: n.midi, row: n.row, sel: !!S.sel[n.id] }; }),

@@ -34,6 +34,14 @@
   ];
   var DRUM_MIDI = { kick: 36, snare: 38, rim: 37, clap: 39, hat: 42, openhat: 46, ohat: 46, tom: 45, hitom: 50, lotom: 41, cymbal: 49, crash: 49, ride: 51, shaker: 70, tamb: 54, tambourine: 54, cowbell: 56 };
   var DRUM_ORDER = ['crash', 'cymbal', 'ride', 'openhat', 'ohat', 'hat', 'hitom', 'tom', 'lotom', 'clap', 'rim', 'snare', 'kick'];
+  var PRESETS = [
+    { id: '1/16', beats: 0.25, label: '1/16' },
+    { id: '1/8', beats: 0.5, label: '1/8' },
+    { id: '1/4', beats: 1, label: '1/4' },
+    { id: '1/2', beats: 2, label: '1/2' },
+    { id: '1bar', bars: 1, label: '1 Bar' },
+    { id: '2bars', bars: 2, label: '2 Bars' }
+  ];
   var NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
   var S = {
@@ -44,8 +52,15 @@
     drums: false,
     notes: [],
     sel: {},
-    mode: 'select',
+    mode: 'draw',
     multi: false,
+    defLen: 1,
+    pan: false,
+    vzoom: 1,
+    touch: false,
+    coarse: false,
+    pointers: {},
+    pinch: null,
     snap: '1/16',
     pxb: 72,
     rowh: 22,
@@ -119,8 +134,18 @@
       '#smeRoot .sme-key.black{background:#1b2236;color:#cfd8ea}',
       '#smeRoot .sme-key.c{color:#8a6a10;font-weight:800}',
       '#smeRoot .sme-key.drum{background:#141c31;color:#ffe9a8;justify-content:flex-start;padding-left:6px;font-size:11px}',
-      '#smeRoot .sme-grid{position:relative;flex:none;touch-action:none;background-color:#0a0f1d}',
-      '#smeRoot.sme-select .sme-grid{cursor:crosshair}',
+      '#smeRoot .sme-grid{position:relative;flex:none;touch-action:none;background-color:#0a0f1d;cursor:crosshair}',
+      '#smeRoot.sme-select .sme-grid{cursor:default}',
+      '#smeRoot.sme-pan .sme-grid,#smeRoot.sme-pan .sme-note,#smeRoot.sme-pan .sme-keys,#smeRoot.sme-pan .sme-ruler{touch-action:pan-x pan-y!important;cursor:grab}',
+      '#smeRoot.sme-pan .sme-scroll{touch-action:pan-x pan-y}',
+      '#smeRoot .sme-scroll{touch-action:pan-x pan-y}',
+      '#smeRoot .sme-note.drawing{background:linear-gradient(180deg,#9ff7b0,#2fbf6a);border-color:#e2ffe9;box-shadow:0 0 0 2px rgba(160,255,190,.55),0 0 14px rgba(60,220,120,.6)}',
+      '#smeRoot .sme-presets{display:inline-flex;flex:none;gap:4px;align-items:center}',
+      '#smeRoot .sme-presets button{padding:0 8px}',
+      '#smeRoot .sme-presets button.on{background:rgba(230,195,84,.22);border-color:#e6c354;color:#ffe9a8}',
+      '#smeRoot .sme-len-ctl{display:inline-flex;flex:none;gap:4px}',
+      '#smeRoot .sme-dragread{font-size:13px;padding:6px 11px}',
+
       '#smeRoot .sme-lane{position:absolute;left:0;right:0;box-sizing:border-box;border-bottom:1px solid rgba(255,255,255,.055);pointer-events:none}',
       '#smeRoot .sme-lane.black{background:rgba(255,255,255,.028)}',
       '#smeRoot .sme-lane.c{border-bottom-color:rgba(201,162,39,.22)}',
@@ -131,18 +156,22 @@
       '#smeRoot .sme-end{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,90,120,.55);pointer-events:none;z-index:2}',
       '#smeRoot .sme-note{position:absolute;box-sizing:border-box;border-radius:4px;background:linear-gradient(180deg,#5fe6f6,#1fb6d1);border:1px solid #bff6ff;box-shadow:0 0 6px rgba(57,213,232,.35);z-index:3;touch-action:none}',
       '#smeRoot .sme-note.sel{background:linear-gradient(180deg,#ffe38a,#e0b32e);border-color:#fff6d0;box-shadow:0 0 0 2px #fff,0 0 14px 3px rgba(255,214,90,.85);z-index:4}',
-      '#smeRoot .sme-h{position:absolute;top:-1px;bottom:-1px;width:10px;z-index:5;display:none}',
-      '#smeRoot .sme-note.sel .sme-h{display:block}',
-      '#smeRoot .sme-h.l{left:-1px;cursor:ew-resize;border-radius:4px 0 0 4px}',
-      '#smeRoot .sme-h.r{right:-1px;cursor:ew-resize;border-radius:0 4px 4px 0}',
-      '#smeRoot .sme-h i{position:absolute;top:50%;width:4px;height:70%;max-height:16px;transform:translateY(-50%);background:#0b1020;border-radius:2px;border:1px solid #fff6d0}',
-      '#smeRoot .sme-h.l i{left:2px}#smeRoot .sme-h.r i{right:2px}',
-      '#smeRoot .sme-note.short .sme-h{width:6px}',
+      '#smeRoot .sme-h{position:absolute;top:-1px;bottom:-1px;width:12px;z-index:5;display:block;cursor:ew-resize}',
+      '#smeRoot .sme-h.l{left:-1px;border-radius:4px 0 0 4px}',
+      '#smeRoot .sme-h.r{right:-1px;border-radius:0 4px 4px 0}',
+      '#smeRoot .sme-h i{position:absolute;top:50%;width:4px;height:72%;max-height:18px;min-height:8px;transform:translateY(-50%);background:#0b1020;border-radius:2px;border:1px solid #e8fbff;opacity:.85}',
+      '#smeRoot .sme-note.sel .sme-h i{border-color:#fff6d0;opacity:1;background:#3a2c05}',
+      '#smeRoot .sme-h.l i{left:3px}#smeRoot .sme-h.r i{right:3px}',
+      '#smeRoot .sme-note.short .sme-h.l{display:none}',
+      '#smeRoot .sme-note.short .sme-h.r{width:8px}#smeRoot .sme-note.short .sme-h.r i{right:2px;width:3px}',
+      '#smeRoot .sme-note.tiny .sme-h i{display:none}',
+      '#smeRoot.sme-pan .sme-h{pointer-events:none}',
       '#smeRoot .sme-marq{position:absolute;border:1.5px dashed #7ff0ff;background:rgba(34,211,238,.14);z-index:8;pointer-events:none}',
       '#smeRoot .sme-ph{position:absolute;top:0;bottom:0;width:2px;background:#ff5a78;z-index:7;pointer-events:none;display:none}',
       '#smeRoot .sme-dragread{position:fixed;z-index:2147483001;pointer-events:none;background:#0b1020;color:#ffe9a8;border:1px solid #e6c354;border-radius:8px;padding:5px 9px;font:700 12px ui-monospace,Menlo,monospace;box-shadow:0 6px 18px rgba(0,0,0,.5);display:none;white-space:nowrap}',
       '#smeRoot .sme-foot{flex:none;display:flex;align-items:center;gap:10px;overflow:hidden;white-space:nowrap;padding:4px 10px;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px));font-size:12px;color:#9fb6bd;background:#0a1020;border-top:1px solid rgba(125,238,252,.18);min-height:26px}',
       '#smeRoot .sme-foot b{color:#ffe9a8}',
+      '#smeRoot .sme-bar{flex-wrap:wrap;overflow-x:hidden;row-gap:5px}',
       '@media (max-width:860px){#smeRoot .sme-title b{font-size:12px}#smeRoot button,#smeRoot select{padding:0 8px;font-size:12px}#smeRoot .sme-hide-m{display:none}#smeRoot .sme-bar{flex-wrap:wrap;overflow-x:hidden;row-gap:5px}#smeRoot .sme-read{margin-left:0}}',
       '@media (prefers-reduced-motion:reduce){#smeRoot *,#smeRoot *::before,#smeRoot *::after{transition:none!important;animation:none!important}}'
     ].join('\n');
@@ -170,19 +199,31 @@
       '</div>' +
       '<div class="sme-bar" role="toolbar" aria-label="MIDI editor tools">' +
         '<div class="sme-seg" role="group" aria-label="Draw or Select mode">' +
-          '<button type="button" id="smeModeSelect" aria-pressed="true">⬚ Select</button>' +
-          '<button type="button" id="smeModeDraw" aria-pressed="false">✏️ Draw</button>' +
+          '<button type="button" id="smeModeDraw" aria-pressed="true" title="Draw: press and drag on the grid to draw a note of any length">✏️ Draw</button>' +
+          '<button type="button" id="smeModeSelect" aria-pressed="false" title="Select: drag on empty grid to box-select several notes">⬚ Select</button>' +
         '</div>' +
+        '<button type="button" id="smePan" aria-pressed="false" title="Scroll / Pan: drag the piano roll to move around without editing notes">✋ Scroll</button>' +
         '<button type="button" id="smeMulti" aria-pressed="false" aria-label="Multi-Select: tap notes to add or remove them">Multi-Select</button>' +
         '<label class="sme-lab" for="smeSnap">Snap</label>' +
         '<select id="smeSnap" aria-label="Grid snap">' + SNAPS.map(function (s) { return '<option value="' + s.id + '"' + (s.id === '1/16' ? ' selected' : '') + '>' + s.label + '</option>'; }).join('') + '</select>' +
         '<button type="button" id="smeSelAll" aria-label="Select all notes">Select All</button>' +
         '<button type="button" id="smeDup" aria-label="Duplicate selected notes">⧉ Dup</button>' +
+        '<span class="sme-len-ctl" role="group" aria-label="Selected note length">' +
+          '<button type="button" id="smeShorter" aria-label="Shorter: shorten selected notes" title="Shorten selected notes">Shorter (−)</button>' +
+          '<button type="button" id="smeLonger" aria-label="Longer: lengthen selected notes" title="Lengthen selected notes">Longer (+)</button>' +
+        '</span>' +
         '<button type="button" id="smeDel" aria-label="Delete selected notes">🗑 Delete</button>' +
         '<button type="button" id="smeUndo" aria-label="Undo">↩ Undo</button>' +
         '<button type="button" id="smeRedo" aria-label="Redo">↪ Redo</button>' +
-        '<button type="button" id="smeZoomOut" aria-label="Zoom out">−</button>' +
-        '<button type="button" id="smeZoomIn" aria-label="Zoom in">＋</button>' +
+        '<span class="sme-lab">Length</span>' +
+        '<span class="sme-presets" role="group" aria-label="Note length presets">' +
+          PRESETS.map(function (p) { return '<button type="button" data-len="' + p.id + '" aria-label="Note length ' + p.label + '" title="Set selected notes to ' + p.label + ' (also the length for a single tap)">' + p.label + '</button>'; }).join('') +
+        '</span>' +
+        '<span class="sme-lab">Zoom</span>' +
+        '<button type="button" id="smeZoomOut" aria-label="Horizontal zoom out" title="Horizontal zoom out">−</button>' +
+        '<button type="button" id="smeZoomIn" aria-label="Horizontal zoom in" title="Horizontal zoom in">＋</button>' +
+        '<button type="button" id="smeVZoomOut" aria-label="Vertical zoom out: shorter rows" title="Shorter rows">↕−</button>' +
+        '<button type="button" id="smeVZoomIn" aria-label="Vertical zoom in: taller rows" title="Taller rows">↕＋</button>' +
       '</div>' +
       '<div class="sme-scroll" id="smeScroll">' +
         '<div class="sme-inner" id="smeInner">' +
@@ -272,14 +313,14 @@
       if (!keys.length) keys = ['kick', 'snare', 'hat', 'clap'];
       keys.sort(function (a, b) { var ia = DRUM_ORDER.indexOf(a), ib = DRUM_ORDER.indexOf(b); if (ia < 0) ia = 99; if (ib < 0) ib = 99; return ia - ib || a.localeCompare(b); });
       S.lanes = keys;
-      S.rowh = isMobileLayout() ? 40 : 36;
+      S.rowh = Math.round((isMobileLayout() ? 44 : 36) * S.vzoom);
     } else {
       var lo = 127, hi = 0;
       S.notes.forEach(function (n) { if (n.midi < lo) lo = n.midi; if (n.midi > hi) hi = n.midi; });
       if (hi < lo) { lo = 60; hi = 72; }
       S.top = clamp(Math.max(84, hi + 8), 24, 127);
       S.bottom = clamp(Math.min(36, lo - 8), 0, S.top - 12);
-      S.rowh = isMobileLayout() ? 24 : 20;
+      S.rowh = Math.round((isMobileLayout() ? 30 : 22) * S.vzoom);
       S.lanes = [];
     }
   }
@@ -377,7 +418,7 @@
       var d = document.createElement('div');
       var sel = !!S.sel[n.id];
       var w = Math.max(4, n.len * S.pxb - 1);
-      d.className = 'sme-note' + (sel ? ' sel' : '') + (w < 26 ? ' short' : '');
+      d.className = 'sme-note' + (sel ? ' sel' : '') + (w < 34 ? ' short' : '') + (w < 12 ? ' tiny' : '') + (S.drag && S.drag.kind === 'draw' && S.drag.note && S.drag.note.id === n.id && S.drag.moved ? ' drawing' : '');
       d.setAttribute('data-id', n.id);
       d.style.left = xOf(n.beat).toFixed(2) + 'px';
       d.style.top = (yOfLane(li) + 1) + 'px';
@@ -398,9 +439,34 @@
     $('smeRedo').disabled = !S.redo.length;
     var ns = selIds().length;
     $('smeDel').disabled = !ns; $('smeDup').disabled = !ns;
+    $('smeShorter').disabled = !ns; $('smeLonger').disabled = !ns;
     $('smePlay').classList.toggle('on', S.playing);
+    var pb = $('smePan'); pb.classList.toggle('on', S.pan); pb.setAttribute('aria-pressed', String(S.pan));
+    root.classList.toggle('sme-pan', S.pan);
+    var bpb = meter().beatsPerBar || 4;
+    var ref = ns.length === 1 ? ns[0].len : S.defLen;
+    Array.prototype.forEach.call(root.querySelectorAll('.sme-presets button'), function (b) {
+      var pr = presetById(b.getAttribute('data-len'));
+      var v = pr.bars ? pr.bars * bpb : pr.beats;
+      b.classList.toggle('on', Math.abs(v - ref) < 1e-6);
+    });
+  }
+  function presetById(id) { for (var i = 0; i < PRESETS.length; i++) if (PRESETS[i].id === id) return PRESETS[i]; return PRESETS[2]; }
+  function presetBeats(id) { var pr = presetById(id); return pr.bars ? pr.bars * (meter().beatsPerBar || 4) : pr.beats; }
+  /* Crisp musical length label: 1/16, 1/8, 1/4, 1/2, 1 Bar, 2 Bars, or beats */
+  function lenLabel(b) {
+    b = r4(b);
+    var bpb = meter().beatsPerBar || 4;
+    var names = [[0.125, '1/32'], [0.25, '1/16'], [0.5, '1/8'], [0.75, '1/8.'], [1, '1/4'], [1.5, '1/4.'], [2, '1/2'], [3, '1/2.']];
+    for (var i = 0; i < names.length; i++) if (Math.abs(b - names[i][0]) < 1e-6) return names[i][1];
+    if (b >= bpb - EPS && Math.abs(b / bpb - Math.round(b / bpb)) < 1e-6) { var bars = Math.round(b / bpb); return bars + (bars === 1 ? ' Bar' : ' Bars'); }
+    var t = Math.round(b * 1000) / 1000;
+    return t + (Math.abs(t - 1) < 1e-9 ? ' beat' : ' beats');
   }
   function fmtLen(b) {
+    return lenLabel(b) + ' (' + fmtBeats(b) + ')';
+  }
+  function fmtBeats(b) {
     b = r4(b);
     var s = (Math.round(b * 1000) / 1000) + ' beat' + (Math.abs(b - 1) < 1e-9 ? '' : 's');
     var st = Math.round(b * 4 * 100) / 100;
@@ -413,7 +479,7 @@
     else if (ns.length > 1) t += ' · ' + ns.length + ' notes';
     $('smeRead').textContent = extra || t;
     var c = clip();
-    $('smeStatus').textContent = (S.mode === 'select' ? 'Select mode: tap a note to select · drag empty grid to box-select · drag a gold handle to shrink / grow · drag a note to move' : 'Draw mode: tap the grid to add a note · drag a note to move or resize') + ' · Snap ' + S.snap + (c ? ' · clip ' + clipLabel() : '');
+    $('smeStatus').textContent = (S.pan ? 'Scroll mode: drag the piano roll to move around · tap Scroll again to edit' : S.mode === 'select' ? 'Select mode: tap a note to select · drag empty grid to box-select · drag a note edge to lengthen / shorten · drag a note to move' : 'Draw mode: press and drag on the grid to draw a note of any length · tap to add a ' + lenLabel(S.defLen) + ' note · drag a note edge to resize · drag a note to move') + ' · Snap ' + S.snap + (c ? ' · clip ' + clipLabel() : '');
     renderHeader();
   }
   function status(t) { $('smeStatus').textContent = t; }
@@ -438,29 +504,40 @@
     return { x: e.clientX - g.left, y: e.clientY - g.top };
   }
   function laneAt(y) { return clamp(Math.floor(y / S.rowh), 0, laneCount() - 1); }
+  /* Generous invisible resize hit zone: ~26px on touch, ~14px on mouse */
+  function hitOut() { return (S.touch || S.coarse || isMobileLayout()) ? 26 : 14; }
+  function hitIn(w) { var o = hitOut(); return Math.min(o * 0.5, Math.max(5, w * 0.3)); }
+  function noteWidth(n) { return Math.max(4, n.len * S.pxb - 1); }
   function noteAtPoint(x, y) {
-    /* prefer selected notes, then topmost */
-    var li = laneAt(y), hit = null;
+    /* prefer selected notes, then topmost; include the resize zone just past each note end */
+    var li = laneAt(y), hit = null, zone = null, best = Infinity;
+    var out = hitOut();
     for (var i = S.notes.length - 1; i >= 0; i--) {
       var n = S.notes[i];
       if (laneIndexOfNote(n) !== li) continue;
-      var x0 = xOf(n.beat), x1 = x0 + Math.max(4, n.len * S.pxb - 1);
+      var x0 = xOf(n.beat), x1 = x0 + noteWidth(n);
       if (x >= x0 - 2 && x <= x1 + 2) { if (S.sel[n.id]) return n; if (!hit) hit = n; }
+      else if (!hit && x > x1 + 2 && x <= x1 + out) { var d1 = x - x1; if (d1 < best) { best = d1; zone = n; } }
+      else if (!hit && noteWidth(n) >= 34 && x < x0 - 2 && x >= x0 - out * 0.6) { var d2 = x0 - x; if (d2 < best) { best = d2; zone = n; } }
     }
-    return hit;
+    return hit || zone;
   }
   function edgeZone(n, x) {
-    if (!S.sel[n.id]) return null;
-    var x0 = xOf(n.beat), w = Math.max(4, n.len * S.pxb - 1), x1 = x0 + w;
-    var z = w < 26 ? Math.min(8, w * 0.34) : Math.min(16, Math.max(10, w * 0.28));
-    if (x >= x1 - z) return 'r';
-    if (x <= x0 + z && w >= 14) return 'l';
+    var x0 = xOf(n.beat), w = noteWidth(n), x1 = x0 + w;
+    var out = hitOut(), inn = hitIn(w);
+    if (x >= x1 - inn && x <= x1 + out) return 'r';
+    if (w >= 34 && x <= x0 + inn && x >= x0 - out * 0.6) return 'l';
     return null;
   }
+  function floorSnap(b) { var g = snapBeats(); if (g <= 0) return r4(b); return r4(Math.floor(b / g + 1e-6) * g); }
 
   function onDown(e) {
     if (!S.open) return;
     if (e.button != null && e.button > 0) return;
+    if (e.pointerType === 'touch' || e.pointerType === 'pen') { S.touch = true; S.pointers[e.pointerId] = { x: e.clientX, y: e.clientY }; }
+    else if (e.pointerType === 'mouse') S.touch = false;
+    if (S.pinch) return;
+    if (S.pan) return; /* Scroll / Pan mode: native scrolling, no edits */
     var t = e.target;
     if (t && t.closest && t.closest('.sme-keys')) {
       var k = t.closest('.sme-key');
@@ -480,7 +557,9 @@
     if (n) {
       var edge = null;
       var he = t.closest && t.closest('.sme-h');
-      if (S.sel[n.id]) edge = he ? he.getAttribute('data-edge') : edgeZone(n, p.x);
+      if (he && he.closest('.sme-note') && byId(he.closest('.sme-note').getAttribute('data-id')) === n) edge = he.getAttribute('data-edge');
+      if (!edge) edge = edgeZone(n, p.x);
+      if (edge === 'l' && noteWidth(n) < 34) edge = null;
       if (additive && !edge) {
         if (S.sel[n.id]) delete S.sel[n.id]; else S.sel[n.id] = true;
         renderNotes(); updateReadout(); audition(n);
@@ -501,12 +580,56 @@
     }
 
     /* empty grid */
-    if (S.mode === 'select') {
+    if (S.mode === 'select' && !additive) {
       S.drag = { kind: 'marquee', x0: p.x, y0: p.y, x1: p.x, y1: p.y, additive: additive, base: additive ? Object.assign({}, S.sel) : {}, moved: false, pid: e.pointerId };
       if (!additive) { clearSel(); renderNotes(); updateReadout(); }
+    } else if (S.mode === 'select' && additive) {
+      S.drag = { kind: 'marquee', x0: p.x, y0: p.y, x1: p.x, y1: p.y, additive: true, base: Object.assign({}, S.sel), moved: false, pid: e.pointerId };
     } else {
-      S.drag = { kind: 'draw', x0: p.x, y0: p.y, moved: false, pid: e.pointerId, cx: e.clientX, cy: e.clientY };
+      beginDraw(p, e);
     }
+  }
+
+  /* Press on empty grid: create the note right away so its length can be stretched live */
+  function beginDraw(p, e) {
+    var li = laneAt(p.y);
+    var b = Math.max(0, floorSnap(p.x / S.pxb));
+    var n = { id: 'n' + (S.uid++), beat: r4(b), len: Math.max(MIN_FREE, S.defLen || 1), vel: 100 };
+    if (S.drums) n.row = S.lanes[li]; else n.midi = S.top - li;
+    var dup = S.notes.some(function (q) { return Math.abs(q.beat - n.beat) < EPS && (S.drums ? q.row === n.row : q.midi === n.midi); });
+    if (dup) { S.drag = null; return; }
+    var before = snapshot();
+    S.notes.push(n);
+    clearSel(); S.sel[n.id] = true;
+    audition(n);
+    S.drag = { kind: 'draw', x0: p.x, y0: p.y, moved: false, pid: e.pointerId, cx: e.clientX, cy: e.clientY, note: n, anchor: n.beat, before: before, li: li };
+    renderNotes();
+    showTip(e.clientX, e.clientY, 'Length ' + lenLabel(n.len));
+    updateReadout();
+  }
+  function updateDraw(d, e) {
+    var p = gridPoint(e);
+    var thr = S.touch ? 10 : 6;
+    if (!d.moved && Math.abs(e.clientX - d.cx) < thr && Math.abs(e.clientY - d.cy) < thr) return;
+    if (!d.moved && Math.abs(e.clientX - d.cx) < Math.abs(e.clientY - d.cy)) return; /* vertical drift: keep tap behaviour */
+    d.moved = true;
+    var n = d.note, g = snapBeats(), step = g > 0 ? g : MIN_FREE;
+    var pb = p.x / S.pxb;
+    if (pb >= d.anchor) {
+      var end = g > 0 ? r4(Math.round(pb / g) * g) : r4(pb);
+      if (end < d.anchor + step - EPS) end = r4(d.anchor + step);
+      n.beat = d.anchor;
+      n.len = r4(Math.max(step, end - d.anchor));
+    } else {
+      var st = Math.max(0, floorSnap(pb));
+      var endL = r4(d.anchor + step);
+      if (st > d.anchor - step + EPS) st = r4(Math.max(0, d.anchor - step));
+      n.beat = st;
+      n.len = r4(Math.max(step, endL - st));
+    }
+    renderNotes();
+    showTip(e.clientX, e.clientY, 'Length ' + lenLabel(n.len));
+    updateReadout('Drawing ' + (S.drums ? n.row : noteName(n.midi)) + ' · length ' + lenLabel(n.len));
   }
 
   function onMove(e) {
@@ -524,7 +647,7 @@
       if (d.moved) applyMarquee(d);
       return;
     }
-    if (d.kind === 'draw') { if (Math.abs(e.clientX - d.cx) > 6 || Math.abs(e.clientY - d.cy) > 6) d.moved = true; return; }
+    if (d.kind === 'draw') { e.preventDefault(); updateDraw(d, e); return; }
     if (!d.moved && Math.abs(dx) < 3 && Math.abs(dy) < 3) return;
     d.moved = true;
     e.preventDefault();
@@ -635,7 +758,13 @@
       return;
     }
     if (d.kind === 'draw') {
-      if (!d.moved) drawNote(d.x0, d.y0);
+      var dn = d.note;
+      if (!d.moved && dn) dn.len = Math.max(MIN_FREE, S.defLen || 1);
+      S.undo.push(d.before); if (S.undo.length > 80) S.undo.shift(); S.redo.length = 0;
+      dedupe();
+      writeBack();
+      render();
+      if (dn) status((d.moved ? '✏️ Drew ' : '✏️ Added ') + (S.drums ? dn.row : noteName(dn.midi)) + ' · length ' + lenLabel(dn.len));
       return;
     }
     if (!d.moved) { updateToolbar(); return; }
@@ -653,6 +782,45 @@
     });
     S.notes = out;
   }
+  /* Shorter (−) / Longer (+) and length presets for the selected notes */
+  function nudgeLen(dir) {
+    var ns = selNotes(); if (!ns.length) return;
+    var g = snapBeats(); var step = g > 0 ? g : 0.25;
+    pushUndo();
+    ns.forEach(function (n) { n.len = r4(Math.max(step, n.len + dir * step)); });
+    writeBack(); render();
+    status((dir > 0 ? 'Longer (+) ' : 'Shorter (−) ') + (ns.length === 1 ? 'length ' + lenLabel(ns[0].len) : ns.length + ' notes'));
+  }
+  function applyPreset(id) {
+    var v = presetBeats(id);
+    S.defLen = v;
+    var ns = selNotes();
+    if (ns.length) {
+      pushUndo();
+      ns.forEach(function (n) { n.len = r4(v); });
+      writeBack();
+    }
+    render();
+    status('Length ' + lenLabel(v) + (ns.length ? ' · ' + ns.length + ' note' + (ns.length === 1 ? '' : 's') : ' · new notes from a single tap'));
+  }
+  function setPan(on) {
+    S.pan = !!on;
+    if (S.pan) S.drag = null;
+    updateToolbar(); updateReadout();
+  }
+  function vzoom(dir) {
+    var sc = $('smeScroll');
+    var mid = (sc.scrollTop + sc.clientHeight / 2 - 26) / S.rowh;
+    S.vzoom = clamp(Math.round(S.vzoom * (dir > 0 ? 1.25 : 0.8) * 100) / 100, 0.6, 2.2);
+    setupLanesKeep();
+    render();
+    sc.scrollTop = Math.max(0, mid * S.rowh - sc.clientHeight / 2 + 26);
+  }
+  function setupLanesKeep() {
+    var base = S.drums ? (isMobileLayout() ? 44 : 36) : (isMobileLayout() ? 30 : 22);
+    S.rowh = Math.round(base * S.vzoom);
+  }
+
   function drawNote(x, y) {
     var li = laneAt(y);
     var b = Math.max(0, snapPos(x / S.pxb));
@@ -788,12 +956,13 @@
     loadNotes(tg.clip);
     clearSel();
     S.undo.length = 0; S.redo.length = 0;
-    S.mode = 'select'; S.multi = false;
+    S.mode = 'draw'; S.multi = false; S.pan = false; S.pinch = null; S.pointers = {}; S.vzoom = 1;
     S.pxb = isMobileLayout() ? 64 : 84;
     setupLanes();
     S.open = true;
     S.opener = opener || null;
     root.hidden = false;
+    watchHidden();
     document.documentElement.classList.add('sme-lock');
     render();
     /* scroll so notes are in view */
@@ -808,6 +977,13 @@
     sc.scrollLeft = isFinite(fb) ? Math.max(0, fb * S.pxb - 8) : 0;
     try { root.focus({ preventScroll: true }); } catch (e) {}
     return true;
+  }
+  /* The window's ✕ Close (closable-windows layer) hides #smeRoot directly: keep editor state in sync */
+  var hiddenWatch = null;
+  function watchHidden() {
+    if (hiddenWatch || !root || typeof MutationObserver === 'undefined') return;
+    hiddenWatch = new MutationObserver(function () { if (S.open && root.hidden) close(); });
+    hiddenWatch.observe(root, { attributes: true, attributeFilter: ['hidden'] });
   }
   function close() {
     if (!S.open) return;
@@ -824,8 +1000,16 @@
     $('smeDone').addEventListener('click', close);
     $('smePlay').addEventListener('click', function () { if (S.playing) stopClip(); else playClip(); });
     $('smeStop').addEventListener('click', stopClip);
-    $('smeModeSelect').addEventListener('click', function () { S.mode = 'select'; updateToolbar(); updateReadout(); });
-    $('smeModeDraw').addEventListener('click', function () { S.mode = 'draw'; updateToolbar(); updateReadout(); });
+    $('smeModeSelect').addEventListener('click', function () { S.mode = 'select'; S.pan = false; updateToolbar(); updateReadout(); });
+    $('smeModeDraw').addEventListener('click', function () { S.mode = 'draw'; S.pan = false; updateToolbar(); updateReadout(); });
+    $('smePan').addEventListener('click', function () { setPan(!S.pan); });
+    $('smeShorter').addEventListener('click', function () { nudgeLen(-1); });
+    $('smeLonger').addEventListener('click', function () { nudgeLen(1); });
+    Array.prototype.forEach.call(root.querySelectorAll('.sme-presets button'), function (b) {
+      b.addEventListener('click', function () { applyPreset(b.getAttribute('data-len')); });
+    });
+    $('smeVZoomOut').addEventListener('click', function () { vzoom(-1); });
+    $('smeVZoomIn').addEventListener('click', function () { vzoom(1); });
     $('smeMulti').addEventListener('click', function () { S.multi = !S.multi; if (S.multi) S.mode = 'select'; updateToolbar(); updateReadout(); });
     $('smeSnap').addEventListener('change', function () { S.snap = this.value; render(); });
     $('smeSelAll').addEventListener('click', selectAll);
@@ -838,8 +1022,35 @@
     var grid = $('smeGrid');
     root.addEventListener('pointerdown', onDown);
     window.addEventListener('pointermove', onMove, { passive: false });
-    window.addEventListener('pointerup', onUp);
-    window.addEventListener('pointercancel', function (e) { if (S.drag) { var d = S.drag; S.drag = null; hideTip(); if (d.before) { S.notes = cloneNotes(d.before.notes); } var m = $('smeMarq'); if (m) m.parentNode.removeChild(m); renderNotes(); } });
+    window.addEventListener('pointerup', function (e) { delete S.pointers[e.pointerId]; if (S.pinch && Object.keys(S.pointers).length < 2) S.pinch = null; onUp(e); });
+    window.addEventListener('pointercancel', function (e) { delete S.pointers[e.pointerId]; if (S.drag) { var d = S.drag; S.drag = null; hideTip(); if (d.before) { S.notes = cloneNotes(d.before.notes); S.sel = Object.assign({}, d.before.sel); } var m = $('smeMarq'); if (m && m.parentNode) m.parentNode.removeChild(m); renderNotes(); updateToolbar(); } });
+    /* Two-finger pan: move around the piano roll without editing notes */
+    var scroller = $('smeScroll');
+    scroller.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'touch') return;
+      S.pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var ids = Object.keys(S.pointers);
+      if (ids.length === 2) {
+        if (S.drag) {
+          var d = S.drag; S.drag = null; hideTip();
+          if (d.before) { S.notes = cloneNotes(d.before.notes); S.sel = Object.assign({}, d.before.sel); }
+          var m = $('smeMarq'); if (m && m.parentNode) m.parentNode.removeChild(m);
+          renderNotes();
+        }
+        var a = S.pointers[ids[0]], b = S.pointers[ids[1]];
+        S.pinch = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, sl: scroller.scrollLeft, st: scroller.scrollTop };
+      }
+    }, true);
+    window.addEventListener('pointermove', function (e) {
+      if (!S.pointers[e.pointerId]) return;
+      S.pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (!S.pinch) return;
+      var ids = Object.keys(S.pointers); if (ids.length < 2) return;
+      var a = S.pointers[ids[0]], b = S.pointers[ids[1]];
+      scroller.scrollLeft = S.pinch.sl - ((a.x + b.x) / 2 - S.pinch.x);
+      scroller.scrollTop = S.pinch.st - ((a.y + b.y) / 2 - S.pinch.y);
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
     root.setAttribute('tabindex', '-1');
     window.addEventListener('keydown', function (e) {
       if (!S.open) return;
@@ -979,21 +1190,23 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
   window.sparkProMidiEditorV1 = {
-    version: '1.0.0',
+    version: '1.1.0',
     open: open,
     close: close,
     isOpen: function () { return S.open; },
     undo: undo, redo: redo, selectAll: selectAll, deleteSelected: deleteSel, duplicateSelected: duplicateSel,
     setMode: function (m) { S.mode = m === 'draw' ? 'draw' : 'select'; updateToolbar(); },
+    setPan: setPan, nudgeLength: nudgeLen, applyPreset: applyPreset,
     setSnap: function (s) { S.snap = s; var el = $('smeSnap'); if (el) el.value = s; render(); },
     getState: function () {
       var c = clip();
       return {
-        open: S.open, rowKey: S.rowKey, clipId: S.clipId, drums: S.drums, mode: S.mode, multi: S.multi, snap: S.snap,
+        open: S.open, rowKey: S.rowKey, clipId: S.clipId, drums: S.drums, mode: S.mode, multi: S.multi, snap: S.snap, pan: S.pan, defLen: S.defLen, vzoom: S.vzoom,
         pxPerBeat: S.pxb, rowH: S.rowh, top: S.top, keysW: keysW(),
         notes: S.notes.map(function (n) { return { id: n.id, beat: n.beat, len: n.len, midi: n.midi, row: n.row, sel: !!S.sel[n.id] }; }),
         selected: selIds(),
         clip: c ? { id: c.id, startBeat: c.startBeat, durationBeats: c.durationBeats, notes: JSON.parse(JSON.stringify(c.notes || [])) } : null,
+        playing: S.playing,
         undoDepth: S.undo.length, redoDepth: S.redo.length,
         title: S.open ? ($('smeTitleMain').textContent + ' — ' + $('smeTitleSub').textContent) : ''
       };

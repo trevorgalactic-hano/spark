@@ -831,6 +831,8 @@
     categories: CATS.map(function (c) { return { id: c.id, name: c.name }; }),
     inventory: inventory,
     groups: function () { var g = groupItems(inventory()); var o = {}; Object.keys(g).forEach(function (k) { o[k] = g[k].map(function (i) { return i.label; }); }); return o; },
-    apply: apply
+    apply: apply,
+    addTrack: function (kind, name) { return addInstrumentTrack(kind, name); },
+    preview: function (kind, name) { try { var L = window.galaSparkLab; var c = L && L.ac && L.ac(); if (c) { if (kind === 'kit') { L.setDrumKit(name); L.perfDrum('kick'); } else L.perfKey(60, name); } } catch (e) {} }
   };
 })();

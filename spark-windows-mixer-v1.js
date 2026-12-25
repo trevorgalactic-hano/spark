@@ -58,6 +58,8 @@
     '#sawDock.saw-open > .swm-menu > button.saw-win{display:inline-flex!important;justify-content:flex-start}',
     '@media (min-width:901px){#sdTools#sdTools{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none}#sdTools#sdTools > *{flex:none!important}#sdTools#sdTools::-webkit-scrollbar{display:none}}',
     '#sawDock > .swm-menu{position:fixed!important}',
+    '/* Dec 24 mobile fix: iPhone Safari clips the fixed Windows menu inside the horizontally scrolling #sdPhoneTools (overflow-x:auto + overflow-y:hidden). */',
+    '@media (max-width:900px){html body.saw-on #sdPhoneTools:has(> #sawDock.saw-open){overflow:visible!important;overflow-x:visible!important;overflow-y:visible!important}#sdPhoneTools > #sawDock.saw-open > .swm-menu{position:absolute!important;top:calc(100% + 4px)!important;left:0!important;z-index:100000!important;max-height:calc(100dvh - 260px);overflow-y:auto;-webkit-overflow-scrolling:touch}}',
     '@media (max-width:900px){#sdPhoneTools > #sawDock{margin:0!important}#sdPhoneTools{overflow:visible!important}#sdPhoneTools > #sawDock.saw-open > .swm-menu{grid-template-columns:repeat(2,minmax(130px,1fr))}}',
     '/* consistent window title bars */',
     '.swm-bar{display:flex!important;align-items:center;gap:8px;box-sizing:border-box;flex:none;min-height:52px;padding:4px 6px 4px 14px;margin:0 0 6px;border-bottom:1px solid rgba(201,162,39,.45);background:linear-gradient(180deg,rgba(18,26,51,.96),rgba(10,16,32,.96));border-radius:12px 12px 0 0;color:#FFD968}',

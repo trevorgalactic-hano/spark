@@ -818,7 +818,7 @@
       '.sdk-badge .sdk-count{color:#8DEBFA;font-weight:600;font-size:12px}',
       '.sdk-badge .sdk-cat{display:inline-block;padding:3px 8px;border-radius:999px;border:1px solid rgba(141,235,250,.45);color:#8DEBFA;font-size:11px;font-weight:700;letter-spacing:.02em}',
       '.sdk-chips{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 4px;max-width:100%}',
-      '.sdk-chip{flex:none;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(201,162,39,.45);background:rgba(18,28,56,.7);color:#F3EAD8;font:700 12px/1 inherit;cursor:pointer;white-space:nowrap;touch-action:manipulation}',
+      '.sdk-chip{flex:none;min-width:44px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(201,162,39,.45);background:rgba(18,28,56,.7);color:#F3EAD8;font:700 12px/1 inherit;cursor:pointer;white-space:nowrap;touch-action:manipulation}',
       '.sdk-chip[aria-pressed="true"]{background:linear-gradient(180deg,#FFD968,#C9A227);color:#1a1204;border-color:#FFD968}',
       '#sdPads > .sdk-picker,#sdPadsV > .sdk-picker{order:0}',
       '#swmPadsWin .sdk-picker{padding:4px 2px}',

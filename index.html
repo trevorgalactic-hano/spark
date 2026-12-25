@@ -1159,7 +1159,9 @@ function playDrum(name,t,vol){
   var ctx=RC().ctx; if(!ctx) return; if(!NB) NB=noiseBuf(ctx); vol=vol==null?1:vol;
   function osc(type,f0,f1,dur,peak){ var o=ctx.createOscillator(),g=ctx.createGain(); o.type=type; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(Math.max(1,f1),t+dur); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(peak*vol,t+0.002); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.connect(g); g.connect(RC().dest); o.start(t); o.stop(t+dur+0.05); }
   function noise(dur,peak,ftype,freq){ var s=ctx.createBufferSource(); s.buffer=NB; var f=ctx.createBiquadFilter(); f.type=ftype; f.frequency.value=freq; var g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(peak*vol,t+0.001); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); s.connect(f); f.connect(g); g.connect(RC().dest); s.start(t); s.stop(t+dur+0.05); }
-  var rec=(DRUMKITS[drumKit]||DRUMKITS['Spark Kit'])[name]||DRUMKITS['Spark Kit'][name]; if(!rec) return; /* SPARK PRO v1.0.0: pad voices missing from a kit fall back to the Spark Kit recipe */
+  /* SPARK EXPANDED DRUM KITS v1.0.0: a drum track's own kit (tr.drumKit) wins for its playback / export; new library kits use the studio synthesizer. */
+  var kitNow=drumKit; try{ var sdk=window.sparkDrumKitsV1; if(sdk){ var tk=sdk.kitForDest(RC().dest, ctx); if(tk) kitNow=tk; var kt=DRUMKITS[kitNow]; if(kt&&kt.__sdk2&&sdk.play(kitNow,name,t,vol,ctx,RC().dest,NB)) return; } }catch(sdkE){}
+  var rec=(DRUMKITS[kitNow]||DRUMKITS['Spark Kit'])[name]||DRUMKITS['Spark Kit'][name]; if(!rec) return; /* SPARK PRO v1.0.0: pad voices missing from a kit fall back to the Spark Kit recipe */
   for(var ci=0;ci<rec.length;ci++){ var cc=rec[ci]; if(cc[0]==='o') osc(cc[1],cc[2],cc[3],cc[4],cc[5]); else noise(cc[1],cc[2],cc[3],cc[4]); }
 }
 /* ============ INSTRUMENTS (parametric voices) ============ */
@@ -22872,5 +22874,7 @@ html body #sp2RegionBar:not([hidden]), html body.sd-on #sp2RegionBar:not([hidden
 <!-- SPARK TRACK DELETE ON DOUBLE-CLICK v1.0.0 · Dec 25, 2026 · double-click / double-tap a track instrument header in the Arranger to open Track Actions with Delete Track (Undo available) -->
 <script src="/spark-track-delete-v1.js"></script>
 <!-- SPARK CHORD PADS FIX v1.0.0 · Dec 25, 2026 · no background instrument left ringing when selecting Chords; chord pads, keys and drum pads never select like text on iPhone --><script src="/spark-chord-pads-fix-v1.js"></script>
+<!-- SPARK EXPANDED DRUM KIT LIBRARY v1.0.0 · Dec 25, 2026 · 28 new studio drum kits in five categories, Drum Pads kit picker with categories, Previous / Next kit, per-track kit -->
+<script src="/spark-drum-kits-v1.js"></script>
 </body>
 </html>

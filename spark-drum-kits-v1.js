@@ -916,6 +916,8 @@
         Array.prototype.forEach.call(p.querySelectorAll('.sdk-chip'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-sdk-cat') === filter ? 'true' : 'false'); });
       });
       syncNativeSelects();
+      /* the pads header ("Pads · kit") can lag behind when a kit is added from the browser; keep it truthful */
+      ['sdPadsKit', 'sdPadsVKit'].forEach(function (id) { var e = document.getElementById(id); var want = 'Pads · ' + cur; if (e && e.textContent !== want) e.textContent = want; });
     } catch (e) { if (window.console) console.warn('drum kit picker', e); }
     syncing = false;
   }

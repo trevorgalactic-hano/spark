@@ -983,14 +983,18 @@ function cvChords(){
 }
 function cvNotes(ch,oct){ var base=12*((oct==null?cvOct:oct)+1)+ch.root; return ch.iv.map(function(x){ return base+x; }); }
 var cvHeld={};
+function cvHoldKey(i,btn,oct){ var o=btn&&btn.getAttribute?btn.getAttribute('data-oct-row'):null; if(o==null&&oct!=null) o=oct; return o==null?String(i):(i+'@'+o); }   /* HB-82: hold per cell (chord + octave row), so the same chord in two octaves never strands the first one's notes */
 function cvPlay(i,btn,oct){
   var ch=cvChords()[i]; if(!ch||!window.SparkKeys) return;
-  var ns=cvNotes(ch,oct); cvHeld[i]=ns;
+  var ns=cvNotes(ch,oct); cvHeld[cvHoldKey(i,btn,oct)]=ns;
   ns.forEach(function(n){ try{ SparkKeys.noteOn(n); }catch(e){} });   /* all chord tones start together so their recorded lengths match the hold */
   if(btn) btn.classList.add('on');
 }
 function cvStop(i,btn){
-  var ns=cvHeld[i]; if(ns){ delete cvHeld[i]; ns.forEach(function(n){ try{ SparkKeys.noteOff(n); }catch(e){} }); }   /* hold-length: note-off right at release, so the recorder stores the real hold */
+  var pre=String(i)+'@', keys=[];
+  if(btn){ var k=cvHoldKey(i,btn); keys=cvHeld[k]?[k]:Object.keys(cvHeld).filter(function(q){ return q===String(i)||q.indexOf(pre)===0; }); }
+  else keys=Object.keys(cvHeld).filter(function(q){ return q===String(i)||q.indexOf(pre)===0; });
+  keys.forEach(function(k){ var ns=cvHeld[k]; delete cvHeld[k]; ns.forEach(function(n){ try{ SparkKeys.noteOff(n); }catch(e){} }); });   /* hold-length: note-off right at release, so the recorder stores the real hold */
   if(btn) btn.classList.remove('on');
 }
 function cvSetOct(d){ cvOct=Math.max(3,Math.min(5,cvOct+d)); cvRenderPads(); }
@@ -1463,7 +1467,7 @@ setInterval(function(){ var rec=takeRec(); var gs=null; try{ var b=document.quer
   opRecWas=rec; if(gs!==null) opGuideWas=gs; },250);
 
 /* hold-length safety: lift every held chord voice on blur / hidden tab so nothing sticks */
-function cvReleaseAll(){ Object.keys(cvHeld).forEach(function(i){ cvStop(+i,null); }); try{ opStop(null); }catch(e){} cvKeyCell={};
+function cvReleaseAll(){ Object.keys(cvHeld).forEach(function(k){ cvStop(parseInt(k,10),null); }); try{ opStop(null); }catch(e){} cvKeyCell={};
   document.querySelectorAll('.sp2-cvpad.on,.sp2-opbtn.on').forEach(function(b){ b.classList.remove('on'); }); }
 window.addEventListener('blur',cvReleaseAll); document.addEventListener('visibilitychange',function(){ if(document.hidden) cvReleaseAll(); });
 })();

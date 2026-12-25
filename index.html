@@ -11937,7 +11937,8 @@ window.SparkKeys={ version:'1.1.0', active:active, noteOn:noteOn, noteOff:noteOf
   recorder:Rec, setSongKey:setSongKey,
   getSongKey:function(){ return {root:songKey.root, mode:songKey.mode, name:keyName(songKey.root, songKey.mode), sf:sfFor(songKey.root, songKey.mode)}; },
   selectInstrument:selectInstrument,
-  getInstrument:function(){ return {kind:selInst.kind, name:selInst.name}; } };
+  getInstrument:function(){ return {kind:selInst.kind, name:selInst.name}; },
+  releaseAll:releaseAll };   /* HB-82: lets the Play view let go of latched (tap-to-hold) keys when switching to Chords */
 })();
 
 /* ---------- 4. The 🎶 menu lives inside the widget ----------
@@ -16512,6 +16513,9 @@ function cpChords(){
 function cpBuild(){ cpBuildCircle(); }
 /* ---------- 1c. Circle of Fifths chord selector: play + record any chord (Trevor, Dec 4, 2026) ---------- */
 var cp7th = false;
+var cpWheelLive = [];   /* HB-82: release callbacks of every wedge/centre built so far (older builds too), so latched wheel chords never keep ringing after a rebuild or a mode switch */
+function cpReleaseWheel(){ cpWheelLive.forEach(function(f){ try{ f(); }catch(e){} }); }   /* callbacks stay registered: the same wedges can be latched again later */
+window.sparkReleaseChordWheel = cpReleaseWheel;
 var cpSel = null;      /* the chord the wheel centre is showing — set on every wedge press */
 var cpKeyChord = null; /* the song-key chord of the latest build — the centre's chord before any wedge is pressed */
 var CP_MAJ = [
@@ -16538,6 +16542,8 @@ function cpWedgeD(cx, cy, r1, r2, a0, a1){
 }
 function cpBuildCircle(){
   var grid = $('sdChordGrid'); if (!grid) return;
+  cpReleaseWheel();   /* HB-82: a rebuild used to forget latched wedges while their chord kept ringing */
+  cpWheelLive = [];
   grid.innerHTML = '';
   cpSel = null; cpKeyChord = null;
   var K = (window.SparkKeys && SparkKeys.getSongKey) ? SparkKeys.getSongKey() : { root:0, mode:'major' };
@@ -16604,6 +16610,11 @@ function cpBuildCircle(){
       cpSel = ch;
       ch.notes.forEach(function(n, i){ setTimeout(function(){ if (held || latched){ try{ SparkKeys.noteOn(n); }catch(e){} } }, i * 28); });
     });
+    cpWheelLive.push(function(){
+      var was = held || latched; held = false; latched = false;
+      if (!was) return; paint(false);
+      ch.notes.forEach(function(n){ try{ SparkKeys.noteOff(n); }catch(e){} });
+    });
     function off(){
       if (!held) return; held = false;
       if (Date.now() - downAt >= 400){ latched = true; paint(true); return; }
@@ -16636,6 +16647,11 @@ function cpBuildCircle(){
     centerNotes.textContent = ch.names.join(' · ');
     ch.notes.forEach(function(n, i){ setTimeout(function(){ if (cHeld || cLatched){ try{ SparkKeys.noteOn(n); }catch(e){} } }, i * 28); });
   }
+  cpWheelLive.push(function(){
+    var was = cHeld || cLatched; cHeld = false; cLatched = false;
+    if (!was) return; cPaint(false);
+    if (cChord) cChord.notes.forEach(function(n){ try{ SparkKeys.noteOff(n); }catch(e){} });
+  });
   function cOff(){
     if (!cHeld) return; cHeld = false;
     if (Date.now() - cDownAt >= 400){ cLatched = true; cPaint(true); return; }
@@ -16656,6 +16672,13 @@ function cpBuildCircle(){
 }
 
 function cpSetMode(chords){
+  /* HB-82: switching Keyboard <-> Chord Player lets go of anything the other mode left ringing
+     (a tapped keyboard key latches and holds its note; a held wheel wedge latches its chord). */
+  if (chordMode !== !!chords){
+    try{ if (window.SparkKeys && SparkKeys.releaseAll) SparkKeys.releaseAll(); }catch(e){}
+    try{ cpReleaseWheel(); }catch(e){}
+    try{ document.dispatchEvent(new CustomEvent('spark-play-mode-change', { detail: { chords: !!chords } })); }catch(e){}
+  }
   chordMode = !!chords;
   var kh = $('sdKeysHost'), chh = $('sdChordHost'), bk = $('sdPlayModeKeys'), bc = $('sdPlayModeChords');
   if (kh) kh.style.display = chordMode ? 'none' : '';
@@ -22848,5 +22871,6 @@ html body #sp2RegionBar:not([hidden]), html body.sd-on #sp2RegionBar:not([hidden
 <script src="/spark-mobile-instruments-v1.js"></script>
 <!-- SPARK TRACK DELETE ON DOUBLE-CLICK v1.0.0 · Dec 25, 2026 · double-click / double-tap a track instrument header in the Arranger to open Track Actions with Delete Track (Undo available) -->
 <script src="/spark-track-delete-v1.js"></script>
+<!-- SPARK CHORD PADS FIX v1.0.0 · Dec 25, 2026 · no background instrument left ringing when selecting Chords; chord pads, keys and drum pads never select like text on iPhone --><script src="/spark-chord-pads-fix-v1.js"></script>
 </body>
 </html>

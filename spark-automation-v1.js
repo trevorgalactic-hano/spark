@@ -849,6 +849,7 @@
     if (!r || !r.tr) return;
     var a = autoOf(r.tr, true);
     if (PARAM_IDS.indexOf(s.value) >= 0) a.sel = s.value;
+    try { s.blur(); } catch (x) {} /* keep keyboard Undo / Redo and A shortcut available */
     e.stopPropagation();
     scheduleDecorate();
   }

@@ -190,6 +190,61 @@
     return 8;
   }
 
+  /* HB-116 polish: My Songs reports the musical length — the bar where the last clip ends —
+     instead of the Arranger timeline length, which always keeps 4 bars of scroll padding past
+     the last clip (76-bar songs showed 80, 96-bar songs showed 100). The stored timelineBars
+     (used to restore the Arranger) is untouched. Songs with no clips fall back to timeline bars. */
+  var METER_BPB = { '4/4': 4, '3/4': 3, '6/8': 3, '2/4': 2, '5/4': 5 };
+  function musicalBars(snap) {
+    try {
+      if (!snap) return null;
+      var lists = [];
+      if (Array.isArray(snap.tracks)) lists.push(snap.tracks);
+      if (snap.prod && Array.isArray(snap.prod.tracks)) lists.push(snap.prod.tracks);
+      var bpb = METER_BPB[snap.meter] || 4;
+      var maxEnd = 0, any = false;
+      lists.forEach(function (tracks) {
+        tracks.forEach(function (tr) {
+          if (!tr) return;
+          if (Array.isArray(tr.sdClips) && tr.sdClips.length) {
+            tr.sdClips.forEach(function (c) {
+              if (!c) return;
+              var end = (+c.startBeat || 0) + (+c.durationBeats || 0);
+              if (isFinite(end)) { any = true; if (end > maxEnd) maxEnd = end; }
+            });
+          } else if (Array.isArray(tr.events) && tr.events.length) {
+            tr.events.forEach(function (e) {
+              if (!e) return;
+              var b = e.beat != null ? +e.beat : (e.start != null ? +e.start : NaN);
+              var l = e.len != null ? +e.len : (e.duration != null ? +e.duration : 0);
+              if (isFinite(b)) { any = true; if (b + (isFinite(l) ? l : 0) > maxEnd) maxEnd = b + (isFinite(l) ? l : 0); }
+            });
+          }
+        });
+      });
+      if (!any || !(maxEnd > 0)) return null;
+      return Math.max(1, Math.ceil(maxEnd / bpb - 1e-6));
+    } catch (e) { return null; }
+  }
+  /* The Arranger's timeline is the larger of its stored length and (last clip end + 4 bars of
+     scroll padding). So when the timeline is exactly the clip end + 4, the padding is what makes
+     it longer and the musical length is the clip end. When the timeline is longer than that, the
+     song's own timeline length (e.g. a fresh 32-bar song with a 1-bar starter clip) is reported,
+     exactly as before. */
+  function reportedBars(snap) {
+    var tl = parseInt(snap && snap.timelineBars, 10) || 8;
+    var mb = musicalBars(snap);
+    if (mb == null) return tl;
+    return tl <= mb + 4 ? mb : tl;
+  }
+  function displayBars(meta) {
+    try {
+      var snap = meta && meta.id ? loadProjectData(meta.id) : null;
+      if (snap) return reportedBars(snap);
+    } catch (e) {}
+    return meta ? meta.bars : 8;
+  }
+
   function readMeter() {
     try {
       var ag = AG();
@@ -273,7 +328,7 @@
       scale: P.scale || 'Major',
       prog: P.prog || 'I–V–vi–IV (pop)',
       trackCount: tracks.length,
-      bars: parseInt(snap.timelineBars, 10) || 8,
+      bars: reportedBars(snap),
       syncedAt: (prev && prev.syncedAt) || 0,
       cloudSynced: !!(prev && prev.cloudSynced),
       dirty: (prev && typeof prev.dirty === 'boolean') ? prev.dirty : true
@@ -486,6 +541,33 @@
   }
 
   /* ==================== SAVE & MIGRATION ==================== */
+  /* HB-116 polish: a Mixer FX rack state that is still completely at its defaults (nothing
+     switched on) carries no user edit. Spark attaches one to whichever track is selected, so it
+     can hop between tracks during load/hydration; ignore such default states when deciding
+     whether a save actually changed the song. */
+  function isDefaultMfx(m) {
+    if (!m || typeof m !== 'object') return true;
+    if (m.bypass) return false;
+    if (m.preset && m.preset !== 'custom') return false;
+    var mods = ['autotune', 'pitchshift', 'filter', 'eq', 'comp', 'reverb', 'delay', 'color'];
+    for (var i = 0; i < mods.length; i++) { if (m[mods[i]] && m[mods[i]].on) return false; }
+    if (m.autotune && m.autotune.harmony && m.autotune.harmony !== 'off') return false;
+    var eq = m.eq;
+    if (eq && ((+eq.low || 0) !== 0 || (+eq.mid || 0) !== 0 || (+eq.high || 0) !== 0)) return false;
+    var ps = m.pitchshift;
+    if (ps && ((+ps.semitones || 0) !== 0 || (+ps.cents || 0) !== 0)) return false;
+    return true;
+  }
+  function normalizeForCompare(snap) {
+    delete snap.updatedAt;
+    var lists = [];
+    if (Array.isArray(snap.tracks)) lists.push(snap.tracks);
+    if (snap.prod && Array.isArray(snap.prod.tracks)) lists.push(snap.prod.tracks);
+    lists.forEach(function (tracks) {
+      tracks.forEach(function (tr) { if (tr && tr.mfx && isDefaultMfx(tr.mfx)) delete tr.mfx; });
+    });
+  }
+
   function saveActiveNow(opts) {
     opts = opts || {};
     if (state.switching || !state.activeId) return null;
@@ -493,10 +575,32 @@
     if (!meta) return null;
     var snap = captureLiveSnapshot(meta);
     snap.id = meta.id;
+    /* HB-116 polish: opening My Songs / switching songs saves the live song first. When nothing
+       actually changed since the stored copy, keep its Synced / Local state instead of
+       downgrading a synced song to Local. Real edits change the content and still mark it dirty. */
+    var unchanged = false;
+    var stored = null;
+    try {
+      stored = loadProjectData(meta.id);
+      if (stored) {
+        var a = clone(stored), b = clone(snap);
+        if (a && b) {
+          normalizeForCompare(a); normalizeForCompare(b);
+          unchanged = JSON.stringify(a) === JSON.stringify(b);
+        }
+      }
+    } catch (e) { unchanged = false; }
+    if (unchanged && stored && stored.updatedAt) snap.updatedAt = stored.updatedAt;
     saveProjectData(meta.id, snap);
     var updated = metaFromSnapshot(snap, meta);
-    updated.dirty = true;
-    updated.cloudSynced = false;
+    if (unchanged) {
+      updated.dirty = !!meta.dirty;
+      updated.cloudSynced = !!meta.cloudSynced;
+      updated.updatedAt = meta.updatedAt || updated.updatedAt;
+    } else {
+      updated.dirty = true;
+      updated.cloudSynced = false;
+    }
     var idx = state.projects.indexOf(meta);
     if (idx >= 0) state.projects[idx] = updated;
     saveIndex();
@@ -1335,7 +1439,7 @@
           '<span>' + p.bpm + ' BPM</span>' +
           '<span>' + esc(keyLabel(p.key) + ' ' + p.scale) + '</span>' +
           '<span>' + p.trackCount + ' tracks</span>' +
-          '<span>' + p.bars + ' bars</span>' +
+          '<span>' + displayBars(p) + ' bars</span>' +
           '<span>Updated ' + esc(fmtTime(p.updatedAt)) + '</span>' +
         '</div>'
       );

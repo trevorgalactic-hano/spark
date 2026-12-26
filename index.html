@@ -19021,7 +19021,21 @@ function openKeyPanel(){
     document.body.appendChild(kpPanel);
     kpPanel.querySelector('.sdlr-kp-x').addEventListener('click', closeKeyPanel);
     kpPanel.querySelectorAll('[data-kmode]').forEach(function(b){
-      b.addEventListener('click', function(){ kpMode = b.getAttribute('data-kmode'); renderKeyPanel(); });
+      b.addEventListener('click', function(){
+        kpMode = b.getAttribute('data-kmode');
+        /* HB-116 polish: Major / Minor applies right away to the current root note (same true-transpose
+           key changer the root buttons use; with the same root no notes move). The dialog stays open
+           so a different root can still be picked. */
+        try {
+          var L0 = lab(), P0 = L0 && L0.getP ? L0.getP() : null;
+          if (P0) {
+            var curRoot = ((+P0.key) % 12 + 12) % 12;
+            var curMode = (P0.scale !== 'Major') ? 'minor' : 'major';
+            if (curMode !== kpMode) SD.setSongKey(curRoot, kpMode);
+          }
+        } catch (e) {}
+        renderKeyPanel();
+      });
     });
     kpPanel.querySelector('.sdlr-kp-grid').addEventListener('click', function(e){
       var b = e.target && e.target.closest ? e.target.closest('[data-kroot]') : null; if (!b) return;

@@ -1354,6 +1354,21 @@
         if (P) { P.key = r; P.scale = m === 'major' ? 'Major' : (m === 'minor' ? 'Minor' : m.charAt(0).toUpperCase() + m.slice(1)); }
       }
     } catch (e) {}
+    /* HB-116 polish: the header Key readout (and the chord players / keyboard key follow) read
+       #keySel / #scaleSel, not P.key, so write the composed key there too. Set the values only —
+       never dispatch 'change', because the selects' change handlers transpose the song's notes,
+       and the freshly composed notes are already in this key. */
+    try {
+      var scaleName = m === 'major' ? 'Major' : (m === 'minor' ? 'Natural Minor' : m.charAt(0).toUpperCase() + m.slice(1));
+      var ks = $('keySel'), ss = $('scaleSel');
+      if (ks && ks.value !== String(r)) ks.value = String(r);
+      if (ss) {
+        var has = false;
+        for (var oi = 0; oi < ss.options.length; oi++) { if (ss.options[oi].value === scaleName) { has = true; break; } }
+        if (!has && m === 'minor') scaleName = 'Minor';
+        if (ss.value !== scaleName && (has || m === 'minor')) ss.value = scaleName;
+      }
+    } catch (e) {}
     try {
       if (window.SparkKeys && typeof window.SparkKeys.setSongKey === 'function') {
         window.SparkKeys.setSongKey(r, m);

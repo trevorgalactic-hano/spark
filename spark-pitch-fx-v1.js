@@ -21,28 +21,71 @@
   };
   var SCALE_NAMES = Object.keys(SCALES);
 
+  var AT_HARMONY_MODES = [
+    { id: 'off',      label: 'Off',           semi: 0,   cents: 0,  formant: 0 },
+    { id: 'micro',    label: 'Micro Doubler', semi: 0,   cents: 14, formant: 0.06 },
+    { id: 'oct_up',   label: 'Octave Up',     semi: 12,  cents: 0,  formant: 0.16 },
+    { id: 'oct_down', label: 'Octave Down',   semi: -12, cents: 0,  formant: -0.22 },
+    { id: 'fifth_up', label: 'Fifth Up',      semi: 7,   cents: 0,  formant: 0.10 }
+  ];
+
   var AT_PRESETS = {
-    pop_hard: {
-      name: 'Pop Hard-Tune',
-      retune: 0, humanize: 0, mix: 1.0, transpose: 0, formant: 0
+    classic_studio: {
+      name: 'Classic Studio',
+      desc: 'Balanced 15 ms retune, natural formant, 92% mix',
+      retune: 15, humanize: 0.15, mix: 0.92, transpose: 0, formant: 0,
+      air: 0.18, harmony: 'off', harmonyMix: 0, vibrato: 0, character: 'clean'
     },
-    rnb_smooth: {
-      name: 'Modern R&B Smooth',
-      retune: 24, humanize: 0.25, mix: 0.92, transpose: 0, formant: 0.08
+    hard_pop: {
+      name: 'Hard Pop',
+      desc: '0 ms instant snap, tight lock, crisp vocal air',
+      retune: 0, humanize: 0, mix: 1.0, transpose: 0, formant: 0.08,
+      air: 0.58, harmony: 'off', harmonyMix: 0, vibrato: 0, character: 'crisp'
     },
-    natural_vocal: {
-      name: 'Natural Vocal Polish',
-      retune: 95, humanize: 0.55, mix: 0.80, transpose: 0, formant: 0
+    modern_trap: {
+      name: 'Modern Trap',
+      desc: '4 ms tight snap, warm low-mid body & subtle doubler',
+      retune: 4, humanize: 0.04, mix: 0.96, transpose: 0, formant: -0.10,
+      air: 0.24, harmony: 'micro', harmonyMix: 0.30, vibrato: 0, character: 'warm'
     },
-    chromatic_classic: {
-      name: 'Chromatic Classic',
-      followKey: false, scale: 'Chromatic', customMask: null,
-      retune: 12, humanize: 0.15, mix: 0.95, transpose: 0, formant: 0
+    silky_rnb: {
+      name: 'Silky R&B',
+      desc: '24 ms smooth glide, 25% humanize, warm air sheen',
+      retune: 24, humanize: 0.25, mix: 0.90, transpose: 0, formant: 0.06,
+      air: 0.36, harmony: 'off', harmonyMix: 0, vibrato: 0.22, character: 'silky'
     },
-    octave_harmony: {
-      name: 'Octave Harmony',
-      retune: 10, humanize: 0.10, mix: 0.52, transpose: 12, formant: 0.18
+    hyperpop_bright: {
+      name: 'Hyperpop Bright',
+      desc: '0 ms hard lock, +35% bright formant & high presence',
+      retune: 0, humanize: 0, mix: 1.0, transpose: 0, formant: 0.35,
+      air: 0.74, harmony: 'off', harmonyMix: 0, vibrato: 0, character: 'bright'
+    },
+    robotic_vocoder: {
+      name: 'Robotic Synth',
+      desc: '0 ms rigid lock, vocoder resonance & synth grit',
+      retune: 0, humanize: 0, mix: 1.0, transpose: 0, formant: -0.04,
+      air: 0.28, harmony: 'off', harmonyMix: 0, vibrato: 0, character: 'robotic'
+    },
+    harmony_stack: {
+      name: 'Harmony Stack',
+      desc: 'Smooth pitch lock + blended fifth vocal harmony layer',
+      retune: 12, humanize: 0.10, mix: 0.94, transpose: 0, formant: 0.10,
+      air: 0.32, harmony: 'fifth_up', harmonyMix: 0.75, vibrato: 0.10, character: 'clean'
+    },
+    natural_polish: {
+      name: 'Natural Polish',
+      desc: '95 ms gentle correction, 55% humanize, 78% mix',
+      retune: 95, humanize: 0.55, mix: 0.78, transpose: 0, formant: 0,
+      air: 0.14, harmony: 'off', harmonyMix: 0, vibrato: 0, character: 'clean'
     }
+  };
+
+  var LEGACY_AT_PRESETS = {
+    pop_hard: 'hard_pop',
+    rnb_smooth: 'silky_rnb',
+    natural_vocal: 'natural_polish',
+    chromatic_classic: 'classic_studio',
+    octave_harmony: 'harmony_stack'
   };
 
   var PS_PRESETS = {
@@ -146,12 +189,15 @@
       tgtRatio: 1.0,
       lastTargetMidi: 69,
       sustainFrames: 0,
+      vibPhase: 0,
+      vibEnv: 0,
       params: {
         on: false,
         mask: [1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1],
         retune: 15,
         humanize: 0.15,
-        transpose: 0
+        transpose: 0,
+        vibrato: 0
       },
       telemetry: {
         active: false,
@@ -295,9 +341,19 @@
       }
 
       st.curRatio += (st.tgtRatio - st.curRatio) * alpha;
+      var vibAmt = clamp(+p.vibrato || 0, 0, 1);
+      var effRatio = st.curRatio;
+      if (vibAmt > 0.001) {
+        var vibGoal = st.sustainFrames >= 4 ? 1.0 : 0.0;
+        st.vibEnv += (vibGoal - st.vibEnv) * (1 / (0.14 * st.sr));
+        st.vibPhase += 6.283185307179586 * 5.4 / st.sr;
+        if (st.vibPhase >= 6.283185307179586) st.vibPhase -= 6.283185307179586;
+        var vibSemi = Math.sin(st.vibPhase) * vibAmt * 0.32 * st.vibEnv;
+        effRatio = clamp(st.curRatio * Math.pow(2, vibSemi / 12), 0.25, 4.0);
+      }
 
       // Dual-read-head Hann-windowed granular pitch shifter
-      st.phase += (1.0 - st.curRatio) / G;
+      st.phase += (1.0 - effRatio) / G;
       if (st.phase >= 1.0) st.phase -= Math.floor(st.phase);
       else if (st.phase < 0.0) st.phase += 1.0 - Math.floor(st.phase + 1.0) + (st.phase < -1 ? Math.ceil(-st.phase) - 1 : 0);
       if (st.phase < 0.0 || st.phase >= 1.0) st.phase = ((st.phase % 1.0) + 1.0) % 1.0;
@@ -397,9 +453,9 @@
     'function midiToHz(m){return 440*Math.pow(2,(m-69)/12);}',
     'function quantizeMidi(mf,mask){var base=Math.round(mf),best=base,bd=999;for(var o=-6;o<=6;o++){var c=base+o,pc=((c%12)+12)%12;if(mask[pc]){var d=Math.abs(c-mf);if(d<bd){bd=d;best=c;}}}return best;}',
     'class SparkAutoTuneProc extends AudioWorkletProcessor {',
-    '  constructor(){super();this.sr=sampleRate||44100;this.ring=new Float32Array(RING);this.wIdx=0;this.phase=0;this.yinBuf=new Float32Array(YIN_BUF);this.yinIdx=0;this.hopCnt=0;this.diff=new Float32Array(YIN_W);this.cmnd=new Float32Array(YIN_W);this.hist=[0,0,0];this.histIdx=0;this.curRatio=1;this.tgtRatio=1;this.lastTargetMidi=69;this.sustainFrames=0;this.postCnt=0;this.p={on:false,mask:[1,0,1,0,1,1,0,1,0,1,0,1],retune:15,humanize:0.15,transpose:0};this.port.onmessage=(e)=>{if(e.data)this.p=e.data;};}',
+    '  constructor(){super();this.sr=sampleRate||44100;this.ring=new Float32Array(RING);this.wIdx=0;this.phase=0;this.yinBuf=new Float32Array(YIN_BUF);this.yinIdx=0;this.hopCnt=0;this.diff=new Float32Array(YIN_W);this.cmnd=new Float32Array(YIN_W);this.hist=[0,0,0];this.histIdx=0;this.curRatio=1;this.tgtRatio=1;this.lastTargetMidi=69;this.sustainFrames=0;this.vibPhase=0;this.vibEnv=0;this.postCnt=0;this.p={on:false,mask:[1,0,1,0,1,1,0,1,0,1,0,1],retune:15,humanize:0.15,transpose:0,vibrato:0};this.port.onmessage=(e)=>{if(e.data)this.p=e.data;};}',
     '  detect(){var sr=this.sr,buf=this.yinBuf,N=buf.length,W=YIN_W,start=(this.yinIdx-(W*2)+N*4)%N,sq=0;for(var i=0;i<W;i++){var s=buf[(start+i)%N];sq+=s*s;}if(Math.sqrt(sq/W)<0.008)return {hz:0,conf:0};var tMin=Math.max(20,Math.floor(sr/1150)),tMax=Math.min(W-2,Math.floor(sr/68)),diff=this.diff,cmnd=this.cmnd,rs=0,bt=-1,bv=1;cmnd[0]=1;for(var tau=1;tau<=tMax;tau++){var d=0;for(var j=0;j<W;j++){var dl=buf[(start+j)%N]-buf[(start+j+tau)%N];d+=dl*dl;}diff[tau]=d;rs+=d;var c=rs>1e-12?(d*tau/rs):1;cmnd[tau]=c;if(tau>=tMin&&c<bv){bv=c;bt=tau;}}var ch=-1;for(var t=tMin+1;t<tMax;t++){if(cmnd[t]<0.16&&cmnd[t]<=cmnd[t-1]&&cmnd[t]<=cmnd[t+1]){ch=t;break;}}if(ch<0){if(bt>=tMin&&bv<0.34)ch=bt;else return {hz:0,conf:0};}var x0=ch>1?cmnd[ch-1]:cmnd[ch],x1=cmnd[ch],x2=ch<tMax?cmnd[ch+1]:cmnd[ch],dn=2*(2*x1-x2-x0),sh=Math.abs(dn)>1e-12?clamp((x2-x0)/dn,-0.5,0.5):0,hz=sr/(ch+sh);if(hz<65||hz>1200)return {hz:0,conf:0};return {hz:hz,conf:clamp(1-cmnd[ch],0,1)};}',
-    '  process(inputs,outputs){var inp=inputs[0]&&inputs[0][0],out=outputs[0]&&outputs[0][0];if(!inp||!out)return true;var p=this.p,len=inp.length;if(!p.on){for(var k=0;k<len;k++)out[k]=inp[k];return true;}var retuneMs=clamp(+p.retune||0,0,200),alpha=retuneMs<=0.5?0.08:(1-Math.exp(-1/((retuneMs/1000)*this.sr))),hum=clamp(+p.humanize||0,0,1),tr=clamp(parseInt(p.transpose,10)||0,-12,12),mask=p.mask||[1,1,1,1,1,1,1,1,1,1,1,1],ring=this.ring,yb=this.yinBuf,yN=yb.length;for(var i=0;i<len;i++){var x=inp[i];ring[this.wIdx]=x;yb[this.yinIdx]=x;this.yinIdx=(this.yinIdx+1)%yN;this.hopCnt++;if(this.hopCnt>=YIN_HOP){this.hopCnt=0;var det=this.detect();this.postCnt++;if(det.hz>0){this.hist[this.histIdx]=det.hz;this.histIdx=(this.histIdx+1)%3;var a=this.hist[0],b=this.hist[1],c=this.hist[2],mHz=(a>0&&b>0&&c>0)?(a+b+c-Math.min(a,b,c)-Math.max(a,b,c)):det.hz,mf=hzToMidi(mHz),qM=quantizeMidi(mf,mask);if(qM===this.lastTargetMidi)this.sustainFrames=Math.min(100,this.sustainFrames+1);else{this.lastTargetMidi=qM;this.sustainFrames=0;}var sf=clamp(this.sustainFrames/14,0,1),pull=1-hum*0.42*sf,es=qM-mf,fs=es*pull+tr;this.tgtRatio=clamp(Math.pow(2,fs/12),0.25,4);if(this.postCnt>=4){this.postCnt=0;this.port.postMessage({active:true,detectedHz:mHz,detectedMidi:mf,targetMidi:qM+tr,targetHz:midiToHz(qM+tr),centsError:(mf-qM)*100,appliedCents:fs*100,confidence:det.conf});}}else{this.tgtRatio=Math.pow(2,tr/12);if(this.postCnt>=6){this.postCnt=0;this.port.postMessage({active:false,confidence:0});}}}this.curRatio+=(this.tgtRatio-this.curRatio)*alpha;this.phase+=(1-this.curRatio)/GRAIN;if(this.phase>=1||this.phase<0)this.phase=((this.phase%1)+1)%1;var p0=this.phase,p1=p0+0.5;if(p1>=1)p1-=1;var r0=this.wIdx-(p0*GRAIN+32),i0=Math.floor(r0),f0=r0-i0,y0=ring[i0&RMASK]*(1-f0)+ring[(i0+1)&RMASK]*f0,r1=this.wIdx-(p1*GRAIN+32),i1=Math.floor(r1),f1=r1-i1,y1=ring[i1&RMASK]*(1-f1)+ring[(i1+1)&RMASK]*f1,w0=0.5-0.5*Math.cos(6.283185307179586*p0),y=y0*w0+y1*(1-w0);out[i]=Math.tanh(y*0.96)*1.0416667;this.wIdx=(this.wIdx+1)&RMASK;}return true;}',
+    '  process(inputs,outputs){var inp=inputs[0]&&inputs[0][0],out=outputs[0]&&outputs[0][0];if(!inp||!out)return true;var p=this.p,len=inp.length;if(!p.on){for(var k=0;k<len;k++)out[k]=inp[k];return true;}var retuneMs=clamp(+p.retune||0,0,200),alpha=retuneMs<=0.5?0.08:(1-Math.exp(-1/((retuneMs/1000)*this.sr))),hum=clamp(+p.humanize||0,0,1),tr=clamp(parseInt(p.transpose,10)||0,-12,12),mask=p.mask||[1,1,1,1,1,1,1,1,1,1,1,1],ring=this.ring,yb=this.yinBuf,yN=yb.length;for(var i=0;i<len;i++){var x=inp[i];ring[this.wIdx]=x;yb[this.yinIdx]=x;this.yinIdx=(this.yinIdx+1)%yN;this.hopCnt++;if(this.hopCnt>=YIN_HOP){this.hopCnt=0;var det=this.detect();this.postCnt++;if(det.hz>0){this.hist[this.histIdx]=det.hz;this.histIdx=(this.histIdx+1)%3;var a=this.hist[0],b=this.hist[1],c=this.hist[2],mHz=(a>0&&b>0&&c>0)?(a+b+c-Math.min(a,b,c)-Math.max(a,b,c)):det.hz,mf=hzToMidi(mHz),qM=quantizeMidi(mf,mask);if(qM===this.lastTargetMidi)this.sustainFrames=Math.min(100,this.sustainFrames+1);else{this.lastTargetMidi=qM;this.sustainFrames=0;}var sf=clamp(this.sustainFrames/14,0,1),pull=1-hum*0.42*sf,es=qM-mf,fs=es*pull+tr;this.tgtRatio=clamp(Math.pow(2,fs/12),0.25,4);if(this.postCnt>=4){this.postCnt=0;this.port.postMessage({active:true,detectedHz:mHz,detectedMidi:mf,targetMidi:qM+tr,targetHz:midiToHz(qM+tr),centsError:(mf-qM)*100,appliedCents:fs*100,confidence:det.conf});}}else{this.tgtRatio=Math.pow(2,tr/12);if(this.postCnt>=6){this.postCnt=0;this.port.postMessage({active:false,confidence:0});}}}this.curRatio+=(this.tgtRatio-this.curRatio)*alpha;var va=clamp(+p.vibrato||0,0,1),er=this.curRatio;if(va>0.001){var vg=this.sustainFrames>=4?1:0;this.vibEnv+=(vg-this.vibEnv)*(1/(0.14*this.sr));this.vibPhase+=6.283185307179586*5.4/this.sr;if(this.vibPhase>=6.283185307179586)this.vibPhase-=6.283185307179586;er=clamp(this.curRatio*Math.pow(2,(Math.sin(this.vibPhase)*va*0.32*this.vibEnv)/12),0.25,4);}this.phase+=(1-er)/GRAIN;if(this.phase>=1||this.phase<0)this.phase=((this.phase%1)+1)%1;var p0=this.phase,p1=p0+0.5;if(p1>=1)p1-=1;var r0=this.wIdx-(p0*GRAIN+32),i0=Math.floor(r0),f0=r0-i0,y0=ring[i0&RMASK]*(1-f0)+ring[(i0+1)&RMASK]*f0,r1=this.wIdx-(p1*GRAIN+32),i1=Math.floor(r1),f1=r1-i1,y1=ring[i1&RMASK]*(1-f1)+ring[(i1+1)&RMASK]*f1,w0=0.5-0.5*Math.cos(6.283185307179586*p0),y=y0*w0+y1*(1-w0);out[i]=Math.tanh(y*0.96)*1.0416667;this.wIdx=(this.wIdx+1)&RMASK;}return true;}',
     '}',
     'class SparkPitchShiftProc extends AudioWorkletProcessor {',
     '  constructor(){super();this.sr=sampleRate||44100;this.ring=new Float32Array(RING);this.wIdx=0;this.phase=0;this.curRatio=1;this.tgtRatio=1;this.p={on:false,semitones:0,cents:0};this.port.onmessage=(e)=>{if(e.data)this.p=e.data;};}',
@@ -458,6 +514,68 @@
     };
   }
 
+  function makeRoboticCurve() {
+    var n = 1024, c = new Float32Array(n);
+    for (var i = 0; i < n; i++) {
+      var x = (i * 2) / n - 1;
+      c[i] = Math.tanh(x * 3.8) * 0.85 + Math.sin(x * Math.PI * 2) * 0.10;
+    }
+    return c;
+  }
+
+  function createVocalFlavorStage(ctx) {
+    var inNode = ctx.createGain();
+    var warm = ctx.createBiquadFilter();
+    warm.type = 'peaking'; warm.frequency.value = 280; warm.Q.value = 0.9; warm.gain.value = 0;
+    var pres = ctx.createBiquadFilter();
+    pres.type = 'peaking'; pres.frequency.value = 3200; pres.Q.value = 1.0; pres.gain.value = 0;
+    var robotRes = ctx.createBiquadFilter();
+    robotRes.type = 'peaking'; robotRes.frequency.value = 1650; robotRes.Q.value = 4.2; robotRes.gain.value = 0;
+    var air = ctx.createBiquadFilter();
+    air.type = 'highshelf'; air.frequency.value = 9200; air.gain.value = 0;
+
+    var cleanPath = ctx.createGain(); cleanPath.gain.value = 1.0;
+    var satPath = ctx.createGain(); satPath.gain.value = 0.0;
+    var shaper = ctx.createWaveShaper();
+    shaper.curve = makeRoboticCurve();
+    shaper.oversample = '2x';
+    var outNode = ctx.createGain();
+
+    inNode.connect(warm);
+    warm.connect(pres);
+    pres.connect(robotRes);
+    robotRes.connect(air);
+    air.connect(cleanPath);
+    cleanPath.connect(outNode);
+    air.connect(shaper);
+    shaper.connect(satPath);
+    satPath.connect(outNode);
+
+    return {
+      inNode: inNode,
+      outNode: outNode,
+      set: function (on, airAmt, character) {
+        if (!on) {
+          warm.gain.value = 0;
+          pres.gain.value = 0;
+          robotRes.gain.value = 0;
+          air.gain.value = 0;
+          cleanPath.gain.value = 1.0;
+          satPath.gain.value = 0.0;
+          return;
+        }
+        var a = clamp(+airAmt || 0, 0, 1);
+        air.gain.value = a * 8.5;
+        warm.gain.value = (character === 'warm') ? 3.2 : (character === 'silky' ? 2.0 : 0);
+        pres.gain.value = (character === 'crisp') ? 2.6 : (character === 'bright' ? 3.6 : 0);
+        var isRobotic = character === 'robotic';
+        robotRes.gain.value = isRobotic ? 6.5 : 0;
+        cleanPath.gain.value = isRobotic ? 0.62 : 1.0;
+        satPath.gain.value = isRobotic ? 0.38 : 0.0;
+      }
+    };
+  }
+
   /* ======================== WRAPPED WEB AUDIO STAGE BUILDERS ======================== */
   function createAutoTuneStage(ctx) {
     var inNode = ctx.createGain();
@@ -465,11 +583,19 @@
     var dry = ctx.createGain();
     var wet = ctx.createGain();
     var formant = createFormantTilt(ctx);
+    var flavor = createVocalFlavorStage(ctx);
+    var harmonyStage = createPitchShiftStage(ctx);
+    var harmGain = ctx.createGain();
+    harmGain.gain.value = 0;
 
     inNode.connect(dry);
     dry.connect(outNode);
-    formant.outNode.connect(wet);
+    formant.outNode.connect(flavor.inNode);
+    flavor.outNode.connect(wet);
     wet.connect(outNode);
+    flavor.outNode.connect(harmonyStage.inNode);
+    harmonyStage.outNode.connect(harmGain);
+    harmGain.connect(outNode);
 
     var core = createAutoTuneCore(ctx.sampleRate || 44100);
     var telemetry = core.telemetry;
@@ -533,6 +659,20 @@
         dry.gain.value = 1 - mix;
         wet.gain.value = mix;
         formant.set(on ? (+atCfg.formant || 0) : 0);
+        flavor.set(on, atCfg ? atCfg.air : 0, atCfg ? (atCfg.character || 'clean') : 'clean');
+
+        // Parallel Harmony / Doubler branch
+        var hId = (on && atCfg && atCfg.harmony) ? atCfg.harmony : 'off';
+        var hMeta = AT_HARMONY_MODES.filter(function (x) { return x.id === hId; })[0] || AT_HARMONY_MODES[0];
+        var hMix = (on && hId !== 'off') ? clamp((atCfg.harmonyMix != null ? +atCfg.harmonyMix : 0.55), 0, 1) : 0;
+        harmGain.gain.value = hMix * 0.68;
+        harmonyStage.apply({
+          on: on && hId !== 'off' && hMix > 0.005,
+          semitones: hMeta.semi,
+          cents: hMeta.cents,
+          formant: hMeta.formant,
+          mix: 1.0
+        });
 
         var key = atCfg.key || 0;
         var scale = atCfg.scale || 'Major';
@@ -547,7 +687,8 @@
           mask: mask,
           retune: clamp(+atCfg.retune || 0, 0, 200),
           humanize: clamp(+atCfg.humanize || 0, 0, 1),
-          transpose: clamp(parseInt(atCfg.transpose, 10) || 0, -12, 12)
+          transpose: clamp(parseInt(atCfg.transpose, 10) || 0, -12, 12),
+          vibrato: clamp(+atCfg.vibrato || 0, 0, 1)
         };
         lastParams = msg;
         core.params = msg;
@@ -733,6 +874,9 @@
     SCALES: SCALES,
     SCALE_NAMES: SCALE_NAMES,
     AT_PRESETS: AT_PRESETS,
+    AT_MODES: AT_PRESETS,
+    AT_HARMONY_MODES: AT_HARMONY_MODES,
+    LEGACY_AT_PRESETS: LEGACY_AT_PRESETS,
     PS_PRESETS: PS_PRESETS,
     mapSongScale: mapSongScale,
     getSongKeyScale: getSongKeyScale,

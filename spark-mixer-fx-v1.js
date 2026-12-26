@@ -119,7 +119,7 @@
     },
     vocal_autotune: {
       name: 'Vocal Auto-Tune',
-      autotune: { on: true, followKey: true, preset: 'rnb_smooth', retune: 18, humanize: 0.20, mix: 0.94, transpose: 0, formant: 0.06 },
+      autotune: { on: true, followKey: true, preset: 'silky_rnb', retune: 24, humanize: 0.25, mix: 0.90, transpose: 0, formant: 0.06, air: 0.36, harmony: 'off', harmonyMix: 0, vibrato: 0.22, character: 'silky' },
       pitchshift: { on: false },
       filter: { on: true, type: 'hp12', cutoff: 95, q: 0.7, gain: 0, mix: 1.0 },
       eq:     { on: true, low: 1.0, lowFreq: 160, mid: 1.4, midFreq: 2600, midQ: 1.0, high: 2.6, highFreq: 8500 },
@@ -171,7 +171,7 @@
       v: 2,
       bypass: false,
       preset: 'custom',
-      autotune:   { on: false, followKey: true, key: sk.key, scale: sk.scale, customMask: null, preset: 'rnb_smooth', retune: 24, humanize: 0.25, mix: 0.92, transpose: 0, formant: 0 },
+      autotune:   { on: false, followKey: true, key: sk.key, scale: sk.scale, customMask: null, preset: 'classic_studio', retune: 15, humanize: 0.15, mix: 0.92, transpose: 0, formant: 0, air: 0.18, harmony: 'off', harmonyMix: 0, vibrato: 0, character: 'clean' },
       pitchshift: { on: false, semitones: 0, cents: 0, formant: 0, mix: 1.0, preset: 'custom' },
       filter: { on: false, type: 'lp12', cutoff: 1800, q: 1.4, gain: 6, mix: 1.0, vowel: 'ah', lfoRate: '1/8', lfoDepth: 0.65 },
       eq:     { on: false, low: 0, lowFreq: 120, mid: 0, midFreq: 1000, midQ: 1.0, high: 0, highFreq: 6000 },
@@ -196,6 +196,9 @@
         }
       }
     });
+    if (d.autotune && PFX() && PFX().LEGACY_AT_PRESETS && PFX().LEGACY_AT_PRESETS[d.autotune.preset]) {
+      d.autotune.preset = PFX().LEGACY_AT_PRESETS[d.autotune.preset];
+    }
     return d;
   }
 
@@ -204,7 +207,7 @@
     if (!owner.mfx) {
       if (!create) return null;
       owner.mfx = defaultState();
-    } else if (!owner.mfx.v || !owner.mfx.filter || !owner.mfx.color || !owner.mfx.autotune || !owner.mfx.pitchshift) {
+    } else if (!owner.mfx.v || !owner.mfx.filter || !owner.mfx.color || !owner.mfx.autotune || !owner.mfx.pitchshift || owner.mfx.autotune.air === undefined) {
       owner.mfx = normalizeState(owner.mfx);
     }
     return owner.mfx;
@@ -950,7 +953,16 @@
     '.smfx-at-bar-zero{position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(212,175,55,.65);transform:translateX(-1px)}',
     '.smfx-at-bar-fill{position:absolute;top:1px;bottom:1px;left:50%;width:0%;border-radius:999px;background:linear-gradient(90deg,#39D5E8,#D4AF37);transition:left .06s linear,width .06s linear}',
     '.smfx-at-keyrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}',
-    '.smfx-at-piano{display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));gap:5px}',
+    '.smfx-at-mode-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:2px 0 -2px}',
+      '.smfx-at-mode-lbl{font:800 11px/1.2 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#7deefc;user-select:none;-webkit-user-select:none}',
+      '.smfx-at-mode-desc{font:600 11px/1.3 system-ui,sans-serif;color:rgba(218,236,255,.78);user-select:none;-webkit-user-select:none}',
+      '.smfx-at-modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:6px}',
+      '.smfx-at-modes .smfx-chip{min-height:44px;justify-content:center;text-align:center;font-weight:800;user-select:none;-webkit-user-select:none}',
+      '.smfx-at-flavor{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:10px;background:rgba(12,24,48,.55);border:1px solid rgba(57,213,232,.22)}',
+      '.smfx-at-flavor-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}',
+      '.smfx-at-flavor-lbl{font:800 11px/1.2 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#f2d479;user-select:none;-webkit-user-select:none}',
+      '.smfx-at-harm-wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap}',
+      '.smfx-at-piano{display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));gap:5px}',
     '.smfx-pkey{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 4px;border-radius:9px;border:1px solid rgba(148,175,214,.28);background:linear-gradient(180deg,#121c36,#0a1021);color:#8ea5cb;font:800 12px/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}',
     '.smfx-pkey.smfx-pkey-sharp{background:linear-gradient(180deg,#090e1c,#050811);border-color:rgba(148,175,214,.2)}',
     '.smfx-pkey[aria-pressed="true"]{border-color:#39D5E8;background:linear-gradient(180deg,rgba(57,213,232,.32),rgba(13,44,68,.92));color:#f1fdff;box-shadow:0 0 10px rgba(57,213,232,.28)}',
@@ -1436,18 +1448,23 @@
       atPiano.appendChild(kb);
     });
 
-    /* Auto-Tune Style Presets */
-    var atPresetRow = el('div', { class: 'smfx-chips', id: 'smfxAtPresets', role: 'group', 'aria-label': 'Auto-Tune style presets' });
+    /* Auto-Tune FX Modes (8 studio modes) */
+    var atModeHead = el('div', { class: 'smfx-at-mode-head' });
+    atModeHead.appendChild(el('span', { class: 'smfx-at-mode-lbl' }, 'Auto-Tune FX Modes'));
+    var atModeDesc = el('span', { class: 'smfx-at-mode-desc', id: 'smfxAtModeDesc' }, 'Select an Auto-Tune FX mode');
+    atModeHead.appendChild(atModeDesc);
+
+    var atPresetRow = el('div', { class: 'smfx-at-modes', id: 'smfxAtPresets', role: 'group', 'aria-label': 'Auto-Tune FX modes' });
     var atPresetBtns = {};
     Object.keys(AT_PRESETS).forEach(function (pk) {
       var pr = AT_PRESETS[pk];
-      var pb = el('button', { type: 'button', class: 'smfx-chip', 'data-at-preset': pk, 'aria-pressed': 'false' }, pr.name);
+      var pb = el('button', { type: 'button', class: 'smfx-chip', 'data-at-preset': pk, 'data-at-mode': pk, 'aria-pressed': 'false', title: pr.desc || pr.name }, pr.name);
       pb.addEventListener('click', function () {
         mutate(function (st) {
           st.autotune.on = true;
           st.autotune.preset = pk;
           for (var prop in pr) {
-            if (prop !== 'name') st.autotune[prop] = pr[prop];
+            if (prop !== 'name' && prop !== 'desc') st.autotune[prop] = pr[prop];
           }
         });
       });
@@ -1455,7 +1472,47 @@
       atPresetRow.appendChild(pb);
     });
 
-    /* Auto-Tune Sliders */
+    /* Auto-Tune FX Flavor Controls (Vocal Air, Harmony/Doubler, Subtle Vibrato) */
+    var AT_HARM_OPTS = (PFX() && PFX().AT_HARMONY_MODES) || [
+      { id: 'off', label: 'Off' },
+      { id: 'micro', label: 'Micro Doubler' },
+      { id: 'oct_up', label: 'Octave Up' },
+      { id: 'oct_down', label: 'Octave Down' },
+      { id: 'fifth_up', label: 'Fifth Up' }
+    ];
+    var atFlavorBox = el('div', { class: 'smfx-at-flavor', id: 'smfxAtFlavor' });
+    var atFlavorTop = el('div', { class: 'smfx-at-flavor-top' });
+    atFlavorTop.appendChild(el('span', { class: 'smfx-at-flavor-lbl' }, '✨ Auto-Tune FX Flavor'));
+    var atHarmWrap = el('div', { class: 'smfx-at-harm-wrap' });
+    atHarmWrap.appendChild(el('label', { class: 'smfx-sublabel', for: 'smfxAtHarmonySel' }, 'Harmony / Doubler:'));
+    var atHarmonySel = el('select', { class: 'smfx-sel', id: 'smfxAtHarmonySel', 'aria-label': 'Auto-Tune Harmony or Doubler' });
+    AT_HARM_OPTS.forEach(function (ho) { atHarmonySel.appendChild(el('option', { value: ho.id }, ho.label)); });
+    atHarmonySel.addEventListener('change', function () {
+      var hv = atHarmonySel.value;
+      mutate(function (st) {
+        st.autotune.harmony = hv;
+        if (hv !== 'off' && (!st.autotune.harmonyMix || st.autotune.harmonyMix < 0.05)) {
+          st.autotune.harmonyMix = 0.55;
+        }
+        if (hv === 'off') st.autotune.harmonyMix = 0;
+        st.autotune.preset = 'custom';
+        st.autotune.on = true;
+      });
+    });
+    atHarmWrap.appendChild(atHarmonySel);
+    atFlavorTop.appendChild(atHarmWrap);
+    atFlavorBox.appendChild(atFlavorTop);
+
+    var atFlavorParams = el('div', { class: 'smfx-params' });
+    var pAtAir = buildRangeParam('Vocal Air / Presence', 'smfxAtAir', 0, 1, 0.01, function (v) { mutate(function (st) { st.autotune.air = v; st.autotune.preset = 'custom'; st.autotune.on = true; }); });
+    var pAtVibrato = buildRangeParam('Subtle Vibrato', 'smfxAtVibrato', 0, 1, 0.01, function (v) { mutate(function (st) { st.autotune.vibrato = v; st.autotune.preset = 'custom'; st.autotune.on = true; }); });
+    var pAtHarmMix = buildRangeParam('Harmony Blend', 'smfxAtHarmMix', 0, 1, 0.01, function (v) { mutate(function (st) { st.autotune.harmonyMix = v; if (v > 0.02 && (!st.autotune.harmony || st.autotune.harmony === 'off')) st.autotune.harmony = 'micro'; st.autotune.preset = 'custom'; st.autotune.on = true; }); });
+    atFlavorParams.appendChild(pAtAir.wrap);
+    atFlavorParams.appendChild(pAtVibrato.wrap);
+    atFlavorParams.appendChild(pAtHarmMix.wrap);
+    atFlavorBox.appendChild(atFlavorParams);
+
+    /* Auto-Tune Core Sliders */
     var atParams = el('div', { class: 'smfx-params' });
     var pAtRetune = buildRangeParam('Retune Speed', 'smfxAtRetune', 0, 200, 1, function (v) { mutate(function (st) { st.autotune.retune = v; st.autotune.preset = 'custom'; st.autotune.on = true; }); });
     var pAtHuman = buildRangeParam('Humanize', 'smfxAtHuman', 0, 1, 0.01, function (v) { mutate(function (st) { st.autotune.humanize = v; st.autotune.preset = 'custom'; st.autotune.on = true; }); });
@@ -1469,7 +1526,9 @@
     atCard.appendChild(atMeter);
     atCard.appendChild(atKeyRow);
     atCard.appendChild(atPiano);
+    atCard.appendChild(atModeHead);
     atCard.appendChild(atPresetRow);
+    atCard.appendChild(atFlavorBox);
     atCard.appendChild(atParams);
 
     /* Module 0B: Dedicated Pitch Shifter */
@@ -1546,7 +1605,8 @@
     ui.els = {
       led: led, title: title, bpmPill: bpmPill, trackSel: trackSel, presetSel: presetSel,
       atCard: atCard, atPwr: atPwr, atDetNote: atDetNote, atTgtNote: atTgtNote, atCentsVal: atCentsVal, atStatus: atStatus, atBarFill: atBarFill,
-      atFollowBtn: atFollowBtn, atKeySel: atKeySel, atScaleSel: atScaleSel, atPianoBtns: atPianoBtns, atPresetBtns: atPresetBtns,
+      atFollowBtn: atFollowBtn, atKeySel: atKeySel, atScaleSel: atScaleSel, atPianoBtns: atPianoBtns, atPresetBtns: atPresetBtns, atModeDesc: atModeDesc,
+      atHarmonySel: atHarmonySel, pAtAir: pAtAir, pAtVibrato: pAtVibrato, pAtHarmMix: pAtHarmMix,
       pAtRetune: pAtRetune, pAtHuman: pAtHuman, pAtMix: pAtMix, pAtTrans: pAtTrans, pAtFormant: pAtFormant,
       psCard: psCard, psPwr: psPwr, psBig: psBig, psRatio: psRatio, psPresetBtns: psPresetBtns,
       pPsSemi: pPsSemi, pPsCents: pPsCents, pPsFormant: pPsFormant, pPsMix: pPsMix,
@@ -1617,6 +1677,17 @@
     E.pAtMix.input.value = String(at.mix);          E.pAtMix.val.textContent = fmtPct(at.mix);
     E.pAtTrans.input.value = String(at.transpose);  E.pAtTrans.val.textContent = fmtSemi(at.transpose);
     E.pAtFormant.input.value = String(at.formant);  E.pAtFormant.val.textContent = fmtTilt(at.formant);
+    var atPMap = (pfx && pfx.AT_PRESETS) || {};
+    var modeMeta = atPMap[at.preset];
+    if (E.atModeDesc) E.atModeDesc.textContent = modeMeta ? (modeMeta.desc || modeMeta.name) : 'Custom Auto-Tune settings';
+    if (E.atHarmonySel) E.atHarmonySel.value = at.harmony || 'off';
+    if (E.pAtAir) { E.pAtAir.input.value = String(at.air != null ? at.air : 0); E.pAtAir.val.textContent = fmtPct(at.air != null ? at.air : 0); }
+    if (E.pAtVibrato) { E.pAtVibrato.input.value = String(at.vibrato != null ? at.vibrato : 0); E.pAtVibrato.val.textContent = fmtPct(at.vibrato != null ? at.vibrato : 0); }
+    if (E.pAtHarmMix) {
+      var hm = at.harmonyMix != null ? at.harmonyMix : 0;
+      E.pAtHarmMix.input.value = String(hm);
+      E.pAtHarmMix.val.textContent = (at.harmony && at.harmony !== 'off') ? fmtPct(hm) : 'Off';
+    }
     if (st.bypass) E.atStatus.textContent = 'Bypassed';
     else if (!at.on) E.atStatus.textContent = 'Off · ' + keyName + ' ' + (at.customMask ? 'Custom' : effScale);
     else E.atStatus.textContent = 'Active · ' + keyName + ' ' + (at.customMask ? 'Custom' : effScale);
@@ -2180,6 +2251,7 @@
       scheduleSave();
       if (ui.owner === owner) refreshUi();
       updateAllStripBadges();
+      try { window.dispatchEvent(new CustomEvent('spark:mfx-updated', { detail: { owner: owner } })); } catch (e) {}
       return true;
     },
     applyPreset: applyPreset,

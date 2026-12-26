@@ -301,6 +301,29 @@ function buildMenu() {
       label: 'File',
       submenu: [
         {
+          label: 'New Song',
+          accelerator: 'CmdOrCtrl+Alt+N',
+          click: () => {
+            if (mainWindow && !mainWindow.isDestroyed()) {
+              mainWindow.webContents
+                .executeJavaScript('window.sparkFileMenuV1 && window.sparkFileMenuV1.newSong ? window.sparkFileMenuV1.newSong() : null')
+                .catch(() => {});
+            }
+          }
+        },
+        {
+          label: 'Save Song',
+          accelerator: 'CmdOrCtrl+S',
+          click: () => {
+            if (mainWindow && !mainWindow.isDestroyed()) {
+              mainWindow.webContents
+                .executeJavaScript('window.sparkFileMenuV1 && window.sparkFileMenuV1.saveSong ? window.sparkFileMenuV1.saveSong() : null')
+                .catch(() => {});
+            }
+          }
+        },
+        { type: 'separator' },
+        {
           label: 'Check for Updates…',
           click: () => manualCheckForUpdates()
         },

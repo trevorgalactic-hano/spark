@@ -16,16 +16,27 @@
    - After sign-in, albums and songs saved on this device can be reopened from the Album panel.
    - Nothing is tracked. The password is sent only to Firebase Authentication over HTTPS.
    - Controls are 44 px or larger. No animation.
+   - v2.1.0 (Dec 26, 2026): "Remember me" on the Sign in form. Spark signs in through the Firebase
+     Authentication REST API (no SDK is loaded), so the Firebase Auth persistence choice is applied the same
+     way the SDK does it: LOCAL keeps the Firebase session in localStorage (stays signed in across browser
+     and desktop-app restarts); SESSION keeps it in sessionStorage (closing the browser or app ends it).
+     Only the remember-me choice (spark_remember_me) and, when checked, the email (spark_remembered_email)
+     are kept. The password is never written to localStorage or sessionStorage.
    ================================================================ */
 (function () {
   'use strict';
   if (window.sparkSignInWallFresh) return;
-  var W = window.sparkSignInWallFresh = { version: '2.0.0', date: 'Dec 23, 2026', state: 'checking', provider: 'firebase' };
+  var W = window.sparkSignInWallFresh = { version: '2.1.0', date: 'Dec 26, 2026', state: 'checking', provider: 'firebase' };
   var FB_KEY = 'AIzaSyBnchkq3cqneDmfQySIbAkTwOjYgs7Wqoo';
   var FB_PROJECT = 'spark-trevor-galactic';
   var IDT = 'https://identitytoolkit.googleapis.com/v1/accounts:';
   var SECURE_TOKEN = 'https://securetoken.googleapis.com/v1/token?key=';
   var SESSION_KEY = 'spark-firebase-auth-session-v1';
+  var REMEMBER_KEY = 'spark_remember_me';
+  var REMEMBERED_EMAIL_KEY = 'spark_remembered_email';
+  /* Firebase Auth persistence names (same meaning as firebase.auth.Auth.Persistence.LOCAL / SESSION). */
+  var PERSIST_LOCAL = 'LOCAL';
+  var PERSIST_SESSION = 'SESSION';
   var AGE_KEY = 'galaAgeBandV1';
   var PW_MIN = 8;
   var doc = document, html = doc.documentElement;
@@ -55,16 +66,74 @@
   (doc.head || html).appendChild(cover);
   html.classList.add('spark-fresh-wall-locked');
 
+  /* ---------- Remember me (preference + email only; never the password) ---------- */
+  function rememberMe() {
+    var v = null;
+    try { v = localStorage.getItem(REMEMBER_KEY); } catch (e) { v = null; }
+    return v === null ? true : v !== 'false';
+  }
+  function setRememberMe(on) {
+    try { localStorage.setItem(REMEMBER_KEY, on ? 'true' : 'false'); } catch (e) {}
+    if (!on) { try { localStorage.removeItem(REMEMBERED_EMAIL_KEY); } catch (e) {} }
+  }
+  function rememberedEmail() {
+    if (!rememberMe()) return '';
+    try { return localStorage.getItem(REMEMBERED_EMAIL_KEY) || ''; } catch (e) { return ''; }
+  }
+  function saveRememberedEmail(email) {
+    try {
+      if (rememberMe() && email) localStorage.setItem(REMEMBERED_EMAIL_KEY, email);
+      else localStorage.removeItem(REMEMBERED_EMAIL_KEY);
+    } catch (e) {}
+  }
+  /* Firebase Auth setPersistence equivalent: chosen before each sign-in / account creation. */
+  var persistence = rememberMe() ? PERSIST_LOCAL : PERSIST_SESSION;
+  function setPersistence(mode) {
+    persistence = mode === PERSIST_SESSION ? PERSIST_SESSION : PERSIST_LOCAL;
+    W.persistence = persistence;
+    return Promise.resolve(persistence);
+  }
+  function applyRememberPersistence() {
+    return setPersistence(rememberMe() ? PERSIST_LOCAL : PERSIST_SESSION);
+  }
+  W.persistence = persistence;
+  W.setPersistence = setPersistence;
+  W.Auth = { Persistence: { LOCAL: PERSIST_LOCAL, SESSION: PERSIST_SESSION } };
+  W.rememberMe = rememberMe;
+
   /* ---------- Session (stored only on this device) ---------- */
-  function readSession() {
-    var raw = null;
-    try { raw = localStorage.getItem(SESSION_KEY); } catch (e) { return null; }
+  function parseSession(raw) {
     if (!raw) return null;
     var s = null; try { s = JSON.parse(raw); } catch (e) { return null; }
     return s && s.idToken && s.refreshToken ? s : null;
   }
-  function saveSession(s) { try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (e) {} }
-  function clearSession() { try { localStorage.removeItem(SESSION_KEY); } catch (e) {} }
+  function readSession() {
+    var s = null;
+    try { s = parseSession(sessionStorage.getItem(SESSION_KEY)); } catch (e) { s = null; }
+    if (s) { s.__store = PERSIST_SESSION; return s; }
+    try { s = parseSession(localStorage.getItem(SESSION_KEY)); } catch (e) { s = null; }
+    if (s) { s.__store = PERSIST_LOCAL; return s; }
+    return null;
+  }
+  function saveSession(s, store) {
+    store = store || persistence;
+    var clean = {};
+    for (var k in s) { if (k !== '__store' && Object.prototype.hasOwnProperty.call(s, k)) clean[k] = s[k]; }
+    var raw = JSON.stringify(clean);
+    try {
+      if (store === PERSIST_SESSION) {
+        sessionStorage.setItem(SESSION_KEY, raw);
+        localStorage.removeItem(SESSION_KEY);
+      } else {
+        localStorage.setItem(SESSION_KEY, raw);
+        sessionStorage.removeItem(SESSION_KEY);
+      }
+    } catch (e) {}
+  }
+  function clearSession() {
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+  }
   function unexpired(s) { return !!(s && typeof s.expiresAt === 'number' && s.expiresAt > Date.now() + 60000); }
   function sessionFrom(r, prev) {
     prev = prev || {};
@@ -97,7 +166,7 @@
   function fb(method, body) { return post(IDT + method + '?key=' + FB_KEY, body, false); }
   function refresh(s) {
     return post(SECURE_TOKEN + FB_KEY, 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(s.refreshToken), true).then(function (r) {
-      var ns = sessionFrom(r, s); saveSession(ns); return ns;
+      var ns = sessionFrom(r, s); saveSession(ns, s.__store || persistence); return ns;
     });
   }
   function friendly(err, fallback) {
@@ -206,10 +275,23 @@
       card.appendChild(el('p', null, 'Spark Professional opens after you sign in with your Spark account. Your albums and songs are saved on this device and can be reopened here after you sign in.'));
       var f = el('form', { id: 'sfwForm', novalidate: 'novalidate' }); card.appendChild(f);
       f.appendChild(el('label', { for: 'sfwEmail' }, 'Email'));
-      var em = el('input', { id: 'sfwEmail', type: 'email', autocomplete: 'username', inputmode: 'email', autocapitalize: 'off', spellcheck: 'false' }); f.appendChild(em);
+      var em = el('input', { id: 'sfwEmail', type: 'email', name: 'email', autocomplete: 'email', inputmode: 'email', autocapitalize: 'off', spellcheck: 'false' }); f.appendChild(em);
       if (opts.email || lastEmail) em.value = opts.email || lastEmail;
+      else if (rememberedEmail()) em.value = rememberedEmail();
       f.appendChild(el('label', { for: 'sfwPass' }, 'Password'));
-      var pw = el('input', { id: 'sfwPass', type: 'password', autocomplete: 'current-password' }); f.appendChild(pw);
+      var pw = el('input', { id: 'sfwPass', type: 'password', name: 'password', autocomplete: 'current-password' }); f.appendChild(pw);
+      var remLab = el('label', { class: 'sfw-check sfw-remember', for: 'sfwRemember' });
+      var rem = el('input', { id: 'sfwRemember', type: 'checkbox', name: 'remember', 'aria-describedby': 'sfwRememberHint' });
+      if (rememberMe()) rem.checked = true;
+      remLab.appendChild(rem);
+      var remText = el('span', null, 'Remember me');
+      remText.appendChild(el('span', { class: 'sfw-hint', id: 'sfwRememberHint', style: 'display:block;margin:0' }, 'Stay signed in on this device'));
+      remLab.appendChild(remText);
+      f.appendChild(remLab);
+      rem.addEventListener('change', function () {
+        setRememberMe(rem.checked);
+        applyRememberPersistence();
+      });
       var go = el('button', { type: 'submit', id: 'sfwGo' }, 'Sign in'); f.appendChild(go);
       f.addEventListener('submit', function (e) { e.preventDefault(); signIn(em.value, pw.value, go); });
       var fp = el('button', { type: 'button', id: 'sfwForgot', class: 'sfw-link' }, 'Forgot password?'); card.appendChild(fp);
@@ -229,11 +311,16 @@
     email = String(email || '').trim();
     if (!email || !pw) { msg('Enter your email and password.'); return; }
     lastEmail = email;
+    var remBox = doc.getElementById('sfwRemember');
+    if (remBox) setRememberMe(remBox.checked);
     btn.disabled = true; msg('Signing in\u2026');
-    fb('signInWithPassword', { email: email, password: String(pw), returnSecureToken: true }).then(function (r) {
+    applyRememberPersistence().then(function () {
+      return fb('signInWithPassword', { email: email, password: String(pw), returnSecureToken: true });
+    }).then(function (r) {
       btn.disabled = false;
       if (!r.idToken || !r.refreshToken) { msg('Sign-in failed. Check your email and password.'); return; }
-      saveSession(sessionFrom(r));
+      saveRememberedEmail(email);
+      saveSession(sessionFrom(r), persistence);
       unlock();
     }, function (err) { btn.disabled = false; msg(friendly(err, 'Sign-in failed. Check your email and password.')); });
   }
@@ -274,15 +361,18 @@
        Only the age band is kept, for this tab only, and no birth date. */
     try { if (ageBand() !== '18plus') sessionStorage.setItem(AGE_KEY, '13to17'); } catch (e) {}
     btn.disabled = true; msg('Creating your account\u2026');
-    fb('signUp', { email: email, password: pw, returnSecureToken: true }).then(function (r) {
+    applyRememberPersistence().then(function () {
+      return fb('signUp', { email: email, password: pw, returnSecureToken: true });
+    }).then(function (r) {
       if (!r.idToken || !r.refreshToken) { btn.disabled = false; msg('The account could not be created. Please try again.'); return; }
+      saveRememberedEmail(email);
       var s = sessionFrom(r);
-      if (!name) { saveSession(s); unlock(); return; }
+      if (!name) { saveSession(s, persistence); unlock(); return; }
       return fb('update', { idToken: s.idToken, displayName: name, returnSecureToken: true }).then(function (u) {
         s.displayName = u.displayName || name;
         if (u.idToken) { s.idToken = u.idToken; if (u.refreshToken) s.refreshToken = u.refreshToken; }
-        saveSession(s); unlock();
-      }, function () { s.displayName = name; saveSession(s); unlock(); });
+        saveSession(s, persistence); unlock();
+      }, function () { s.displayName = name; saveSession(s, persistence); unlock(); });
     }, function (err) { btn.disabled = false; msg(friendly(err, 'The account could not be created. Please try again.')); });
   }
 

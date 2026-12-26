@@ -14213,6 +14213,8 @@ window.galaSparkTransportPack={ settings:function(){ return JSON.parse(JSON.stri
 #sdHeadsScroll{grid-row:2;grid-column:1;overflow:hidden;border-right:1px solid var(--line);background:rgba(8,13,30,.7)}
 #sdHeads{position:relative}
 #sdLanesScroll{grid-row:2;grid-column:2;overflow:auto;position:relative;scrollbar-color:#3b4d80 transparent}
+/* Keep Arranger scrolling inside the Arranger (no chain to page or Mixer) */
+#sdArr,#sdLanesScroll,#sdRulerScroll{overscroll-behavior:contain}
 #sdLanes{position:relative;min-height:100%}
 #sdApp .head{height:74px;border-bottom:1px solid var(--line);padding:6px 10px 0 14px;position:relative;display:flex;flex-direction:column;gap:4px}
 #sdApp .head::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--tc);box-shadow:0 0 12px var(--tc)}
@@ -15989,8 +15991,8 @@ SD.app.querySelectorAll('#sdSeg [data-v], #sdTabs [data-t]').forEach(function(b)
 /* swipe between phone views */
 var sx=null;
 var order=['arr','mix','pads','sounds'];
-$('sdView').addEventListener('touchstart',function(e){ if(!isPhone()||e.touches.length!==1) return; if(e.target.closest('.lane,#sdRulerScroll,.fader,.knob,.clip')) { sx=null; return; } sx={x:e.touches[0].clientX,y:e.touches[0].clientY}; },{passive:true});
-$('sdView').addEventListener('touchend',function(e){ if(!sx) return; var t=e.changedTouches[0]; var dx=t.clientX-sx.x, dy=t.clientY-sx.y; sx=null; if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)) return; var i=order.indexOf(SD.phoneView); if(i<0) return; var n=dx<0?i+1:i-1; if(n>=0&&n<order.length) setPhoneView(order[n]); },{passive:true});
+$('sdView').addEventListener('touchstart',function(e){ if(!isPhone()||e.touches.length!==1) return; if(SD.phoneView==='arr'||e.target.closest('#sdArr,.lane,#sdRulerScroll,.fader,.knob,.clip')) { sx=null; return; } sx={x:e.touches[0].clientX,y:e.touches[0].clientY}; },{passive:true});
+$('sdView').addEventListener('touchend',function(e){ if(!sx) return; var t=e.changedTouches[0]; var dx=t.clientX-sx.x, dy=t.clientY-sx.y; sx=null; if(SD.phoneView==='arr') return; if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)) return; var i=order.indexOf(SD.phoneView); if(i<0) return; var n=dx<0?i+1:i-1; if(n>=0&&n<order.length) setPhoneView(order[n]); },{passive:true});
 
 /* Wallet (Standing Shield): the site's fixed shield button sits under the shell, so proxy it from the status bar. */
 (function(){ var w=$('sdStWallet'); if(w) w.addEventListener('click',function(){ if(!clickIf('galaShieldBtn')) SD.toast('Wallet shield is not on this page.'); }); })();

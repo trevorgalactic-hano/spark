@@ -29,6 +29,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "updater.js",
       "offline.html",
       "build/icon.png",
       "build/icon.ico",

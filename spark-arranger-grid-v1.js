@@ -1675,6 +1675,14 @@
       '#sdApp .clip.sdg-looped .sdg-h.r::after{background:#FFD166;width:4px;box-shadow:0 0 6px rgba(255,209,102,.8)}',
       '#sdApp .clip.sdg-looped{box-shadow:inset 0 0 0 1px rgba(255,209,102,.45)}',
       '#sdApp .clip.sdg-looped .lab::before{content:"🔁";font-size:10px;margin-right:3px;flex:none}',
+      '/* HB-90: always-visible gold Loop-Extend pull handle on the right edge of a looped clip */',
+      '#sdApp .clip.sdg-looped{overflow:visible}',
+      '#sdApp .clip.sdg-looped .sdg-h.r{width:36px;right:0;padding:0 3px 0 0;justify-content:flex-end;z-index:7;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:linear-gradient(90deg,rgba(255,209,102,0),rgba(255,209,102,.22))}',
+      '#sdApp .clip.sdg-looped .sdg-h.r::after{content:"↻";display:flex;align-items:center;justify-content:center;width:18px;height:70%;min-height:30px;max-height:64px;border-radius:7px;background:linear-gradient(180deg,#FFE08A,#FFC53D);color:#2a1d00;font:900 15px/1 system-ui;box-shadow:0 0 0 1px rgba(255,240,190,.9),0 0 10px rgba(255,209,102,.75);text-shadow:none}',
+      '#sdApp .clip.sdg-looped .sdg-h.r::before{content:"";position:absolute;right:24px;top:50%;width:3px;height:34%;min-height:14px;transform:translateY(-50%);border-radius:2px;background:rgba(255,209,102,.85);box-shadow:5px 0 0 rgba(255,209,102,.55)}',
+      '#sdApp .clip.sdg-looped.sdg-dragging .sdg-h.r::after{background:#22D3EE;color:#021018;box-shadow:0 0 0 1px #b8f6ff,0 0 12px rgba(34,211,238,.9)}',
+      '@media (max-width:900px){#sdApp .clip.sdg-looped .sdg-h.r{width:44px;right:0;padding-right:3px}#sdApp .clip.sdg-looped .sdg-h.r::after{width:22px;font-size:17px}#sdApp .clip.sdg-looped .sdg-h.r::before{right:28px}}',
+      'body.sp2-mobile #sdApp .clip.sdg-looped .sdg-h.r{width:44px}',
       '#sdApp .clip .sdg-h::after{',
       '  content:"";width:3px;height:52%;border-radius:2px;background:rgba(255,255,255,.55);',
       '  box-shadow:0 0 4px rgba(0,0,0,.6);',
@@ -2110,10 +2118,50 @@
   }
   var applyDragAt = function () {};
 
+  /* HB-90: while dragging a looped clip's right edge, redraw the clip preview so the
+     duplicated MIDI section (or repeated audio waveform) is visible live during the drag. */
+  function previewLoopedResize(d, nextDur) {
+    try {
+      var cv = d.clipEl && d.clipEl.querySelector('canvas');
+      if (!cv || !d.clip || !d.clip.looped) return;
+      var L = Math.max(MIN_CLIP_BEATS, +d.clip.loopLenBeats || d.origDur);
+      var pv = Object.assign({}, d.clip, { durationBeats: nextDur });
+      if (d.clip.kind !== 'audio') {
+        if (loopNotesEdited(d.clip)) reconcileLoopEdits(d.clip);
+        var base = Array.isArray(d.clip._loopBaseNotes) ? d.clip._loopBaseNotes : (d.clip.notes || []).filter(function (n) { return n.beat < L - 1e-4; });
+        var gen = expandLoopNotes(base, L, nextDur);
+        if (d.clip._loopOverrides) {
+          var ov = d.clip._loopOverrides;
+          gen = gen.filter(function (n) { var k = Math.max(0, Math.floor((n.beat + 1e-4) / L)); return !(k in ov); });
+          Object.keys(ov).forEach(function (k) {
+            var off = +k * L;
+            if (off >= nextDur - 1e-4) return;
+            (ov[k] || []).forEach(function (n) {
+              var b = n.beat + off;
+              if (b >= nextDur - 1e-4) return;
+              var cp = Object.assign({}, n); cp.beat = round3(b);
+              if (cp.len && b + cp.len > nextDur) cp.len = round3(Math.max(0.0625, nextDur - b));
+              gen.push(cp);
+            });
+          });
+        }
+        pv.notes = gen;
+        pv._loopMaterialized = true;
+      }
+      drawVariableClip(cv, d.row, pv);
+    } catch (e) {}
+  }
+
   function installArrangerPointerHandlers() {
     var arr = $('sdArr');
     if (!arr || arr.__sdgWired) return;
     arr.__sdgWired = true;
+
+    /* HB-90: iOS Safari — block scrolling / text selection when the touch starts on a looped clip's extend handle */
+    arr.addEventListener('touchstart', function (e) {
+      var h = e.target && e.target.closest && e.target.closest('.clip.sdg-looped .sdg-h.r');
+      if (h && e.cancelable) { try { e.preventDefault(); } catch (err) {} }
+    }, { capture: true, passive: false });
 
     arr.addEventListener('pointerdown', function (e) {
       if (e.button != null && e.button !== 0) return;
@@ -2180,6 +2228,11 @@
       var sd = SD();
       var handle = e.target.closest && e.target.closest('.sdg-h');
       var clipEl = e.target.closest && e.target.closest('.clip');
+
+      /* HB-90: grabbing the loop-extend handle must never scroll, select text, or move the clip */
+      if (handle && clipEl && clipEl.classList.contains('sdg-looped') && handle.getAttribute('data-edge') === 'r' && e.cancelable) {
+        try { e.preventDefault(); } catch (err) {}
+      }
 
       e.stopImmediatePropagation();
 
@@ -2284,7 +2337,14 @@
         d.clipEl.style.width = Math.max(16, beatToPx(nextDur)).toFixed(2) + 'px';
         var lenEl = d.clipEl.querySelector('.sdg-len');
         if (lenEl) lenEl.textContent = formatLengthBadge(nextDur);
-        showDragTip(e.clientX, e.clientY, (d.clip.looped ? 'Loop length: ' : 'Length: ') + formatLengthBadge(nextDur));
+        if (d.clip.looped) {
+          var loopL = Math.max(MIN_CLIP_BEATS, +d.clip.loopLenBeats || d.origDur);
+          var mult = Math.round((nextDur / loopL) * 100) / 100;
+          showDragTip(e.clientX, e.clientY, '↻ ' + mult + '× · ' + formatLengthBadge(nextDur));
+          previewLoopedResize(d, nextDur);
+        } else {
+          showDragTip(e.clientX, e.clientY, 'Length: ' + formatLengthBadge(nextDur));
+        }
         expandIfNearEndBeat(d.origStart + nextDur);
       } else if (d.mode === 'resize-l') {
         var origEnd = d.origStart + d.origDur;

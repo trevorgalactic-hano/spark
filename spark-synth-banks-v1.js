@@ -615,6 +615,59 @@
     return S.tone[engineId] || defaultTone();
   }
 
+  var scopeAnalyser = null;
+  var scopeBuf = null;
+  var lastAudioPeakAt = 0;
+
+  function tapAnalyser(c, node) {
+    try {
+      var an = c.__spSbAnalyser;
+      if (!an && typeof c.createAnalyser === 'function') {
+        an = c.createAnalyser();
+        an.fftSize = 1024;
+        an.smoothingTimeConstant = 0.78;
+        var silent = c.createGain();
+        silent.gain.value = 0;
+        an.connect(silent);
+        silent.connect(c.destination);
+        c.__spSbAnalyser = an;
+      }
+      if (an) {
+        node.connect(an);
+        scopeAnalyser = an;
+        if (!scopeBuf || scopeBuf.length !== an.fftSize) {
+          scopeBuf = new Float32Array(an.fftSize);
+        }
+        lastAudioPeakAt = performance.now();
+      }
+    } catch (e) {}
+  }
+
+  S.getScopeMetrics = function () {
+    var rms = 0, peak = 0;
+    if (scopeAnalyser && scopeBuf) {
+      try {
+        if (typeof scopeAnalyser.getFloatTimeDomainData === 'function') {
+          scopeAnalyser.getFloatTimeDomainData(scopeBuf);
+          var sum = 0;
+          for (var i = 0; i < scopeBuf.length; i++) {
+            var v = scopeBuf[i];
+            var av = v < 0 ? -v : v;
+            if (av > peak) peak = av;
+            sum += v * v;
+          }
+          rms = Math.sqrt(sum / scopeBuf.length);
+        }
+      } catch (e) {}
+    }
+    return {
+      activeVoices: S.activeVoiceCount(),
+      rms: rms,
+      peak: peak,
+      hasAnalyser: !!scopeAnalyser
+    };
+  };
+
   function buildVoice(c, dest, preset, midi, vel, t, opts) {
     opts = opts || {};
     var p = preset.patch;
@@ -657,6 +710,7 @@
 
     flt.connect(amp);
     amp.connect(dest);
+    if (!isOffline(c)) tapAnalyser(c, amp);
 
     var nodes = [];
     var oscs = [];
@@ -923,12 +977,14 @@
     if (!S.tone[engineId]) S.tone[engineId] = defaultTone();
     S.tone[engineId][key] = Number(val);
     applyLiveTone(engineId);
+    if (typeof syncVisualsAfterTone === 'function') syncVisualsAfterTone();
     return S.tone[engineId];
   };
 
   S.resetTone = function (engineId) {
     S.tone[engineId] = defaultTone();
     applyLiveTone(engineId);
+    if (typeof syncVisualsAfterTone === 'function') syncVisualsAfterTone();
     return S.tone[engineId];
   };
 
@@ -1142,75 +1198,655 @@
   S.select = selectPreset;
   S.audition = auditionPreset;
 
-  /* ---------------- Pro Synth Rack / Bank Browser UI ---------------- */
+  /* ---------------- Flagship Hardware Synth GUI v2.0 ---------------- */
   function $(id) { return document.getElementById(id); }
 
-  function injectStyles() {
-    if ($('spSynthBanksCss')) return;
-    var st = document.createElement('style');
-    st.id = 'spSynthBanksCss';
-    st.textContent = [
-      'html body #spSbWin:not([hidden]),html body.sd-on #spSbWin:not([hidden]){display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}',
-      '#spSbWin{position:fixed;z-index:100020;background:linear-gradient(180deg,#0c1224 0%,#070b18 100%);color:#f3ecd8;border:1px solid rgba(201,162,39,.55);border-radius:16px;box-shadow:0 24px 64px rgba(0,0,0,.78),0 0 0 1px rgba(125,238,252,.15);display:flex;flex-direction:column;overflow:hidden;font-family:system-ui,-apple-system,sans-serif;box-sizing:border-box}',
-      '#spSbWin[hidden]{display:none!important}',
-      '#spSbWin *{box-sizing:border-box}',
-      '.spsb-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(201,162,39,.32);background:rgba(15,23,46,.92);flex:none}',
-      '.spsb-title-wrap{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}',
-      '.spsb-title{margin:0;font-size:15px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#FFD968;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-      '.spsb-badge{font-size:12px;font-weight:600;color:#7deefc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-      '.spsb-close{min-width:44px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(201,162,39,.5);background:rgba(30,38,66,.9);color:#ffe9a8;font-size:14px;font-weight:700;cursor:pointer;flex:none}',
-      '.spsb-close:hover{background:rgba(201,162,39,.22)}',
-      '.spsb-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px 14px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}',
-      '.spsb-engines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}',
-      '.spsb-eng{min-height:54px;min-width:44px;padding:8px 10px;border-radius:12px;border:1px solid rgba(148,163,184,.28);background:rgba(16,24,48,.86);color:#e6eefc;cursor:pointer;display:flex;align-items:center;gap:8px;text-align:left;transition:border-color .15s,background .15s,transform .1s}',
-      '.spsb-eng:hover{border-color:var(--eng-accent,#7deefc);background:rgba(24,36,68,.95)}',
-      '.spsb-eng[aria-selected="true"]{border-color:var(--eng-accent,#FFD968);background:linear-gradient(135deg,rgba(28,40,76,.98),rgba(14,20,42,.98));box-shadow:0 0 0 1px var(--eng-accent,#FFD968),0 6px 18px rgba(0,0,0,.35)}',
-      '.spsb-eng-ico{width:28px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#070b18;background:var(--eng-accent,#7deefc);flex:none}',
-      '.spsb-eng-meta{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}',
-      '.spsb-eng-name{font-size:12.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-      '.spsb-eng-cnt{font-size:11px;color:#9eb6d4;white-space:nowrap}',
-      '.spsb-bank-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}',
-      '.spsb-bank-title{margin:0;font-size:14px;font-weight:800;color:#fff;display:flex;align-items:center;gap:8px}',
-      '.spsb-bank-sub{font-size:12px;color:#9eb6d4}',
-      '.spsb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}',
-      '.spsb-card{display:flex;align-items:stretch;border-radius:11px;border:1px solid rgba(148,163,184,.24);background:rgba(15,22,42,.9);overflow:hidden;min-height:52px}',
-      '.spsb-card.is-active{border-color:var(--eng-accent,#FFD968);background:linear-gradient(135deg,rgba(44,36,14,.85),rgba(18,26,52,.95));box-shadow:0 0 0 1px var(--eng-accent,#FFD968)}',
-      '.spsb-pick{flex:1;min-width:0;min-height:48px;padding:8px 10px;border:0;background:transparent;color:#f4f0e4;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:2px}',
-      '.spsb-pick-name{font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-      '.spsb-pick-tag{font-size:11px;color:#9eb6d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-      '.spsb-card.is-active .spsb-pick-name{color:#FFD968}',
-      '.spsb-prev{width:44px;min-width:44px;min-height:48px;border:0;border-left:1px solid rgba(148,163,184,.18);background:rgba(125,238,252,.08);color:#7deefc;font-size:14px;cursor:pointer;flex:none;display:inline-flex;align-items:center;justify-content:center}',
-      '.spsb-prev:hover{background:rgba(125,238,252,.2)}',
-      '.spsb-tone{border-radius:12px;border:1px solid rgba(125,238,252,.25);background:rgba(10,16,34,.92);padding:10px 12px;display:flex;flex-direction:column;gap:8px}',
-      '.spsb-tone-top{display:flex;align-items:center;justify-content:space-between;gap:8px}',
-      '.spsb-tone-lbl{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7deefc}',
-      '.spsb-reset{min-height:44px;min-width:44px;padding:0 12px;border-radius:9px;border:1px solid rgba(201,162,39,.45);background:rgba(36,30,14,.8);color:#FFD968;font-size:12px;font-weight:700;cursor:pointer}',
-      '.spsb-sliders{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}',
-      '.spsb-sl{display:flex;flex-direction:column;gap:4px;min-width:0}',
-      '.spsb-sl-row{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#cbd5e1;gap:4px}',
-      '.spsb-sl-val{color:#7deefc;font-weight:700;font-variant-numeric:tabular-nums}',
-      '.spsb-sl input[type="range"]{width:100%;min-height:36px;accent-color:#FFD968;cursor:pointer;margin:0}',
-      '.spsb-trigger{min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid rgba(201,162,39,.6);background:linear-gradient(180deg,rgba(42,34,14,.92),rgba(18,24,48,.94));color:#FFD968;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:none}',
-      '.spsb-trigger[aria-expanded="true"]{border-color:#7deefc;color:#7deefc;box-shadow:0 0 0 1px rgba(125,238,252,.45)}',
-      '@media (max-width:760px){',
-      '  .spsb-engines{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}',
-      '  .spsb-grid{grid-template-columns:1fr;gap:6px}',
-      '  .spsb-sliders{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}',
-      '  .spsb-head{padding:8px 10px}',
-      '  .spsb-body{padding:10px}',
-      '}',
-      '@media (prefers-reduced-motion:reduce){#spSbWin *,.spsb-trigger{transition:none!important;animation:none!important}}'
-    ].join('\n');
-    document.head.appendChild(st);
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs) {
+    var el = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        el.setAttribute(k, String(attrs[k]));
+      });
+    }
+    return el;
   }
 
-  function formatToneVal(key, val) {
-    if (key === 'cutoff' || key === 'attack' || key === 'release') return Math.round(val * 100) + '%';
-    if (key === 'resonance') return (val >= 0 ? '+' : '') + val.toFixed(1);
-    if (key === 'detune') return Math.round(val) + 'c';
+  function reducedMotion() {
+    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+  }
+
+  function getActiveEngine() {
+    return ENGINES.find(function (e) { return e.id === S.activeEngineId; }) || ENGINES[0];
+  }
+
+  function getDisplayPreset() {
+    var p = S.byName[S.activePresetName];
+    if (p && p.engineId === S.activeEngineId) return p;
+    var eng = getActiveEngine();
+    return (eng && eng.instruments && eng.instruments[0]) ? S.byName[eng.instruments[0].name] : S.presets[0];
+  }
+
+  function fmtHz(hz) {
+    if (hz >= 1000) return (hz / 1000).toFixed(hz >= 10000 ? 1 : 2) + ' kHz';
+    return Math.round(hz) + ' Hz';
+  }
+
+  function fmtTime(sec) {
+    if (sec >= 1.0) return sec.toFixed(2) + ' s';
+    return Math.round(sec * 1000) + ' ms';
+  }
+
+  function formatKnobReadout(key, val, preset) {
+    var p = preset && preset.patch ? preset.patch : null;
+    if (key === 'cutoff') {
+      var baseCut = p && p.flt ? num(p.flt.cutoff, 2000) : 2000;
+      return fmtHz(clamp(baseCut * val, 70, 18000));
+    }
+    if (key === 'resonance') {
+      var baseQ = p && p.flt ? num(p.flt.q, 1.0) : 1.0;
+      return 'Q ' + clamp(baseQ + val, 0.3, 18).toFixed(1);
+    }
+    if (key === 'attack') {
+      var baseA = p && p.amp ? num(p.amp.a, 0.02) : 0.02;
+      return fmtTime(clamp(baseA * val, 0.003, 3.0));
+    }
+    if (key === 'release') {
+      var baseR = p && p.amp ? num(p.amp.r, 0.3) : 0.3;
+      return fmtTime(clamp(baseR * val, 0.03, 4.0));
+    }
+    if (key === 'detune') {
+      return '+' + Math.round(val) + ' ct';
+    }
     return String(val);
   }
 
+  function famPillText(ins, eng) {
+    if (eng && eng.id === 'prism-fm') return 'FM';
+    if (eng && eng.id === 'lofi-tape') return 'TAPE';
+    var f = String(ins.fam || 'synth').toUpperCase();
+    if (f === 'STRINGS') return 'STR';
+    return f;
+  }
+
+  function injectStyles() {
+    if (!$('spSynthGuiCssLink')) {
+      var link = document.createElement('link');
+      link.id = 'spSynthGuiCssLink';
+      link.rel = 'stylesheet';
+      link.href = '/spark-synth-gui-v1.css';
+      (document.head || document.documentElement).appendChild(link);
+    }
+    if (!$('spSynthBanksCss')) {
+      var st = document.createElement('style');
+      st.id = 'spSynthBanksCss';
+      st.textContent = '#spSbWin[hidden]{display:none!important}';
+      (document.head || document.documentElement).appendChild(st);
+    }
+  }
+
+  /* ---------------- Quick Audition Strip Audio (Hold & Tap, Zero Stuck Notes) ---------------- */
+  var auditionHeld = {};
+  var lastPointerAudAt = 0;
+
+  function resolveAudioDest() {
+    var lab = window.galaSparkLab;
+    var c = lab && lab.ac ? lab.ac() : null;
+    if (!c) return null;
+    if (c.state === 'suspended' && c.resume) c.resume();
+    var dest = null;
+    try {
+      var arm = lab.armTrack && lab.armTrack();
+      if (arm && arm.role !== 'drums' && lab.chainDest) dest = lab.chainDest(arm);
+    } catch (e) {}
+    if (!dest) {
+      try { if (lab.chainDest) dest = lab.chainDest({ name: 'Synth Banks Preview', spsLive: true }); } catch (e) {}
+    }
+    if (!dest) dest = c.destination;
+    return { c: c, dest: dest };
+  }
+
+  function stopAuditionKey(keyId, minHoldMs) {
+    var rec = auditionHeld[keyId];
+    if (!rec) return;
+    delete auditionHeld[keyId];
+    if (rec.safetyTimer) clearTimeout(rec.safetyTimer);
+    if (rec.btn) rec.btn.classList.remove('is-down');
+    var elapsed = performance.now() - rec.downAt;
+    var waitSec = (minHoldMs && elapsed < minHoldMs) ? ((minHoldMs - elapsed) / 1000) : 0;
+    rec.voices.forEach(function (v) {
+      if (v.released) return;
+      v.released = true;
+      var at = v.c.currentTime + waitSec;
+      rampOff(v, at, Math.min(v.r, 1.1));
+    });
+  }
+
+  function startAuditionNotes(keyId, midis, btn, autoReleaseSec) {
+    stopAuditionKey(keyId, 0);
+    var preset = getDisplayPreset();
+    if (!preset) return false;
+    var ad = resolveAudioDest();
+    if (!ad) return false;
+    var c = ad.c, dest = ad.dest;
+    var t = c.currentTime + 0.008;
+    var voices = [];
+    midis.forEach(function (m, i) {
+      var nt = t + i * 0.018;
+      var v = buildVoice(c, dest, preset, m, 0.86, nt, { src: 'audition' });
+      liveVoices.push(v);
+      voices.push(v);
+      S.stats.live++;
+    });
+    if (btn) btn.classList.add('is-down');
+    var rec = {
+      voices: voices,
+      btn: btn,
+      downAt: performance.now(),
+      safetyTimer: setTimeout(function () {
+        stopAuditionKey(keyId, 0);
+      }, autoReleaseSec ? Math.round(autoReleaseSec * 1000) : 3800)
+    };
+    auditionHeld[keyId] = rec;
+    if (autoReleaseSec) {
+      voices.forEach(function (v) {
+        if (!v.oneShot) {
+          v.released = true;
+          rampOff(v, t + autoReleaseSec, Math.min(v.r, 0.9));
+        }
+      });
+    }
+    return true;
+  }
+
+  function getAuditionChordMidis(preset) {
+    var fam = preset ? preset.fam : 'pad';
+    if (fam === 'bass') return [36, 43, 48];
+    if (fam === 'pad' || fam === 'strings') return [48, 55, 60, 64, 67, 71];
+    return [48, 52, 55, 59, 60];
+  }
+
+  /* ---------------- Dynamic Engine Hardware Motif Widget ---------------- */
+  function renderEngineMotif() {
+    var box = $('spSbMotif');
+    if (!box) return;
+    var eng = getActiveEngine();
+    var preset = getDisplayPreset();
+    var p = preset && preset.patch ? preset.patch : {};
+
+    if (eng.id === 'prism-fm') {
+      var ratio = p.fm && p.fm.ratio ? Number(p.fm.ratio).toFixed(1) : '2.0';
+      var idx = p.fm && p.fm.index ? Math.round(p.fm.index) : 180;
+      box.innerHTML =
+        '<svg class="spsb-motif-svg" width="54" height="18" viewBox="0 0 54 18" aria-hidden="true">' +
+        '<rect x="1" y="2" width="18" height="14" rx="3" fill="rgba(56,189,248,.18)" stroke="#38bdf8" stroke-width="1.2"/>' +
+        '<text x="10" y="12" text-anchor="middle" fill="#e0f2fe" font-size="7.5" font-weight="800">OP2</text>' +
+        '<line x1="20" y1="9" x2="32" y2="9" stroke="#38bdf8" stroke-width="1.4"/>' +
+        '<polygon points="31,6 35,9 31,12" fill="#38bdf8"/>' +
+        '<rect x="35" y="2" width="18" height="14" rx="3" fill="rgba(224,242,254,.16)" stroke="#bae6fd" stroke-width="1.2"/>' +
+        '<text x="44" y="12" text-anchor="middle" fill="#ffffff" font-size="7.5" font-weight="800">OP1</text>' +
+        '</svg>' +
+        '<span>' + ratio + '× · IDX ' + idx + '</span>';
+    } else if (eng.id === 'lofi-tape') {
+      box.innerHTML =
+        '<svg class="spsb-motif-svg" width="46" height="20" viewBox="0 0 46 20" aria-hidden="true">' +
+        '<rect x="1" y="2" width="44" height="16" rx="4" fill="rgba(217,160,91,.12)" stroke="#d9a05b" stroke-width="1.1"/>' +
+        '<line x1="13" y1="15" x2="33" y2="15" stroke="#d9a05b" stroke-width="1.1" opacity=".7"/>' +
+        '<g class="spsb-reel"><circle cx="13" cy="10" r="5" fill="none" stroke="#f3d5a5" stroke-width="1.2"/>' +
+        '<line x1="13" y1="5" x2="13" y2="15" stroke="#f3d5a5" stroke-width="1"/>' +
+        '<line x1="8" y1="10" x2="18" y2="10" stroke="#f3d5a5" stroke-width="1"/></g>' +
+        '<g class="spsb-reel"><circle cx="33" cy="10" r="5" fill="none" stroke="#f3d5a5" stroke-width="1.2"/>' +
+        '<line x1="33" y1="5" x2="33" y2="15" stroke="#f3d5a5" stroke-width="1"/>' +
+        '<line x1="28" y1="10" x2="38" y2="10" stroke="#f3d5a5" stroke-width="1"/></g>' +
+        '</svg>' +
+        '<span>TAPE DECK</span>';
+    } else if (eng.id === 'gravity-bass') {
+      box.innerHTML =
+        '<span class="spsb-motif-dot"></span>' +
+        '<span>SUB PRESSURE</span>' +
+        '<span class="spsb-pressure-track"><span id="spSbPressureFill" class="spsb-pressure-fill"></span></span>';
+    } else if (eng.id === 'hypersaw') {
+      box.innerHTML =
+        '<svg class="spsb-motif-svg" width="24" height="14" viewBox="0 0 24 14" aria-hidden="true">' +
+        '<polyline points="1,12 7,2 7,12 14,2 14,12 21,2 21,12" fill="none" stroke="#22d3ee" stroke-width="1.5"/>' +
+        '<polyline points="3,12 9,4 9,12 16,4 16,12 23,4" fill="none" stroke="#facc15" stroke-width="1" opacity=".8"/>' +
+        '</svg>' +
+        '<span>SUPERSAW STACK</span>';
+    } else if (eng.id === 'nebula-pad') {
+      box.innerHTML =
+        '<svg class="spsb-motif-svg" width="20" height="16" viewBox="0 0 20 16" aria-hidden="true">' +
+        '<ellipse cx="10" cy="8" rx="8.5" ry="4" transform="rotate(-18 10 8)" fill="none" stroke="#a78bfa" stroke-width="1.2"/>' +
+        '<circle cx="10" cy="8" r="3" fill="#38bdf8"/>' +
+        '</svg>' +
+        '<span>COSMIC PAD</span>';
+    } else {
+      box.innerHTML =
+        '<span class="spsb-motif-dot"></span>' +
+        '<span>ANALOG POLY · 8-VOICE</span>';
+    }
+  }
+
+  /* ---------------- Interactive Filter Response Curve SVG ---------------- */
+  function renderFilterCurve() {
+    var svg = $('spSbFilterSvg');
+    var lbl = $('spSbFilterVal');
+    if (!svg) return;
+    var eng = getActiveEngine();
+    var preset = getDisplayPreset();
+    var tone = getTone(S.activeEngineId);
+    var p = preset && preset.patch ? preset.patch : {};
+    var fc = clamp(num(p.flt && p.flt.cutoff, 2000) * tone.cutoff, 70, 18000);
+    var q = clamp(num(p.flt && p.flt.q, 1.0) + tone.resonance, 0.3, 18);
+    var accent = eng.accent || '#f59e0b';
+
+    if (lbl) lbl.textContent = fmtHz(fc) + ' · Q ' + q.toFixed(1);
+
+    var W = 220, H = 86, padL = 6, padR = 6, padT = 10, padB = 8;
+    var usableW = W - padL - padR;
+    var usableH = H - padT - padB;
+    var minF = Math.log10(40), maxF = Math.log10(20000);
+
+    var pts = [];
+    var peakX = padL, peakY = H - padB;
+    var bestDb = -999;
+
+    for (var i = 0; i <= 48; i++) {
+      var frac = i / 48;
+      var f = Math.pow(10, minF + frac * (maxF - minF));
+      var r = f / fc;
+      var mag = 1 / Math.sqrt(Math.pow(1 - r * r, 2) + Math.pow(r / q, 2));
+      var db = 20 * Math.log10(Math.max(0.015, mag));
+      db = clamp(db, -30, 18);
+      var x = padL + frac * usableW;
+      var y = padT + ((18 - db) / 48) * usableH;
+      pts.push(x.toFixed(1) + ',' + y.toFixed(1));
+      if (db > bestDb) { bestDb = db; peakX = x; peakY = y; }
+    }
+
+    var fcFrac = clamp((Math.log10(fc) - minF) / (maxF - minF), 0, 1);
+    var fcX = (padL + fcFrac * usableW).toFixed(1);
+    var lineD = 'M ' + pts.join(' L ');
+    var fillD = lineD + ' L ' + (W - padR) + ',' + (H - padB) + ' L ' + padL + ',' + (H - padB) + ' Z';
+
+    svg.innerHTML =
+      '<defs>' +
+      '<linearGradient id="spSbFltGrad" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="' + accent + '" stop-opacity="0.42"/>' +
+      '<stop offset="100%" stop-color="' + accent + '" stop-opacity="0.02"/>' +
+      '</linearGradient></defs>' +
+      '<line x1="6" y1="' + (padT + (18 / 48) * usableH).toFixed(1) + '" x2="214" y2="' + (padT + (18 / 48) * usableH).toFixed(1) + '" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3,3"/>' +
+      '<line x1="' + fcX + '" y1="6" x2="' + fcX + '" y2="78" stroke="' + accent + '" stroke-opacity="0.45" stroke-dasharray="2,3"/>' +
+      '<path d="' + fillD + '" fill="url(#spSbFltGrad)"/>' +
+      '<path d="' + lineD + '" fill="none" stroke="' + accent + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<circle cx="' + peakX.toFixed(1) + '" cy="' + peakY.toFixed(1) + '" r="3.4" fill="#ffffff" stroke="' + accent + '" stroke-width="1.8"/>';
+  }
+
+  /* ---------------- Interactive ADSR Envelope Curve SVG ---------------- */
+  function renderAdsrCurve() {
+    var svg = $('spSbAdsrSvg');
+    var lbl = $('spSbAdsrVal');
+    if (!svg) return;
+    var eng = getActiveEngine();
+    var preset = getDisplayPreset();
+    var tone = getTone(S.activeEngineId);
+    var p = preset && preset.patch ? preset.patch : {};
+    var a = clamp(num(p.amp && p.amp.a, 0.02) * tone.attack, 0.003, 3.0);
+    var d = clamp(num(p.amp && p.amp.d, 0.35), 0.02, 4.0);
+    var s = clamp(num(p.amp && p.amp.s, 0.65), 0, 1);
+    var r = clamp(num(p.amp && p.amp.r, 0.3) * tone.release, 0.03, 4.0);
+    var accent = eng.accent || '#f59e0b';
+
+    if (lbl) lbl.textContent = 'A ' + fmtTime(a) + ' · R ' + fmtTime(r);
+
+    var W = 220, H = 86, padL = 10, padR = 10, padT = 12, padB = 10;
+    var usableW = W - padL - padR;
+    var baseY = H - padB;
+    var topY = padT;
+    var susY = baseY - s * (baseY - topY);
+
+    var aW = clamp(Math.sqrt(a / 3.0) * usableW * 0.34, 8, usableW * 0.34);
+    var dW = clamp(Math.sqrt(d / 4.0) * usableW * 0.24, 10, usableW * 0.24);
+    var rW = clamp(Math.sqrt(r / 4.0) * usableW * 0.32, 10, usableW * 0.32);
+    var sW = Math.max(18, usableW - aW - dW - rW);
+
+    var x0 = padL;
+    var xA = x0 + aW;
+    var xD = xA + dW;
+    var xS = xD + sW;
+    var xR = Math.min(W - padR, xS + rW);
+
+    var lineD = 'M ' + x0.toFixed(1) + ',' + baseY +
+      ' L ' + xA.toFixed(1) + ',' + topY +
+      ' Q ' + (xA + dW * 0.35).toFixed(1) + ',' + susY.toFixed(1) + ' ' + xD.toFixed(1) + ',' + susY.toFixed(1) +
+      ' L ' + xS.toFixed(1) + ',' + susY.toFixed(1) +
+      ' Q ' + (xS + (xR - xS) * 0.35).toFixed(1) + ',' + baseY + ' ' + xR.toFixed(1) + ',' + baseY;
+    var fillD = lineD + ' L ' + x0.toFixed(1) + ',' + baseY + ' Z';
+
+    svg.innerHTML =
+      '<defs>' +
+      '<linearGradient id="spSbAdsrGrad" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="' + accent + '" stop-opacity="0.4"/>' +
+      '<stop offset="100%" stop-color="' + accent + '" stop-opacity="0.02"/>' +
+      '</linearGradient></defs>' +
+      '<line x1="8" y1="' + baseY + '" x2="212" y2="' + baseY + '" stroke="rgba(255,255,255,0.1)"/>' +
+      '<line x1="' + xA.toFixed(1) + '" y1="' + topY + '" x2="' + xA.toFixed(1) + '" y2="' + baseY + '" stroke="rgba(255,255,255,0.08)" stroke-dasharray="2,3"/>' +
+      '<line x1="' + xS.toFixed(1) + '" y1="' + susY.toFixed(1) + '" x2="' + xS.toFixed(1) + '" y2="' + baseY + '" stroke="rgba(255,255,255,0.08)" stroke-dasharray="2,3"/>' +
+      '<path d="' + fillD + '" fill="url(#spSbAdsrGrad)"/>' +
+      '<path d="' + lineD + '" fill="none" stroke="' + accent + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<circle cx="' + xA.toFixed(1) + '" cy="' + topY + '" r="3.2" fill="#ffffff" stroke="' + accent + '" stroke-width="1.6"/>' +
+      '<circle cx="' + xD.toFixed(1) + '" cy="' + susY.toFixed(1) + '" r="3.0" fill="#ffffff" stroke="' + accent + '" stroke-width="1.6"/>' +
+      '<circle cx="' + xS.toFixed(1) + '" cy="' + susY.toFixed(1) + '" r="3.0" fill="#ffffff" stroke="' + accent + '" stroke-width="1.6"/>' +
+      '<circle cx="' + xR.toFixed(1) + '" cy="' + baseY + '" r="2.8" fill="' + accent + '"/>';
+  }
+
+  /* ---------------- Live Oscilloscope & Stereo Energy Canvas ---------------- */
+  var scopeRaf = 0;
+  var scopePhase = 0;
+
+  function drawScopeFrame() {
+    var cv = $('spSbScope');
+    if (!cv) return;
+    var rect = cv.getBoundingClientRect();
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var w = Math.max(120, Math.round((rect.width || 280) * dpr));
+    var h = Math.max(60, Math.round((rect.height || 86) * dpr));
+    if (cv.width !== w || cv.height !== h) {
+      cv.width = w;
+      cv.height = h;
+    }
+    var ctx = cv.getContext('2d');
+    if (!ctx) return;
+
+    var eng = getActiveEngine();
+    var preset = getDisplayPreset();
+    var accent = eng.accent || '#f59e0b';
+    var m = S.getScopeMetrics();
+    var isLive = m.rms > 0.0012 || m.activeVoices > 0;
+    var win = $('spSbWin');
+    if (win) win.classList.toggle('is-playing', isLive);
+
+    var pFill = $('spSbPressureFill');
+    if (pFill) {
+      var pct = isLive ? clamp(Math.round(18 + Math.min(1, m.peak * 2.2) * 82), 18, 100) : 18;
+      pFill.style.width = pct + '%';
+    }
+
+    var sv = $('spSbScopeVal');
+    if (sv) {
+      if (isLive) {
+        sv.textContent = 'LIVE · ' + Math.max(1, m.activeVoices) + ' VOICE' + (m.activeVoices === 1 ? '' : 'S');
+      } else {
+        var primaryWave = (preset && preset.patch && preset.patch.waves && preset.patch.waves[0]) ? preset.patch.waves[0][0] : 'saw';
+        sv.textContent = 'READY · ' + String(primaryWave).slice(0, 3).toUpperCase();
+      }
+    }
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle OLED graticule grid
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.5);
+    ctx.lineTo(w - 18 * dpr, h * 0.5);
+    for (var gx = 1; gx < 6; gx++) {
+      var x = (gx / 6) * (w - 18 * dpr);
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+    }
+    ctx.stroke();
+
+    var plotW = w - 20 * dpr;
+    var midY = h * 0.5;
+    ctx.beginPath();
+
+    if (m.rms > 0.0012 && scopeBuf) {
+      // Trigger on rising zero-crossing for rock-solid oscilloscope lock
+      var start = 0;
+      for (var k = 1; k < scopeBuf.length * 0.5; k++) {
+        if (scopeBuf[k - 1] <= 0 && scopeBuf[k] > 0) { start = k; break; }
+      }
+      var samples = Math.min(256, scopeBuf.length - start);
+      var gainVis = clamp(0.42 / Math.max(0.14, m.peak), 0.9, 2.8);
+      for (var i = 0; i < samples; i++) {
+        var px = (i / (samples - 1)) * plotW;
+        var py = midY - clamp(scopeBuf[start + i] * gainVis, -0.92, 0.92) * (h * 0.42);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+    } else {
+      // Calibrated preview waveform of the active preset's primary oscillator
+      scopePhase += reducedMotion() ? 0 : (isLive ? 0.16 : 0.025);
+      var wt = (preset && preset.patch && preset.patch.waves && preset.patch.waves[0]) ? preset.patch.waves[0][0] : 'sawtooth';
+      var hasFm = !!(preset && preset.patch && preset.patch.fm && preset.patch.fm.index > 0);
+      var ampScale = isLive ? 0.34 : 0.22;
+      var steps = 96;
+      for (var j = 0; j <= steps; j++) {
+        var frac = j / steps;
+        var ph = frac * Math.PI * 4 + scopePhase;
+        var yv = Math.sin(ph);
+        if (hasFm) {
+          yv = Math.sin(ph + 1.15 * Math.sin(ph * 2.0));
+        } else if (wt === 'sawtooth') {
+          var cyc = ((ph / (Math.PI * 2)) % 1 + 1) % 1;
+          yv = 1 - 2 * cyc;
+        } else if (wt === 'square') {
+          yv = Math.sin(ph) >= 0 ? 0.85 : -0.85;
+        } else if (wt === 'triangle') {
+          yv = (2 / Math.PI) * Math.asin(Math.sin(ph));
+        }
+        var sx = frac * plotW;
+        var sy = midY - yv * (h * ampScale);
+        if (j === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      }
+    }
+
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2.0 * dpr;
+    ctx.shadowColor = accent;
+    ctx.shadowBlur = 7 * dpr;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Dual Stereo L/R Energy Bars on right edge
+    var barX = plotW + 5 * dpr;
+    var barW = 4.5 * dpr;
+    var barH = h - 12 * dpr;
+    var lvl = isLive ? clamp(Math.max(0.22, m.peak * 1.9), 0.08, 1) : 0.07;
+    var lvlR = isLive ? clamp(lvl * 0.92, 0.08, 1) : 0.07;
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    ctx.fillRect(barX, 6 * dpr, barW, barH);
+    ctx.fillRect(barX + barW + 2.5 * dpr, 6 * dpr, barW, barH);
+    ctx.fillStyle = accent;
+    ctx.fillRect(barX, 6 * dpr + barH * (1 - lvl), barW, barH * lvl);
+    ctx.fillRect(barX + barW + 2.5 * dpr, 6 * dpr + barH * (1 - lvlR), barW, barH * lvlR);
+  }
+
+  function startScopeLoop() {
+    if (scopeRaf) return;
+    drawScopeFrame();
+    if (reducedMotion()) return;
+    (function tick() {
+      if (!isOpen()) { scopeRaf = 0; return; }
+      drawScopeFrame();
+      scopeRaf = requestAnimationFrame(tick);
+    })();
+  }
+
+  function stopScopeLoop() {
+    if (scopeRaf) {
+      cancelAnimationFrame(scopeRaf);
+      scopeRaf = 0;
+    }
+  }
+
+  /* ---------------- Tactile SVG Rotary Knobs ---------------- */
+  var KNOBS = [
+    { key: 'cutoff',    label: 'Cutoff',    min: 0.25, max: 2.5, step: 0.05, def: 1.0 },
+    { key: 'resonance', label: 'Resonance', min: -3,   max: 10,  step: 0.5,  def: 0   },
+    { key: 'attack',    label: 'Attack',    min: 0.2,  max: 3.0, step: 0.05, def: 1.0 },
+    { key: 'release',   label: 'Release',   min: 0.2,  max: 3.0, step: 0.05, def: 1.0 },
+    { key: 'detune',    label: 'Detune',    min: 0,    max: 24,  step: 1,    def: 0   }
+  ];
+
+  function polarXY(cx, cy, r, deg) {
+    var rad = (deg - 90) * Math.PI / 180;
+    return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+  }
+
+  function describeArc(cx, cy, r, startDeg, endDeg) {
+    var s = polarXY(cx, cy, r, startDeg);
+    var e = polarXY(cx, cy, r, endDeg);
+    var large = Math.abs(endDeg - startDeg) > 180 ? 1 : 0;
+    return 'M ' + s[0].toFixed(2) + ' ' + s[1].toFixed(2) + ' A ' + r + ' ' + r + ' 0 ' + large + ' 1 ' + e[0].toFixed(2) + ' ' + e[1].toFixed(2);
+  }
+
+  function updateSingleKnobVisual(cfg, val) {
+    var btn = document.querySelector('#spSbKnobs [data-sb-knob="' + cfg.key + '"]');
+    var valEl = document.querySelector('#spSbKnobs [data-sb-val="' + cfg.key + '"]');
+    var preset = getDisplayPreset();
+    var text = formatKnobReadout(cfg.key, val, preset);
+    if (valEl) valEl.textContent = text;
+    if (!btn) return;
+    var norm = clamp((val - cfg.min) / (cfg.max - cfg.min), 0, 1);
+    var deg = -135 + norm * 270;
+    btn.setAttribute('aria-valuenow', String(val));
+    btn.setAttribute('aria-valuetext', text);
+    var arc = btn.querySelector('.spsb-knob-arc');
+    if (arc) {
+      arc.setAttribute('d', norm <= 0.005 ? '' : describeArc(32, 32, 26, -135, deg));
+    }
+    var ptr = btn.querySelector('.spsb-knob-ptr');
+    if (ptr) {
+      ptr.setAttribute('transform', 'rotate(' + deg.toFixed(1) + ' 32 32)');
+    }
+  }
+
+  function buildKnobCell(cfg) {
+    var cell = document.createElement('div');
+    cell.className = 'spsb-knob-cell';
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'spsb-knob-btn';
+    btn.setAttribute('role', 'slider');
+    btn.setAttribute('data-sb-knob', cfg.key);
+    btn.setAttribute('aria-label', cfg.label + ' knob (drag up or down, double-click to reset)');
+    btn.setAttribute('aria-valuemin', String(cfg.min));
+    btn.setAttribute('aria-valuemax', String(cfg.max));
+    btn.setAttribute('aria-valuenow', String(cfg.def));
+
+    var trackD = describeArc(32, 32, 26, -135, 135);
+    btn.innerHTML =
+      '<svg class="spsb-knob-svg" viewBox="0 0 64 64" aria-hidden="true">' +
+      '<defs><radialGradient id="spKnobCap_' + cfg.key + '" cx="38%" cy="32%" r="65%">' +
+      '<stop offset="0%" stop-color="#3a455d"/><stop offset="65%" stop-color="#1b2233"/><stop offset="100%" stop-color="#0d111b"/>' +
+      '</radialGradient></defs>' +
+      '<path d="' + trackD + '" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="4.2" stroke-linecap="round"/>' +
+      '<path class="spsb-knob-arc" d="" fill="none" stroke="var(--eng-accent)" stroke-width="4.2" stroke-linecap="round"/>' +
+      '<circle cx="32" cy="32" r="20" fill="url(#spKnobCap_' + cfg.key + ')" stroke="rgba(255,255,255,0.18)" stroke-width="1.2"/>' +
+      '<circle cx="32" cy="32" r="16.5" fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="1"/>' +
+      '<g class="spsb-knob-ptr" transform="rotate(0 32 32)">' +
+      '<line x1="32" y1="15.5" x2="32" y2="23.5" stroke="var(--eng-accent-2)" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<circle cx="32" cy="17" r="1.6" fill="#ffffff"/>' +
+      '</g></svg>';
+
+    // Smooth vertical/horizontal drag (Mouse & Touch) + double-tap reset
+    var drag = null;
+    var lastTapAt = 0;
+
+    function snapVal(raw) {
+      var clamped = clamp(raw, cfg.min, cfg.max);
+      var stepped = Math.round((clamped - cfg.min) / cfg.step) * cfg.step + cfg.min;
+      return Number(clamp(stepped, cfg.min, cfg.max).toFixed(3));
+    }
+
+    btn.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      var now = performance.now();
+      if (now - lastTapAt < 320) {
+        lastTapAt = 0;
+        S.setTone(S.activeEngineId, cfg.key, cfg.def);
+        return;
+      }
+      lastTapAt = now;
+      var curTone = getTone(S.activeEngineId);
+      drag = {
+        id: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        startVal: num(curTone[cfg.key], cfg.def)
+      };
+      btn.classList.add('is-dragging');
+      try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+
+    btn.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      e.preventDefault();
+      var deltaPx = (drag.startY - e.clientY) + (e.clientX - drag.startX) * 0.5;
+      var range = cfg.max - cfg.min;
+      var next = snapVal(drag.startVal + (deltaPx / 140) * range);
+      S.setTone(S.activeEngineId, cfg.key, next);
+    });
+
+    function endDrag(e) {
+      if (!drag || (e && e.pointerId !== drag.id)) return;
+      drag = null;
+      btn.classList.remove('is-dragging');
+      try { if (e) btn.releasePointerCapture(e.pointerId); } catch (err) {}
+    }
+    btn.addEventListener('pointerup', endDrag);
+    btn.addEventListener('pointercancel', endDrag);
+
+    btn.addEventListener('dblclick', function (e) {
+      e.preventDefault();
+      S.setTone(S.activeEngineId, cfg.key, cfg.def);
+    });
+
+    btn.addEventListener('keydown', function (e) {
+      var cur = num(getTone(S.activeEngineId)[cfg.key], cfg.def);
+      var next = null;
+      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') next = snapVal(cur + cfg.step);
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') next = snapVal(cur - cfg.step);
+      else if (e.key === 'Home') next = cfg.min;
+      else if (e.key === 'End') next = cfg.max;
+      if (next !== null) {
+        e.preventDefault();
+        S.setTone(S.activeEngineId, cfg.key, next);
+      }
+    });
+
+    var nm = document.createElement('span');
+    nm.className = 'spsb-knob-name';
+    nm.textContent = cfg.label;
+
+    var valEl = document.createElement('span');
+    valEl.className = 'spsb-knob-val';
+    valEl.setAttribute('data-sb-val', cfg.key);
+
+    cell.appendChild(btn);
+    cell.appendChild(nm);
+    cell.appendChild(valEl);
+    return cell;
+  }
+
+  function renderToneControls() {
+    var tone = getTone(S.activeEngineId);
+    KNOBS.forEach(function (cfg) {
+      updateSingleKnobVisual(cfg, num(tone[cfg.key], cfg.def));
+    });
+    renderFilterCurve();
+    renderAdsrCurve();
+  }
+
+  function syncVisualsAfterTone() {
+    if ($('spSbWin') && !$('spSbWin').hidden) {
+      renderToneControls();
+      if (reducedMotion()) drawScopeFrame();
+    }
+  }
+
+  /* ---------------- Build Hardware Synth Rack Window ---------------- */
   function buildWindow() {
     if ($('spSbWin')) return $('spSbWin');
     injectStyles();
@@ -1218,34 +1854,50 @@
     w.id = 'spSbWin';
     w.hidden = true;
     w.setAttribute('role', 'dialog');
-    w.setAttribute('aria-label', 'Spark Synth Banks — 6 Synthesizers, 41 Instruments & Pads');
+    w.setAttribute('data-engine', S.activeEngineId);
+    w.setAttribute('aria-label', 'Spark Hardware Synthesizers — 6 Engines, 41 Instruments & Pads');
 
+    /* Header */
     var head = document.createElement('div');
     head.className = 'spsb-head';
     var tw = document.createElement('div');
     tw.className = 'spsb-title-wrap';
+    var tc = document.createElement('div');
+    tc.className = 'spsb-title-col';
     var h = document.createElement('h2');
     h.className = 'spsb-title';
-    h.textContent = 'Synth Banks \u00B7 6 Engines \u00B7 41 Sounds';
+    h.textContent = 'Spark Pro Synth Rack · 6 Engines';
     var badge = document.createElement('div');
     badge.id = 'spSbBadge';
     badge.className = 'spsb-badge';
     badge.setAttribute('role', 'status');
-    tw.appendChild(h);
-    tw.appendChild(badge);
+    tc.appendChild(h);
+    tc.appendChild(badge);
+    tw.appendChild(tc);
+
+    var hr = document.createElement('div');
+    hr.className = 'spsb-head-right';
+    var motif = document.createElement('div');
+    motif.id = 'spSbMotif';
+    motif.className = 'spsb-motif';
     var cl = document.createElement('button');
     cl.type = 'button';
     cl.id = 'spSbClose';
     cl.className = 'spsb-close';
-    cl.textContent = '\u2715 Close';
+    cl.textContent = '✕ Close';
     cl.addEventListener('click', closeWin);
+    hr.appendChild(motif);
+    hr.appendChild(cl);
+
     head.appendChild(tw);
-    head.appendChild(cl);
+    head.appendChild(hr);
     w.appendChild(head);
 
+    /* Body */
     var body = document.createElement('div');
     body.className = 'spsb-body';
 
+    /* 1. 6 Synthesizer Engine Selector Tabs */
     var engStrip = document.createElement('div');
     engStrip.id = 'spSbEngines';
     engStrip.className = 'spsb-engines';
@@ -1259,10 +1911,13 @@
       b.setAttribute('role', 'tab');
       b.setAttribute('data-sb-eng', eng.id);
       b.setAttribute('aria-selected', 'false');
-      b.style.setProperty('--eng-accent', eng.accent);
-      b.innerHTML = '<span class="spsb-eng-ico" aria-hidden="true">' + eng.icon + '</span>' +
-        '<span class="spsb-eng-meta"><span class="spsb-eng-name">' + eng.name + '</span>' +
-        '<span class="spsb-eng-cnt">' + eng.instruments.length + ' instruments</span></span>';
+      b.style.setProperty('--tab-accent', eng.accent);
+      b.innerHTML =
+        '<span class="spsb-eng-led" aria-hidden="true"></span>' +
+        '<span class="spsb-eng-meta">' +
+        '<span class="spsb-eng-name">' + eng.short + '</span>' +
+        '<span class="spsb-eng-cnt">' + eng.instruments.length + ' sounds</span>' +
+        '</span>';
       b.addEventListener('click', function () {
         S.activeEngineId = eng.id;
         renderBank();
@@ -1271,6 +1926,135 @@
     });
     body.appendChild(engStrip);
 
+    /* 2. OLED Visual Display Deck (Oscilloscope + Filter Curve + ADSR Curve) */
+    var disp = document.createElement('div');
+    disp.className = 'spsb-displays';
+
+    var scScope = document.createElement('div');
+    scScope.className = 'spsb-screen spsb-screen-scope';
+    scScope.innerHTML =
+      '<div class="spsb-screen-hd"><span>Oscilloscope</span><span id="spSbScopeVal" class="spsb-screen-val">READY</span></div>' +
+      '<div class="spsb-scope-wrap"><canvas id="spSbScope" class="spsb-scope-canvas" aria-label="Live Synthesizer Oscilloscope"></canvas></div>';
+
+    var scFlt = document.createElement('div');
+    scFlt.className = 'spsb-screen';
+    scFlt.innerHTML =
+      '<div class="spsb-screen-hd"><span>Filter</span><span id="spSbFilterVal" class="spsb-screen-val">1.45 kHz</span></div>' +
+      '<svg id="spSbFilterSvg" class="spsb-curve-svg" viewBox="0 0 220 86" preserveAspectRatio="none" aria-label="Live Filter Response Curve"></svg>';
+
+    var scAdsr = document.createElement('div');
+    scAdsr.className = 'spsb-screen';
+    scAdsr.innerHTML =
+      '<div class="spsb-screen-hd"><span>ADSR</span><span id="spSbAdsrVal" class="spsb-screen-val">A 420ms</span></div>' +
+      '<svg id="spSbAdsrSvg" class="spsb-curve-svg" viewBox="0 0 220 86" preserveAspectRatio="none" aria-label="Live ADSR Envelope Curve"></svg>';
+
+    disp.appendChild(scScope);
+    disp.appendChild(scFlt);
+    disp.appendChild(scAdsr);
+    body.appendChild(disp);
+
+    /* 3. Tactile SVG Rotary Knobs + Quick Audition Strip */
+    var toneBox = document.createElement('div');
+    toneBox.className = 'spsb-tone';
+
+    var tTop = document.createElement('div');
+    tTop.className = 'spsb-tone-top';
+    var tLbl = document.createElement('span');
+    tLbl.className = 'spsb-tone-lbl';
+    tLbl.innerHTML = '<span>Tone Sculpting Console</span><span class="spsb-tone-hint">Drag dials up/down · Double-tap to reset</span>';
+    var resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.id = 'spSbReset';
+    resetBtn.className = 'spsb-reset';
+    resetBtn.textContent = 'Reset Patch';
+    resetBtn.addEventListener('click', function () {
+      S.resetTone(S.activeEngineId);
+    });
+    tTop.appendChild(tLbl);
+    tTop.appendChild(resetBtn);
+    toneBox.appendChild(tTop);
+
+    var knobRow = document.createElement('div');
+    knobRow.id = 'spSbKnobs';
+    knobRow.className = 'spsb-knobs';
+    KNOBS.forEach(function (cfg) {
+      knobRow.appendChild(buildKnobCell(cfg));
+    });
+    toneBox.appendChild(knobRow);
+
+    /* Quick Audition Strip */
+    var audBar = document.createElement('div');
+    audBar.id = 'spSbAudition';
+    audBar.className = 'spsb-audition-bar';
+    var audLbl = document.createElement('span');
+    audLbl.className = 'spsb-audition-lbl';
+    audLbl.textContent = 'Quick Audition';
+    var audKeys = document.createElement('div');
+    audKeys.className = 'spsb-audition-keys';
+
+    var AUD_NOTES = [
+      { id: 'c3', label: 'C3', midi: 48 },
+      { id: 'e3', label: 'E3', midi: 52 },
+      { id: 'g3', label: 'G3', midi: 55 },
+      { id: 'b3', label: 'B3', midi: 59 },
+      { id: 'c4', label: 'C4', midi: 60 }
+    ];
+
+    AUD_NOTES.forEach(function (kn) {
+      var kb = document.createElement('button');
+      kb.type = 'button';
+      kb.className = 'spsb-aud-key';
+      kb.setAttribute('data-sb-aud', kn.id);
+      kb.setAttribute('aria-label', 'Audition note ' + kn.label);
+      kb.textContent = kn.label;
+
+      kb.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        lastPointerAudAt = performance.now();
+        var preset = getDisplayPreset();
+        var m = (preset && preset.fam === 'bass') ? (kn.midi - 12) : kn.midi;
+        startAuditionNotes(kn.id, [m], kb, 0);
+      });
+      function upNote() { stopAuditionKey(kn.id, 220); }
+      kb.addEventListener('pointerup', upNote);
+      kb.addEventListener('pointercancel', upNote);
+      kb.addEventListener('pointerleave', upNote);
+      kb.addEventListener('click', function () {
+        if (performance.now() - lastPointerAudAt < 250) return;
+        var preset = getDisplayPreset();
+        var m = (preset && preset.fam === 'bass') ? (kn.midi - 12) : kn.midi;
+        startAuditionNotes(kn.id, [m], kb, 0.45);
+      });
+      audKeys.appendChild(kb);
+    });
+
+    var chBtn = document.createElement('button');
+    chBtn.type = 'button';
+    chBtn.className = 'spsb-aud-key spsb-aud-chord';
+    chBtn.setAttribute('data-sb-aud', 'chord');
+    chBtn.setAttribute('aria-label', 'Audition synth chord');
+    chBtn.textContent = '♫ Chord';
+    chBtn.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      lastPointerAudAt = performance.now();
+      startAuditionNotes('chord', getAuditionChordMidis(getDisplayPreset()), chBtn, 0);
+    });
+    function upChord() { stopAuditionKey('chord', 380); }
+    chBtn.addEventListener('pointerup', upChord);
+    chBtn.addEventListener('pointercancel', upChord);
+    chBtn.addEventListener('pointerleave', upChord);
+    chBtn.addEventListener('click', function () {
+      if (performance.now() - lastPointerAudAt < 250) return;
+      startAuditionNotes('chord', getAuditionChordMidis(getDisplayPreset()), chBtn, 0.65);
+    });
+    audKeys.appendChild(chBtn);
+
+    audBar.appendChild(audLbl);
+    audBar.appendChild(audKeys);
+    toneBox.appendChild(audBar);
+    body.appendChild(toneBox);
+
+    /* 4. LED Preset Bank Matrix */
     var bankHead = document.createElement('div');
     bankHead.className = 'spsb-bank-head';
     var bhTitle = document.createElement('h3');
@@ -1289,112 +2073,56 @@
     grid.setAttribute('role', 'tabpanel');
     body.appendChild(grid);
 
-    var toneBox = document.createElement('div');
-    toneBox.className = 'spsb-tone';
-    var tTop = document.createElement('div');
-    tTop.className = 'spsb-tone-top';
-    var tLbl = document.createElement('span');
-    tLbl.className = 'spsb-tone-lbl';
-    tLbl.textContent = 'Live Synth Tone Controls';
-    var resetBtn = document.createElement('button');
-    resetBtn.type = 'button';
-    resetBtn.id = 'spSbReset';
-    resetBtn.className = 'spsb-reset';
-    resetBtn.textContent = 'Reset Patch';
-    resetBtn.addEventListener('click', function () {
-      S.resetTone(S.activeEngineId);
-      renderToneControls();
-    });
-    tTop.appendChild(tLbl);
-    tTop.appendChild(resetBtn);
-    toneBox.appendChild(tTop);
-
-    var slWrap = document.createElement('div');
-    slWrap.id = 'spSbSliders';
-    slWrap.className = 'spsb-sliders';
-
-    var SLIDERS = [
-      { key: 'cutoff',    label: 'Cutoff',   min: 0.25, max: 2.5, step: 0.05 },
-      { key: 'resonance', label: 'Resonance', min: -3,   max: 10,  step: 0.5  },
-      { key: 'attack',    label: 'Attack',   min: 0.2,  max: 3.0, step: 0.05 },
-      { key: 'release',   label: 'Release',  min: 0.2,  max: 3.0, step: 0.05 },
-      { key: 'detune',    label: 'Detune',   min: 0,    max: 24,  step: 1    }
-    ];
-    SLIDERS.forEach(function (cfg) {
-      var wrap = document.createElement('label');
-      wrap.className = 'spsb-sl';
-      var row = document.createElement('span');
-      row.className = 'spsb-sl-row';
-      var nm = document.createElement('span');
-      nm.textContent = cfg.label;
-      var val = document.createElement('span');
-      val.className = 'spsb-sl-val';
-      val.setAttribute('data-sb-val', cfg.key);
-      row.appendChild(nm);
-      row.appendChild(val);
-      var inp = document.createElement('input');
-      inp.type = 'range';
-      inp.min = String(cfg.min);
-      inp.max = String(cfg.max);
-      inp.step = String(cfg.step);
-      inp.setAttribute('data-sb-ctrl', cfg.key);
-      inp.setAttribute('aria-label', cfg.label);
-      inp.addEventListener('input', function () {
-        var v = parseFloat(inp.value);
-        S.setTone(S.activeEngineId, cfg.key, v);
-        val.textContent = formatToneVal(cfg.key, v);
-      });
-      wrap.appendChild(row);
-      wrap.appendChild(inp);
-      slWrap.appendChild(wrap);
-    });
-    toneBox.appendChild(slWrap);
-    body.appendChild(toneBox);
-
     w.appendChild(body);
     document.body.appendChild(w);
     renderBank();
     return w;
   }
 
-  function renderToneControls() {
-    var tone = getTone(S.activeEngineId);
-    ['cutoff', 'resonance', 'attack', 'release', 'detune'].forEach(function (k) {
-      var inp = document.querySelector('#spSbSliders input[data-sb-ctrl="' + k + '"]');
-      var val = document.querySelector('#spSbSliders [data-sb-val="' + k + '"]');
-      if (inp) inp.value = String(tone[k]);
-      if (val) val.textContent = formatToneVal(k, tone[k]);
-    });
-  }
-
   function renderBank() {
-    var eng = ENGINES.find(function (e) { return e.id === S.activeEngineId; }) || ENGINES[0];
+    var eng = getActiveEngine();
+    var w = $('spSbWin');
+    if (w) {
+      w.setAttribute('data-engine', eng.id);
+    }
+
     document.querySelectorAll('#spSbEngines [data-sb-eng]').forEach(function (b) {
       b.setAttribute('aria-selected', String(b.getAttribute('data-sb-eng') === eng.id));
     });
+
     var bt = $('spSbBankTitle');
     var bs = $('spSbBankSub');
-    if (bt) {
-      bt.textContent = eng.icon + ' ' + eng.name;
-      bt.style.color = eng.accent;
-    }
-    if (bs) bs.textContent = eng.subtitle + ' (' + eng.instruments.length + ' presets)';
+    if (bt) bt.textContent = eng.icon + ' ' + eng.name;
+    if (bs) bs.textContent = eng.subtitle + ' · ' + eng.instruments.length + ' Studio Presets';
 
     var grid = $('spSbGrid');
     if (grid) {
       grid.innerHTML = '';
-      eng.instruments.forEach(function (ins) {
+      eng.instruments.forEach(function (ins, idx) {
+        var isAct = S.activePresetName === ins.name;
         var card = document.createElement('div');
-        card.className = 'spsb-card' + (S.activePresetName === ins.name ? ' is-active' : '');
-        card.style.setProperty('--eng-accent', eng.accent);
+        card.className = 'spsb-card' + (isAct ? ' is-active' : '');
         card.setAttribute('data-sb-preset', ins.name);
+
+        var numStr = (idx + 1 < 10 ? '0' : '') + (idx + 1);
+        var pill = famPillText(ins, eng);
 
         var pick = document.createElement('button');
         pick.type = 'button';
         pick.className = 'spsb-pick';
-        pick.setAttribute('aria-pressed', String(S.activePresetName === ins.name));
-        pick.innerHTML = '<span class="spsb-pick-name">' + ins.name + '</span>' +
-          '<span class="spsb-pick-tag">' + ins.tag + '</span>';
+        pick.setAttribute('aria-pressed', String(isAct));
+        pick.innerHTML =
+          '<span class="spsb-led-col" aria-hidden="true">' +
+          '<span class="spsb-pad-led"></span>' +
+          '<span class="spsb-pad-num">' + numStr + '</span>' +
+          '</span>' +
+          '<span class="spsb-pick-info">' +
+          '<span class="spsb-pick-top">' +
+          '<span class="spsb-pick-name">' + ins.name + '</span>' +
+          '<span class="spsb-fam-pill">' + pill + '</span>' +
+          '</span>' +
+          '<span class="spsb-pick-tag">' + ins.tag + '</span>' +
+          '</span>';
         pick.addEventListener('click', function () {
           selectPreset(ins.name, true);
         });
@@ -1403,7 +2131,7 @@
         prev.type = 'button';
         prev.className = 'spsb-prev';
         prev.setAttribute('aria-label', 'Preview ' + ins.name);
-        prev.textContent = '\u25B6';
+        prev.textContent = '▶';
         prev.addEventListener('click', function (e) {
           e.stopPropagation();
           auditionPreset(ins.name);
@@ -1414,8 +2142,11 @@
         grid.appendChild(card);
       });
     }
+
+    renderEngineMotif();
     renderToneControls();
     updateBadge();
+    if ($('spSbWin') && !$('spSbWin').hidden) drawScopeFrame();
   }
 
   function updateBadge() {
@@ -1423,7 +2154,7 @@
     if (!badge) return;
     var preset = S.byName[S.activePresetName];
     if (preset) {
-      badge.textContent = preset.engineName + ' \u00B7 ' + preset.name;
+      badge.textContent = preset.engineName + ' · ' + preset.name;
     } else {
       badge.textContent = 'Select a synthesizer & instrument';
     }
@@ -1445,20 +2176,20 @@
     if (isPhone) {
       w.style.left = '8px';
       w.style.width = (vw - 16) + 'px';
-      w.style.top = '52px';
-      w.style.height = Math.max(300, vh - 118) + 'px';
+      w.style.top = '48px';
+      w.style.height = Math.max(320, vh - 108) + 'px';
     } else {
-      var ww = Math.min(760, vw - 40);
-      var wh = Math.min(620, vh - 96);
+      var ww = Math.min(920, vw - 36);
+      var wh = Math.min(696, vh - 68);
       w.style.width = ww + 'px';
       w.style.left = Math.round((vw - ww) / 2) + 'px';
-      w.style.top = Math.max(58, Math.round((vh - wh) / 2)) + 'px';
+      w.style.top = Math.max(34, Math.round((vh - wh) / 2)) + 'px';
       w.style.height = wh + 'px';
     }
   }
 
   function setExpanded(on) {
-    ['spSbPlayBtn', 'spSbDeskBtn', 'spSbMobBtn'].forEach(function (id) {
+    ['spSbPlayBtn', 'spSbDeskBtn', 'spSbMobBtn', 'spSbSlBtn'].forEach(function (id) {
       var b = $(id);
       if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false');
     });
@@ -1482,10 +2213,13 @@
     placeWindow();
     renderBank();
     setExpanded(true);
+    startScopeLoop();
     try { $('spSbClose').focus({ preventScroll: true }); } catch (e) {}
   }
 
   function closeWin() {
+    Object.keys(auditionHeld).forEach(function (k) { stopAuditionKey(k, 0); });
+    stopScopeLoop();
     var w = $('spSbWin');
     if (w) w.hidden = true;
     setExpanded(false);
@@ -1532,7 +2266,7 @@
     /* 1. Play / Keyboard Header */
     var playRow = $('sdPlayModeRow');
     if (playRow && !$('spSbPlayBtn')) {
-      playRow.appendChild(makeTrigger('spSbPlayBtn', '\uD83C\uDF9B Synth Banks'));
+      playRow.appendChild(makeTrigger('spSbPlayBtn', '🎛 Synth Banks'));
     }
 
     /* 2. Windows Menu (#sawDock > .swm-menu) */
@@ -1545,7 +2279,7 @@
         mb.className = 'saw-win spsb-menu-item';
         mb.setAttribute('aria-pressed', 'false');
         mb.setAttribute('aria-label', 'Synth Banks — 6 Synthesizers, 41 Instruments & Pads');
-        mb.textContent = '\uD83C\uDF9B Synth Banks';
+        mb.textContent = '🎛 Synth Banks';
         mb.addEventListener('click', function (e) {
           e.stopPropagation();
           setTimeout(openWin, 0);
@@ -1557,7 +2291,7 @@
     /* 3. Sound Lab header (if present) */
     var slTabs = document.querySelector('#spSlTabs, .sl-tabs');
     if (slTabs && !$('spSbSlBtn')) {
-      var sb = makeTrigger('spSbSlBtn', '\uD83C\uDF9B Synth Banks');
+      var sb = makeTrigger('spSbSlBtn', '🎛 Synth Banks');
       slTabs.appendChild(sb);
     }
   }

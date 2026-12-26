@@ -1,0 +1,976 @@
+/* ================================================================
+   SPARK HARDWARE SYNTHESIZER GUI v1.0.0 · Dec 25, 2026
+   Flagship VST / Hardware Rack Faceplates for 6 Synthesizer Engines:
+     - Nova Analog Poly     (Brushed Midnight Slate + Walnut Cheeks + Amber LED)
+     - HyperSaw Studio      (Gunmetal Wavetable + Electric Cyan & Neon Gold Grid)
+     - Nebula Pad Engine    (Cosmic Obsidian-Indigo Glass + Starfield + Violet/Cyan)
+     - Prism FM Matrix      (Brushed Titanium-Silver + Ice-Blue + FM Op Badge)
+     - Gravity Sub & Bass   (Matte Obsidian Steel + Molten Amber/Crimson + Pressure Meter)
+     - Lo-Fi Tape & Organic (Vintage Brushed Bronze + Cream-Amber + Dual Tape Reels)
+   EarthNET compliant: zero external fonts/tracking, >=44px touch targets,
+   prefers-reduced-motion respected, zero horizontal overflow (Desktop & iPhone).
+   ================================================================ */
+
+html body #spSbWin:not([hidden]),
+html body.sd-on #spSbWin:not([hidden]) {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+#spSbWin,
+#spSbWin * {
+  box-sizing: border-box;
+}
+
+#spSbWin {
+  --eng-accent: #f59e0b;
+  --eng-accent-2: #fcd34d;
+  --eng-glow: rgba(245, 158, 11, 0.35);
+  --eng-surface: linear-gradient(180deg, #151a27 0%, #0d111b 55%, #090c14 100%);
+  --eng-border: rgba(245, 158, 11, 0.42);
+  --eng-panel: rgba(10, 14, 24, 0.88);
+  --eng-panel-border: rgba(255, 255, 255, 0.09);
+  --eng-oled-bg: linear-gradient(180deg, #060911 0%, #0a101d 100%);
+  --eng-rail-left: linear-gradient(180deg, #5c3419 0%, #3d210e 35%, #4f2c15 70%, #2d1709 100%);
+  --eng-rail-right: linear-gradient(180deg, #5c3419 0%, #3d210e 35%, #4f2c15 70%, #2d1709 100%);
+  --eng-rail-w: 14px;
+  --eng-head-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.25));
+
+  position: fixed;
+  z-index: 2147483000;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  border: 1.5px solid var(--eng-border);
+  background: var(--eng-surface);
+  color: #f8fafc;
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, 0.82),
+    0 0 0 1px rgba(255, 255, 255, 0.07) inset,
+    0 0 36px -8px var(--eng-glow);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  overflow: hidden;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Hardware Side End-Cheeks / Chassis Rails */
+#spSbWin::before,
+#spSbWin::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--eng-rail-w);
+  pointer-events: none;
+  z-index: 4;
+}
+#spSbWin::before {
+  left: 0;
+  background: var(--eng-rail-left);
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset -2px 0 6px rgba(0, 0, 0, 0.55);
+}
+#spSbWin::after {
+  right: 0;
+  background: var(--eng-rail-right);
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 2px 0 6px rgba(0, 0, 0, 0.55);
+}
+
+/* ================================================================
+   6 DISTINCT HARDWARE FACEPLATE THEMES
+   ================================================================ */
+
+/* 1. Nova Analog Poly: Brushed Midnight-Slate + Warm Walnut End-Cheeks */
+#spSbWin[data-engine="nova-poly"] {
+  --eng-accent: #f59e0b;
+  --eng-accent-2: #fde68a;
+  --eng-glow: rgba(245, 158, 11, 0.36);
+  --eng-border: rgba(245, 158, 11, 0.52);
+  --eng-surface:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.012) 0px, rgba(255, 255, 255, 0.012) 1px, transparent 1px, transparent 3px),
+    linear-gradient(180deg, #171c2b 0%, #101420 50%, #0b0e17 100%);
+  --eng-rail-left:
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.14) 0px, rgba(0, 0, 0, 0.14) 2px, transparent 2px, transparent 7px),
+    linear-gradient(90deg, #6e3d1d 0%, #4b2711 55%, #2f1708 100%);
+  --eng-rail-right:
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.14) 0px, rgba(0, 0, 0, 0.14) 2px, transparent 2px, transparent 7px),
+    linear-gradient(270deg, #6e3d1d 0%, #4b2711 55%, #2f1708 100%);
+  --eng-head-bg: linear-gradient(90deg, rgba(245, 158, 11, 0.13), rgba(20, 24, 38, 0.4) 45%, rgba(245, 158, 11, 0.08));
+}
+
+/* 2. HyperSaw Studio: Electric Cyan & Neon-Gold Wavetable Laser Grid */
+#spSbWin[data-engine="hypersaw"] {
+  --eng-accent: #22d3ee;
+  --eng-accent-2: #facc15;
+  --eng-glow: rgba(34, 211, 238, 0.4);
+  --eng-border: rgba(34, 211, 238, 0.58);
+  --eng-surface:
+    linear-gradient(rgba(34, 211, 238, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.035) 1px, transparent 1px),
+    linear-gradient(180deg, #0c1724 0%, #07101c 58%, #050a14 100%);
+  background-size: 24px 24px, 24px 24px, 100% 100%;
+  --eng-rail-left: linear-gradient(180deg, #0e2c3d 0%, #22d3ee 48%, #facc15 52%, #0e2433 100%);
+  --eng-rail-right: linear-gradient(180deg, #0e2c3d 0%, #22d3ee 48%, #facc15 52%, #0e2433 100%);
+  --eng-rail-w: 8px;
+  --eng-head-bg: linear-gradient(90deg, rgba(34, 211, 238, 0.16), rgba(10, 20, 34, 0.5) 55%, rgba(250, 204, 21, 0.14));
+}
+
+/* 3. Nebula Pad Engine: Cosmic Obsidian-Indigo Glass + Starfield Aura */
+#spSbWin[data-engine="nebula-pad"] {
+  --eng-accent: #a78bfa;
+  --eng-accent-2: #38bdf8;
+  --eng-glow: rgba(167, 139, 250, 0.42);
+  --eng-border: rgba(167, 139, 250, 0.55);
+  --eng-surface:
+    radial-gradient(circle at 18% 14%, rgba(167, 139, 250, 0.22), transparent 40%),
+    radial-gradient(circle at 84% 22%, rgba(56, 189, 248, 0.16), transparent 42%),
+    radial-gradient(1.5px 1.5px at 22% 30%, rgba(255, 255, 255, 0.55), transparent),
+    radial-gradient(1px 1px at 66% 18%, rgba(255, 255, 255, 0.45), transparent),
+    radial-gradient(1.5px 1.5px at 78% 48%, rgba(196, 181, 253, 0.5), transparent),
+    radial-gradient(1px 1px at 38% 72%, rgba(125, 211, 252, 0.45), transparent),
+    linear-gradient(180deg, #110f29 0%, #0a0b1d 58%, #070714 100%);
+  --eng-rail-left: linear-gradient(180deg, #2e1d5c 0%, #19153b 50%, #122845 100%);
+  --eng-rail-right: linear-gradient(180deg, #122845 0%, #19153b 50%, #2e1d5c 100%);
+  --eng-rail-w: 10px;
+  --eng-head-bg: linear-gradient(90deg, rgba(167, 139, 250, 0.18), rgba(16, 14, 42, 0.45) 50%, rgba(56, 189, 248, 0.16));
+}
+
+/* 4. Prism FM Matrix: Brushed Silver-Titanium & Crystalline Ice-Blue */
+#spSbWin[data-engine="prism-fm"] {
+  --eng-accent: #38bdf8;
+  --eng-accent-2: #e0f2fe;
+  --eng-glow: rgba(56, 189, 248, 0.38);
+  --eng-border: rgba(148, 197, 232, 0.58);
+  --eng-surface:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.022) 0px, rgba(255, 255, 255, 0.022) 1px, transparent 1px, transparent 4px),
+    linear-gradient(180deg, #1e293b 0%, #131c2b 48%, #0d1420 100%);
+  --eng-rail-left: linear-gradient(90deg, #94a3b8 0%, #cbd5e1 35%, #64748b 70%, #334155 100%);
+  --eng-rail-right: linear-gradient(270deg, #94a3b8 0%, #cbd5e1 35%, #64748b 70%, #334155 100%);
+  --eng-rail-w: 10px;
+  --eng-head-bg: linear-gradient(90deg, rgba(226, 232, 240, 0.12), rgba(56, 189, 248, 0.14) 55%, rgba(226, 232, 240, 0.08));
+}
+
+/* 5. Gravity Sub & Bass: Matte Obsidian Steel + Molten Amber/Crimson */
+#spSbWin[data-engine="gravity-bass"] {
+  --eng-accent: #fb7185;
+  --eng-accent-2: #fb923c;
+  --eng-glow: rgba(251, 113, 133, 0.42);
+  --eng-border: rgba(251, 113, 133, 0.55);
+  --eng-surface:
+    radial-gradient(circle at 50% 0%, rgba(249, 115, 22, 0.14), transparent 52%),
+    linear-gradient(180deg, #171014 0%, #100b0e 55%, #090608 100%);
+  --eng-rail-left: linear-gradient(180deg, #27171c 0%, #3a1820 50%, #1a0f12 100%);
+  --eng-rail-right: linear-gradient(180deg, #27171c 0%, #3a1820 50%, #1a0f12 100%);
+  --eng-rail-w: 12px;
+  --eng-head-bg: linear-gradient(90deg, rgba(251, 113, 133, 0.16), rgba(22, 12, 16, 0.5) 55%, rgba(249, 115, 22, 0.15));
+}
+
+/* 6. Lo-Fi Tape & Organic: Warm Brushed Bronze & Cream-Amber Cassette Console */
+#spSbWin[data-engine="lofi-tape"] {
+  --eng-accent: #34d399;
+  --eng-accent-2: #f3d5a5;
+  --eng-glow: rgba(217, 160, 91, 0.34);
+  --eng-border: rgba(217, 160, 91, 0.55);
+  --eng-surface:
+    repeating-linear-gradient(90deg, rgba(243, 213, 165, 0.018) 0px, rgba(243, 213, 165, 0.018) 1px, transparent 1px, transparent 4px),
+    linear-gradient(180deg, #211a13 0%, #17120d 55%, #100d09 100%);
+  --eng-rail-left: linear-gradient(90deg, #8b6238 0%, #634424 55%, #3d2814 100%);
+  --eng-rail-right: linear-gradient(270deg, #8b6238 0%, #634424 55%, #3d2814 100%);
+  --eng-rail-w: 13px;
+  --eng-head-bg: linear-gradient(90deg, rgba(217, 160, 91, 0.16), rgba(28, 22, 15, 0.5) 55%, rgba(52, 211, 153, 0.12));
+}
+
+/* ================================================================
+   RACK HEADER & ENGINE MOTIF BAR
+   ================================================================ */
+.spsb-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--eng-head-bg);
+  flex: none;
+}
+
+.spsb-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.spsb-title-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.spsb-title {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.09em !important;
+  text-transform: uppercase !important;
+  color: var(--eng-accent-2) !important;
+  background: none !important;
+  -webkit-text-fill-color: var(--eng-accent-2) !important;
+  text-shadow: 0 0 14px var(--eng-glow) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spsb-title::before,
+.spsb-title::after {
+  display: none !important;
+  content: none !important;
+}
+
+.spsb-badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: #e2e8f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spsb-head-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+/* Hardware Motif Widget (FM Ops / Tape Reels / Bass Pressure / Analog Badge) */
+.spsb-motif {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(5, 8, 16, 0.65);
+  color: var(--eng-accent-2);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.spsb-motif-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--eng-accent);
+  box-shadow: 0 0 8px var(--eng-accent);
+  flex: none;
+}
+
+.spsb-motif-svg {
+  display: block;
+  flex: none;
+}
+
+/* Tape Reel Spin Animation when active */
+.spsb-reel {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+#spSbWin.is-playing .spsb-reel {
+  animation: spsbSpin 2.6s linear infinite;
+}
+@keyframes spsbSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Bass Pressure Mini Bar inside Gravity motif */
+.spsb-pressure-track {
+  width: 48px;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  border: 1px solid rgba(251, 113, 133, 0.35);
+}
+.spsb-pressure-fill {
+  height: 100%;
+  width: 18%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #f97316, #fb7185);
+  transition: width 0.08s linear;
+}
+
+.spsb-close {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(15, 23, 42, 0.82);
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  flex: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.spsb-close:hover {
+  background: rgba(30, 41, 59, 0.95);
+  border-color: var(--eng-accent);
+}
+
+/* ================================================================
+   MAIN SCROLLABLE RACK BODY
+   ================================================================ */
+.spsb-body {
+  position: relative;
+  z-index: 2;
+  padding: 12px 22px 16px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Engine Rack Selector Strip */
+.spsb-engines {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.spsb-eng {
+  min-height: 46px;
+  padding: 7px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(180deg, rgba(22, 28, 44, 0.9), rgba(11, 15, 26, 0.94));
+  color: #cbd5e1;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+}
+.spsb-eng:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #f8fafc;
+}
+.spsb-eng[aria-selected="true"] {
+  border-color: var(--tab-accent, var(--eng-accent));
+  background: linear-gradient(180deg, rgba(32, 40, 62, 0.96), rgba(14, 18, 32, 0.98));
+  box-shadow:
+    0 0 0 1px var(--tab-accent, var(--eng-accent)),
+    0 0 18px -4px var(--tab-accent, var(--eng-accent));
+  color: #ffffff;
+}
+
+.spsb-eng-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.35);
+  flex: none;
+  transition: background 0.16s ease, box-shadow 0.16s ease;
+}
+.spsb-eng[aria-selected="true"] .spsb-eng-led {
+  background: var(--tab-accent, var(--eng-accent));
+  box-shadow: 0 0 8px var(--tab-accent, var(--eng-accent));
+}
+
+.spsb-eng-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+.spsb-eng-name {
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.spsb-eng-cnt {
+  font-size: 10px;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ================================================================
+   OLED VISUAL DISPLAY DECK (Oscilloscope + Filter Curve + ADSR)
+   ================================================================ */
+.spsb-displays {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr;
+  gap: 10px;
+}
+
+.spsb-screen {
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: var(--eng-oled-bg);
+  box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.72);
+  padding: 8px 10px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.spsb-screen-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.spsb-screen-val {
+  color: var(--eng-accent-2);
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.spsb-scope-wrap {
+  position: relative;
+  width: 100%;
+  height: 86px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: rgba(2, 5, 12, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.spsb-scope-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.spsb-curve-svg {
+  display: block;
+  width: 100%;
+  height: 86px;
+  border-radius: 7px;
+  background: rgba(2, 5, 12, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* ================================================================
+   TACTILE SVG ROTARY KNOBS & TONE SCULPTING CONSOLE
+   ================================================================ */
+.spsb-tone {
+  border-radius: 12px;
+  border: 1px solid var(--eng-panel-border);
+  background: var(--eng-panel);
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.spsb-tone-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.spsb-tone-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--eng-accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.spsb-tone-hint {
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.spsb-reset {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 13px;
+  border-radius: 9px;
+  border: 1px solid var(--eng-border);
+  background: linear-gradient(180deg, rgba(34, 38, 52, 0.9), rgba(18, 20, 30, 0.95));
+  color: var(--eng-accent-2);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.spsb-reset:hover {
+  border-color: var(--eng-accent);
+  background: rgba(42, 48, 66, 0.95);
+}
+
+.spsb-knobs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  align-items: start;
+}
+
+.spsb-knob-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.spsb-knob-btn {
+  width: 66px;
+  height: 66px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  outline: none;
+  transition: transform 0.1s ease;
+}
+.spsb-knob-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--eng-accent);
+}
+.spsb-knob-btn.is-dragging {
+  transform: scale(1.05);
+}
+
+.spsb-knob-svg {
+  width: 64px;
+  height: 64px;
+  display: block;
+  overflow: visible;
+}
+
+.spsb-knob-name {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #cbd5e1;
+  text-align: center;
+}
+
+.spsb-knob-val {
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--eng-accent-2);
+  background: rgba(2, 6, 16, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 6px;
+  padding: 2px 7px;
+  min-width: 60px;
+  text-align: center;
+}
+
+/* ================================================================
+   QUICK AUDITION STRIP (C3, E3, G3, B3, C4, Chord)
+   ================================================================ */
+.spsb-audition-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.spsb-audition-lbl {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  white-space: nowrap;
+  flex: none;
+}
+
+.spsb-audition-keys {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) 1.35fr;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.spsb-aud-key {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 6px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(180deg, rgba(30, 38, 58, 0.94), rgba(14, 18, 32, 0.98));
+  color: #f1f5f9;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.06s ease, border-color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+.spsb-aud-key:hover {
+  border-color: var(--eng-accent);
+}
+.spsb-aud-key.is-down,
+.spsb-aud-key:active {
+  transform: translateY(1px);
+  border-color: var(--eng-accent);
+  background: linear-gradient(180deg, var(--eng-accent), rgba(18, 24, 42, 0.96));
+  color: #ffffff;
+  box-shadow: 0 0 16px -2px var(--eng-glow);
+}
+
+.spsb-aud-chord {
+  border-color: var(--eng-border);
+  background: linear-gradient(180deg, rgba(44, 38, 24, 0.9), rgba(20, 22, 36, 0.96));
+  color: var(--eng-accent-2);
+}
+
+/* ================================================================
+   LED PRESET BANK MATRIX
+   ================================================================ */
+.spsb-bank-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 2px 2px 0;
+}
+
+.spsb-bank-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--eng-accent);
+  letter-spacing: 0.02em;
+}
+
+.spsb-bank-sub {
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+.spsb-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.spsb-card {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: linear-gradient(180deg, rgba(20, 26, 42, 0.9), rgba(11, 15, 26, 0.95));
+  padding: 5px 6px 5px 9px;
+  min-width: 0;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+.spsb-card:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+}
+.spsb-card.is-active {
+  border-color: var(--eng-accent);
+  background: linear-gradient(180deg, rgba(28, 36, 58, 0.96), rgba(13, 18, 34, 0.98));
+  box-shadow:
+    0 0 0 1px var(--eng-accent),
+    0 0 18px -6px var(--eng-glow);
+}
+
+.spsb-pick {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  color: #f8fafc;
+  text-align: left;
+  cursor: pointer;
+  padding: 4px 2px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.spsb-led-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: none;
+  width: 22px;
+}
+
+.spsb-pad-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+.spsb-card.is-active .spsb-pad-led {
+  background: var(--eng-accent);
+  box-shadow: 0 0 10px var(--eng-accent);
+  border-color: var(--eng-accent-2);
+}
+
+.spsb-pad-num {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: #64748b;
+  line-height: 1;
+}
+.spsb-card.is-active .spsb-pad-num {
+  color: var(--eng-accent-2);
+}
+
+.spsb-pick-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.spsb-pick-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.spsb-pick-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spsb-fam-pill {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--eng-accent-2);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  flex: none;
+}
+.spsb-card.is-active .spsb-fam-pill {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: var(--eng-accent);
+}
+
+.spsb-pick-tag {
+  font-size: 11px;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spsb-prev {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(12, 18, 34, 0.85);
+  color: var(--eng-accent-2);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  flex: none;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+.spsb-prev:hover {
+  background: rgba(30, 41, 59, 0.95);
+  border-color: var(--eng-accent);
+}
+
+/* Trigger Buttons placed in Spark Toolbar / Play / Sound Lab */
+.spsb-trigger {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(201, 162, 39, 0.6);
+  background: linear-gradient(180deg, rgba(42, 34, 14, 0.92), rgba(18, 24, 48, 0.94));
+  color: #ffd968;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex: none;
+}
+.spsb-trigger[aria-expanded="true"] {
+  border-color: #7deefc;
+  color: #7deefc;
+  box-shadow: 0 0 0 1px rgba(125, 238, 252, 0.45);
+}
+
+/* ================================================================
+   MOBILE / iPHONE RESPONSIVE LAYOUT (<= 760px)
+   ================================================================ */
+@media (max-width: 760px) {
+  #spSbWin {
+    --eng-rail-w: 6px;
+    border-radius: 14px;
+  }
+  .spsb-head {
+    padding: 8px 12px;
+    gap: 6px;
+  }
+  .spsb-title {
+    font-size: 12.5px;
+  }
+  .spsb-badge {
+    font-size: 11px;
+  }
+  .spsb-motif {
+    display: none;
+  }
+  .spsb-close {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .spsb-body {
+    padding: 10px 12px 14px;
+    gap: 10px;
+  }
+  .spsb-engines {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .spsb-eng {
+    padding: 6px 8px;
+  }
+  .spsb-displays {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .spsb-screen-scope {
+    grid-column: 1 / -1;
+  }
+  .spsb-scope-wrap,
+  .spsb-curve-svg {
+    height: 72px;
+  }
+  .spsb-tone {
+    padding: 9px 10px 10px;
+  }
+  .spsb-tone-hint {
+    display: none;
+  }
+  .spsb-knobs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px 4px;
+  }
+  .spsb-knob-btn {
+    width: 60px;
+    height: 60px;
+  }
+  .spsb-knob-svg {
+    width: 58px;
+    height: 58px;
+  }
+  .spsb-audition-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .spsb-audition-keys {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .spsb-aud-key {
+    min-width: 44px;
+    padding: 0 2px;
+    font-size: 11px;
+  }
+  .spsb-grid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+
+/* ================================================================
+   REDUCED MOTION ACCESSIBILITY
+   ================================================================ */
+@media (prefers-reduced-motion: reduce) {
+  #spSbWin,
+  #spSbWin *,
+  #spSbWin.is-playing .spsb-reel {
+    animation: none !important;
+    transition: none !important;
+  }
+}

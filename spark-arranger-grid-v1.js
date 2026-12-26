@@ -273,7 +273,7 @@
   function ensureClips(r) {
     if (!r || !r.tr) return [];
     var tr = r.tr;
-    if (Array.isArray(tr.sdClips)) return tr.sdClips;
+    if (Array.isArray(tr.sdClips)) { materializeRowLoops(r); return tr.sdClips; }
 
     var m = getMeter();
     if (r.kind === 'audio') {
@@ -363,6 +363,8 @@
   function clipSoundingNotes(c) {
     var notes = Array.isArray(c.notes) ? c.notes : [];
     if (!c.looped) return notes;
+    /* HB-90: once a looped clip's repeats are written into clip.notes, they are the real notes. */
+    if (c._loopMaterialized) return notes;
     var L = Math.max(MIN_CLIP_BEATS, +c.loopLenBeats || c.durationBeats);
     var out = [];
     var reps = Math.min(4096, Math.ceil((c.durationBeats + 0.0001) / L) + 1);
@@ -383,10 +385,132 @@
     return out;
   }
 
+  /* ===== HB-90: looped clip drag-longer duplicates the looped section as real notes =====
+     clip._loopBaseNotes   = the notes of one loop cycle (the section being looped)
+     clip._loopMaterialized = clip.notes holds the base cycle repeated across clip.durationBeats
+     clip._loopStamp = signature of clip.notes as last written by the loop engine, so later edits
+                       (MIDI editor) can be detected and folded back into the base cycle. */
+  function loopLenOf(c) { return Math.max(MIN_CLIP_BEATS, +c.loopLenBeats || c.durationBeats); }
+  function cloneNoteList(a) { return (Array.isArray(a) ? a : []).map(function (n) { return Object.assign({}, n); }); }
+  function noteKey(n) { return (n.row != null ? 'r:' + n.row : 'm:' + (n.midi != null ? n.midi : 60)); }
+  function loopSig(notes) {
+    return (Array.isArray(notes) ? notes : []).map(function (n) {
+      return round3(n.beat) + '|' + noteKey(n) + '|' + round3(n.len || 0.25) + '|' + (n.vel != null ? n.vel : '');
+    }).sort().join(';');
+  }
+  function loopNotesEdited(c) {
+    return !!(c._loopMaterialized && typeof c._loopStamp === 'string' && loopSig(c.notes) !== c._loopStamp);
+  }
+  function expandLoopNotes(base, L, dur) {
+    var out = [];
+    var reps = Math.min(4096, Math.ceil((dur + 0.0001) / L) + 1);
+    for (var k = 0; k < reps; k++) {
+      var off = k * L;
+      if (off >= dur - 1e-4) break;
+      for (var i = 0; i < base.length; i++) {
+        var n = base[i];
+        if (n.beat < -1e-4 || n.beat >= L - 1e-4) continue;
+        var b = n.beat + off;
+        if (b >= dur - 1e-4) continue;
+        var cp = Object.assign({}, n);
+        cp.beat = round3(b);
+        if (cp.len && b + cp.len > dur) cp.len = round3(Math.max(0.0625, dur - b));
+        out.push(cp);
+      }
+    }
+    return out;
+  }
+  /* Fold MIDI-editor edits of a materialized looped clip back into its base cycle.
+     - cycle 0 (when fully visible) defines the base cycle, so edits there repeat in every cycle;
+     - a note deleted in a later cycle removes that note from the base cycle;
+     - a note added or changed in a later cycle stays as an override for that cycle. */
+  function reconcileLoopEdits(c) {
+    if (!c || c.kind === 'audio' || !c.looped || !loopNotesEdited(c)) return false;
+    var L = loopLenOf(c), dur = c.durationBeats;
+    var prev = [];
+    try { prev = JSON.parse(c._loopGen || '[]'); } catch (e) { prev = []; }
+    if (!prev.length && Array.isArray(c._loopBaseNotes)) prev = expandLoopNotes(c._loopBaseNotes, L, dur);
+    var cur = Array.isArray(c.notes) ? c.notes : [];
+    function cyc(n) { return Math.max(0, Math.floor((n.beat + 1e-4) / L)); }
+    function local(n) { return round3(n.beat - cyc(n) * L); }
+    function idOf(n) { return local(n) + '|' + noteKey(n); }
+    var prevBy = {}, curBy = {};
+    prev.forEach(function (n) { var k = cyc(n); (prevBy[k] = prevBy[k] || []).push(n); });
+    cur.forEach(function (n) { var k = cyc(n); (curBy[k] = curBy[k] || []).push(n); });
+    var base = cloneNoteList(c._loopBaseNotes || []);
+    var removed = {};
+    var cycles = Math.max(1, Math.ceil(dur / L - 1e-6));
+    if (dur >= L - 1e-4) base = cloneNoteList(curBy[0] || []);
+    for (var k = 1; k < cycles; k++) {
+      var full = (k + 1) * L <= dur + 1e-4;
+      var cIds = {};
+      (curBy[k] || []).forEach(function (n) { cIds[idOf(n)] = n; });
+      (prevBy[k] || []).forEach(function (pn) {
+        if (cIds[idOf(pn)]) return;
+        if (!full && pn.beat + (pn.len || 0.25) >= dur - 1e-3) return;
+        removed[idOf(pn)] = true;
+      });
+    }
+    if (Object.keys(removed).length) base = base.filter(function (n) { return !removed[round3(n.beat) + '|' + noteKey(n)]; });
+    var over = {};
+    for (var k2 = 1; k2 < cycles; k2++) {
+      var ps = loopSig((prevBy[k2] || []).map(function (n) { return Object.assign({}, n, { beat: local(n) }); }));
+      var cs = loopSig((curBy[k2] || []).map(function (n) { return Object.assign({}, n, { beat: local(n) }); }));
+      if (ps === cs) continue;
+      over[k2] = cloneNoteList(curBy[k2] || []).filter(function (n) { return !removed[idOf(n)]; }).map(function (n) {
+        return Object.assign({}, n, { beat: local(n) });
+      });
+    }
+    if (c._loopOverrides) Object.keys(c._loopOverrides).forEach(function (k) { if (!(k in over) && +k >= cycles) over[k] = c._loopOverrides[k]; });
+    c._loopBaseNotes = base;
+    if (Object.keys(over).length) c._loopOverrides = over; else delete c._loopOverrides;
+    return true;
+  }
+  /* Write the repeated cycles into clip.notes (real duplicated MIDI notes). */
+  function materializeLoop(c) {
+    if (!c || c.kind === 'audio' || !c.looped) return;
+    var L = loopLenOf(c);
+    if (!Array.isArray(c._loopBaseNotes)) {
+      c._loopBaseNotes = cloneNoteList(c.notes).filter(function (n) { return n.beat < L - 1e-4; });
+    } else if (loopNotesEdited(c)) {
+      reconcileLoopEdits(c);
+    }
+    var gen = expandLoopNotes(c._loopBaseNotes, L, c.durationBeats);
+    var out = gen;
+    if (c._loopOverrides) {
+      var ov = c._loopOverrides;
+      out = gen.filter(function (n) { var k = Math.max(0, Math.floor((n.beat + 1e-4) / L)); return !(k in ov); });
+      Object.keys(ov).forEach(function (k) {
+        var off = +k * L;
+        if (off >= c.durationBeats - 1e-4) return;
+        (ov[k] || []).forEach(function (n) {
+          var b = n.beat + off;
+          if (n.beat < -1e-4 || b >= c.durationBeats - 1e-4) return;
+          var cp = Object.assign({}, n);
+          cp.beat = round3(b);
+          if (cp.len && b + cp.len > c.durationBeats) cp.len = round3(Math.max(0.0625, c.durationBeats - b));
+          out.push(cp);
+        });
+      });
+      out.sort(function (a, b) { return a.beat - b.beat; });
+    }
+    c.notes = out;
+    c._loopMaterialized = true;
+    c._loopStamp = loopSig(out);
+    c._loopGen = JSON.stringify(out);
+  }
+  function materializeRowLoops(r) {
+    if (!r || !r.tr || !Array.isArray(r.tr.sdClips)) return;
+    r.tr.sdClips.forEach(function (c) {
+      if (c && c.looped && c.kind !== 'audio' && (!c._loopMaterialized)) materializeLoop(c);
+    });
+  }
+
   function syncTrackFromClips(r) {
     if (!r || !r.tr) return;
     var tr = r.tr;
     var clips = ensureClips(r);
+    materializeRowLoops(r);
     if (r.kind === 'audio') {
       if (clips[0]) {
         tr.startBeat = clips[0].startBeat;
@@ -831,9 +955,18 @@
       if (clip.looped && clip.loopLenBeats) {
         clip.loopLenBeats = Math.max(MIN_CLIP_BEATS, round3(clip.loopLenBeats - delta));
       }
+      if (clip.looped && clip.kind !== 'audio' && Array.isArray(clip._loopBaseNotes)) {
+        clip._loopBaseNotes = clip._loopBaseNotes.map(function (n) { return Object.assign({}, n, { beat: round3(n.beat - delta) }); });
+        if (clip._loopOverrides) Object.keys(clip._loopOverrides).forEach(function (k) {
+          clip._loopOverrides[k] = clip._loopOverrides[k].map(function (n) { return Object.assign({}, n, { beat: round3(n.beat - delta) }); });
+        });
+      }
     } else {
       clip.durationBeats = db;
     }
+    /* HB-90: a looped MIDI clip writes its repeated section into clip.notes as real notes.
+       Dragging longer duplicates more cycles from the base section; dragging shorter trims back. */
+    if (clip.looped && clip.kind !== 'audio') materializeLoop(clip);
     syncTrackFromClips(r);
     STATE.selectedRowKey = rowKey(r);
     STATE.selectedClipId = clip.id;
@@ -846,15 +979,24 @@
      ordinary notes only if... no: turning off simply stops repeating (the clip keeps its notes). */
   function setClipLoop(r, clipId, on) {
     var clip = findClip(r, clipId);
-    if (!clip || clip.kind === 'audio') return false;
+    if (!clip) return false;
     on = !!on;
     if (!!clip.looped === on) return true;
     pushUndo(on ? 'Loop clip' : 'Unloop clip');
     if (on) {
       clip.looped = true;
       if (!(clip.loopLenBeats > 0)) clip.loopLenBeats = clip.durationBeats;
+      if (clip.kind !== 'audio') {
+        if (!Array.isArray(clip._loopBaseNotes) || !clip._loopMaterialized) {
+          var L0 = loopLenOf(clip);
+          clip._loopBaseNotes = cloneNoteList(clip.notes).filter(function (n) { return n.beat < L0 - 1e-4; });
+          delete clip._loopOverrides;
+        }
+        materializeLoop(clip);
+      }
     } else {
       clip.looped = false;
+      /* Loop off: duplicated notes stay as ordinary notes (what you see is what plays). */
     }
     syncTrackFromClips(r);
     STATE.selectedRowKey = rowKey(r);
@@ -866,7 +1008,6 @@
   function toggleSelectedClipLoop() {
     var sel = getSelectedClip();
     if (!sel) { toast('Select a clip to loop.'); return false; }
-    if (sel.clip.kind === 'audio') { toast('Loop works on MIDI clips.'); return false; }
     var on = !sel.clip.looped;
     setClipLoop(sel.row, sel.clip.id, on);
     toast(on ? '🔁 Loop on: drag the right edge to extend the loop as far as you want.' : '🔁 Loop off.');
@@ -1329,7 +1470,16 @@
       if (r.kind === 'audio') {
         if (!r.tr.buffer) return;
         clips.forEach(function (c) {
-          if (c.startBeat >= b0 && c.startBeat < b1) {
+          var cycles = [{ at: c.startBeat, len: c.durationBeats }];
+          if (c.looped && c.loopLenBeats > 0 && c.durationBeats > c.loopLenBeats + 1e-4) {
+            cycles = [];
+            var LL = Math.max(MIN_CLIP_BEATS, +c.loopLenBeats);
+            for (var kk = 0; kk * LL < c.durationBeats - 1e-4 && kk < 4096; kk++) {
+              cycles.push({ at: c.startBeat + kk * LL, len: Math.min(LL, c.durationBeats - kk * LL) });
+            }
+          }
+          cycles.forEach(function (cy) {
+          if (cy.at >= b0 && cy.at < b1) {
             try {
               var src = ctx.createBufferSource();
               src.buffer = r.tr.buffer;
@@ -1338,9 +1488,10 @@
               src.connect(g);
               var dest = STATE.offlineCtx ? ctx.destination : ((br && br.masterIn && br.masterIn()) || ctx.destination);
               g.connect(dest);
-              var when = t0 + (c.startBeat - b0) * bSec;
+              var when = t0 + (cy.at - b0) * bSec;
               var offsetSec = Math.max(0, (c.offsetBeat || 0) * bSec);
-              var durSec = Math.max(0.05, c.durationBeats * bSec);
+              var durSec = Math.max(0.05, cy.len * bSec);
+              if (c.looped) durSec = Math.max(0.005, Math.min(durSec, r.tr.buffer.duration - offsetSec));
               src.start(when, offsetSec, durSec);
               STATE.activeAudioSources.push(src);
               src.onended = function () {
@@ -1349,6 +1500,7 @@
               };
             } catch (e) {}
           }
+          });
         });
         return;
       }
@@ -1754,12 +1906,19 @@
         var ch = buf.getChannelData(0);
         var bSec = beatSec();
         var sStart = Math.floor(clamp((clip.offsetBeat || 0) * bSec, 0, buf.duration) * buf.sampleRate);
-        var sEnd = Math.floor(clamp(((clip.offsetBeat || 0) + clip.durationBeats) * bSec, 0, buf.duration) * buf.sampleRate);
+        var audioLooped = !!(clip.looped && clip.loopLenBeats > 0);
+        var shownBeats = audioLooped ? Math.min(clip.durationBeats, Math.max(MIN_CLIP_BEATS, clip.loopLenBeats)) : clip.durationBeats;
+        var sEnd = Math.floor(clamp(((clip.offsetBeat || 0) + shownBeats) * bSec, 0, buf.duration) * buf.sampleRate);
         var span = Math.max(1, sEnd - sStart);
         var cols = Math.max(1, Math.floor(w));
+        var loopFrac = audioLooped ? Math.min(1, Math.max(MIN_CLIP_BEATS, clip.loopLenBeats) / Math.max(MIN_CLIP_BEATS, clip.durationBeats)) : 1;
         for (var x = 0; x < cols; x++) {
-          var a0 = sStart + Math.floor((x / cols) * span);
-          var a1 = sStart + Math.floor(((x + 1) / cols) * span);
+          var xx = x;
+          if (audioLooped && loopFrac < 1) { var lp = loopFrac * cols; xx = x % lp; }
+          var den = cols;
+          if (audioLooped && loopFrac < 1) den = loopFrac * cols;
+          var a0 = sStart + Math.floor((xx / den) * span);
+          var a1 = sStart + Math.floor(((xx + 1) / den) * span);
           var peak = 0;
           var inc = Math.max(1, Math.floor((a1 - a0) / 24));
           for (var i = a0; i < a1 && i < ch.length; i += inc) {
@@ -1776,6 +1935,19 @@
           var hh2 = Math.max(3, amp * (h - 22));
           g.fillRect(x2 * 2, 18 + ((h - 18) - hh2) / 2, 1.5, hh2);
         }
+      }
+      if (clip.looped && clip.loopLenBeats > 0) {
+        var La = Math.max(MIN_CLIP_BEATS, +clip.loopLenBeats);
+        var ppba = w / Math.max(MIN_CLIP_BEATS, clip.durationBeats);
+        g.save();
+        for (var ka = 1; ka * La < clip.durationBeats - 1e-4 && ka < 2048; ka++) {
+          var nxa = Math.round(ka * La * ppba) + 0.5;
+          g.strokeStyle = 'rgba(255,255,255,.55)';
+          g.lineWidth = 1;
+          g.setLineDash([3, 3]);
+          g.beginPath(); g.moveTo(nxa, 2); g.lineTo(nxa, h - 2); g.stroke();
+        }
+        g.restore();
       }
       return;
     }

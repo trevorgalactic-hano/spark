@@ -7,8 +7,8 @@
   var SESSION_KEY = 'spark-firebase-auth-session-v1';
   var RELEASES_URL = 'https://github.com/trevorgalactic-hano/spark/releases/latest';
   var DOWNLOADS = {
-    macArm64: 'https://github.com/trevorgalactic-hano/spark/releases/latest/download/Spark-Professional-macOS-arm64.dmg',
-    macX64: 'https://github.com/trevorgalactic-hano/spark/releases/latest/download/Spark-Professional-macOS-x64.dmg',
+    macArm64: 'https://github.com/trevorgalactic-hano/spark/releases/latest/download/Spark-Professional-macOS-arm64.zip',
+    macX64: 'https://github.com/trevorgalactic-hano/spark/releases/latest/download/Spark-Professional-macOS-x64.zip',
     winSetup: 'https://github.com/trevorgalactic-hano/spark/releases/latest/download/Spark-Professional-Windows-Setup.exe',
     winPortable: 'https://github.com/trevorgalactic-hano/spark/releases/latest/download/Spark-Professional-Windows-x64.zip',
     releases: RELEASES_URL
@@ -217,7 +217,7 @@
     tw.appendChild(el('img', { class: 'sdl-icon', src: '/icons/spark-192.png', alt: 'Spark Professional icon' }));
     var titles = el('div');
     titles.appendChild(el('h2', { class: 'sdl-title', id: 'sdlModalTitle' }, 'Download Spark for Mac & PC'));
-    titles.appendChild(el('p', { class: 'sdl-sub' }, 'Native macOS (.dmg) & Windows (.exe) Desktop Studio · Instant PWA Install'));
+    titles.appendChild(el('p', { class: 'sdl-sub' }, 'Offline macOS (.zip) & Windows (.exe) Desktop Studio · 100 Tracks + ∞ Infinity Engine'));
     tw.appendChild(titles);
 
     var closeBtn = el('button', {
@@ -253,7 +253,7 @@
 
     if (founder) {
       bText.appendChild(el('span', { class: 'sdl-badge gold', id: 'sdlFounderBadge' }, '★ Founder Access Unlocked (' + FOUNDER_EMAIL + ')'));
-      bText.appendChild(el('div', { class: 'sdl-banner-desc' }, 'Direct one-click macOS (.dmg) and Windows (.exe) desktop installers are unlocked with zero checkout required.'));
+      bText.appendChild(el('div', { class: 'sdl-banner-desc' }, 'Direct one-click macOS (.zip) and Windows (.exe) offline desktop apps are unlocked with zero checkout required.'));
       banner.appendChild(bText);
       banner.appendChild(el('a', {
         class: 'sdl-btn cyan',
@@ -286,7 +286,7 @@
     var macCard = el('div', { class: plat === 'mac' ? 'sdl-card highlight' : 'sdl-card' });
     var macHead = el('div', { class: 'sdl-card-head' });
     macHead.appendChild(el('div', { class: 'sdl-card-name' }, 'macOS Desktop App'));
-    macHead.appendChild(el('span', { class: 'sdl-badge cyan' }, '.dmg · Apple Silicon & Intel'));
+    macHead.appendChild(el('span', { class: 'sdl-badge cyan' }, '.zip · Apple Silicon & Intel'));
     macCard.appendChild(macHead);
     macCard.appendChild(el('div', { class: 'sdl-meta' }, 'Native macOS window (1440×900) with dark titlebar, automatic audio/mic/MIDI permissions, and full Spark Professional studio.'));
 
@@ -297,14 +297,14 @@
         target: '_blank',
         rel: 'noopener noreferrer',
         id: 'sdlMacDownloadBtn'
-      }, '⬇ Download for macOS (.dmg)'));
+      }, '⬇ Download for macOS Apple Silicon (.zip)'));
       var macSub = el('div', { class: 'sdl-sublinks' });
       macSub.appendChild(el('a', {
         class: 'sdl-link-chip',
         href: DOWNLOADS.macX64,
         target: '_blank',
         rel: 'noopener noreferrer'
-      }, 'Intel Mac (.dmg)'));
+      }, 'Intel Mac (.zip)'));
       macSub.appendChild(el('a', {
         class: 'sdl-link-chip',
         href: DOWNLOADS.releases,
@@ -317,7 +317,7 @@
         type: 'button',
         class: 'sdl-btn full',
         id: 'sdlMacLockedBtn'
-      }, 'Sign in or Start Free Trial for macOS (.dmg)');
+      }, 'Sign in or Start Free Trial for macOS (.zip)');
       macLocked.addEventListener('click', openSignInModal);
       macCard.appendChild(macLocked);
     }

@@ -469,11 +469,13 @@
 
     var WIN_SETUP_URL = 'https://github.com/trevorgalactic-hano/spark/releases/latest/download/Spark-Professional-Windows-Setup.exe';
     var WIN_ZIP_URL = 'https://github.com/trevorgalactic-hano/spark/releases/latest/download/Spark-Professional-Windows-x64.zip';
+      var MAC_ARM_URL = 'https://github.com/trevorgalactic-hano/spark/releases/latest/download/Spark-Professional-macOS-arm64.zip';
+      var MAC_X64_URL = 'https://github.com/trevorgalactic-hano/spark/releases/latest/download/Spark-Professional-macOS-x64.zip';
 
     var head = document.createElement('div');
     head.className = 'sdtd-instant-head';
-    head.innerHTML = '<span class="sdtd-instant-pill">∞ OFFLINE WINDOWS PC APP · INFINITY ENGINE BUNDLED</span>' +
-      '<div class="sdtd-instant-title">Download Spark Professional for Windows PC</div>' +
+    head.innerHTML = '<span class="sdtd-instant-pill">∞ OFFLINE PC &amp; MAC APPS · 100 TRACKS + INFINITY ENGINE</span>' +
+      '<div class="sdtd-instant-title">Download Spark Professional for Windows PC &amp; macOS</div>' +
       '<div class="sdtd-instant-sub">Runs 100% offline as a native Windows app with the ∞ Infinity Engine built in — zero browser lag, instant startup, full AudioWorklet &amp; musical typing.</div>';
     box.appendChild(head);
 
@@ -499,6 +501,26 @@
     zipLink.textContent = '⬇ Portable Windows PC (.zip)';
     zipLink.title = 'Download Spark-Professional-Windows-x64.zip — unzip and double-click Spark Professional.exe';
     actions.appendChild(zipLink);
+
+      var macArmLink = document.createElement('a');
+      macArmLink.id = 'sdtdMacArm64ZipBtn';
+      macArmLink.className = 'sdtd-act-btn primary';
+      macArmLink.href = MAC_ARM_URL;
+      macArmLink.target = '_blank';
+      macArmLink.rel = 'noopener noreferrer';
+      macArmLink.textContent = '⬇ macOS Apple Silicon (.zip)';
+      macArmLink.title = 'Download Spark-Professional-macOS-arm64.zip for M1/M2/M3/M4 Macs';
+      actions.appendChild(macArmLink);
+
+      var macX64Link = document.createElement('a');
+      macX64Link.id = 'sdtdMacX64ZipBtn';
+      macX64Link.className = 'sdtd-act-btn';
+      macX64Link.href = MAC_X64_URL;
+      macX64Link.target = '_blank';
+      macX64Link.rel = 'noopener noreferrer';
+      macX64Link.textContent = '⬇ macOS Intel (.zip)';
+      macX64Link.title = 'Download Spark-Professional-macOS-x64.zip for Intel Macs';
+      actions.appendChild(macX64Link);
 
     if (hasPrompt) {
       var pwaBtn = document.createElement('button');

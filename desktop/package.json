@@ -1,7 +1,7 @@
 {
   "name": "spark-professional",
   "productName": "Spark Professional",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Spark Professional — Offline Native Windows & macOS Desktop DAW with Infinity Engine by Trevor Galactic",
   "author": "Trevor Galactic / Totally New Technologies",
   "license": "UNLICENSED",
@@ -42,13 +42,6 @@
       "artifactName": "Spark-Professional-macOS-${arch}.${ext}",
       "target": [
         {
-          "target": "dmg",
-          "arch": [
-            "arm64",
-            "x64"
-          ]
-        },
-        {
           "target": "zip",
           "arch": [
             "arm64",
@@ -59,7 +52,8 @@
       "extendInfo": {
         "NSMicrophoneUsageDescription": "Spark Professional uses your microphone for live vocal and instrument recording.",
         "NSBluetoothAlwaysUsageDescription": "Spark Professional uses Bluetooth to connect wireless MIDI controllers and Smartphone Controller."
-      }
+      },
+      "identity": null
     },
     "win": {
       "icon": "build/icon.ico",
@@ -81,7 +75,7 @@
       "artifactName": "Spark-Professional-Windows-${arch}.${ext}"
     },
     "nsis": {
-      "artifactName": "Spark-Professional-Setup-Windows-x64.${ext}",
+      "artifactName": "Spark-Professional-Windows-Setup.exe",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,

@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
+<!-- HB-113: Audio Buffer mode. Must run before the audio engine creates its AudioContext (during page load), so the saved buffer preference can set latencyHint. Balanced = browser default; Smooth / Safe Buffer = larger output buffer for glitch-free playback on Windows. -->
+<script id="spark-audio-buffer-boot">(function(){try{var m='balanced';try{m=localStorage.getItem('sparkAudioBufferModeV1')||'balanced';}catch(e){}window.__sparkAudioBufferMode=m;if(m!=='safe')return;['AudioContext','webkitAudioContext'].forEach(function(n){var O=window[n];if(!O)return;var W=new Proxy(O,{construct:function(t,a,nt){var o=a&&a[0]&&typeof a[0]==='object'?Object.assign({},a[0]):{};if(!o.latencyHint)o.latencyHint='playback';return Reflect.construct(t,[o].concat(Array.prototype.slice.call(a||[],1)),nt);}});try{window[n]=W;}catch(e){}});}catch(e){}})();</script>
 <!-- SPARK AUDIO GESTURE GATE v1.0.0 · Dec 26, 2026 · HB-116: no AudioContext resume/start before the first user gesture (stops "AudioContext was not allowed to start" warnings on load) -->
 <script id="sparkAudioGestureGate">
 (function(){
@@ -13812,7 +13814,11 @@ function ensureGate(){
   try{
     gate=c.createGain(); gate.gain.value=1;
     try{ an.disconnect(); }catch(e){}   /* drop every output of the master analyser (speakers + any test tap) so the gate is the only path out */
-    an.connect(gate); gate.connect(c.destination); gateCtx=c;
+    an.connect(gate);
+    /* HB-113: when the Infinity Engine master bus is spliced, send the STOP gate into its limiter instead of straight to the speakers. */
+    var infIn=null; try{ var ie=window.sparkInfinityEngineV1; if(ie&&ie.isSpliced&&ie.isSpliced()&&ie.getBusInput) infIn=ie.getBusInput(); }catch(e){}
+    if(infIn&&infIn.context===c){ try{ an.disconnect(infIn); }catch(e){} gate.connect(infIn); } else gate.connect(c.destination);
+    gateCtx=c;
   }catch(e){ gate=null; }
   return gate;
 }
@@ -15031,7 +15037,7 @@ function tickReadouts(){
   var ph=posHTML(steps);
   if(ph!==lastPos){ lastPos=ph; ['sdPosBig','sdPosBigP'].forEach(function(id){ var e=$(id); if(e) e.innerHTML=ph; }); }
   var tm=fmtTime(steps*(60/SD.tempo()/4));
-  ['sdTime','sdTimeP'].forEach(function(id){ var e=$(id); if(e&&e.textContent!==tm) e.textContent=tm; });
+  ['sdTime','sdTimeP'].forEach(function(id){ var e=$(id); if(!e||e.textContent===tm) return; var tn=e.firstChild; if(tn&&tn.nodeType===3&&!tn.nextSibling) tn.nodeValue=tm; else e.textContent=tm; });
   var tempo=SD.tempo();
   ['sdTempo','sdTempoP'].forEach(function(id){ var e=$(id); if(e && document.activeElement!==e && e.value!==String(tempo)) e.value=String(tempo); });
   var kt=keyText(); ['sdKey','sdKeyP'].forEach(function(id){ var e=$(id); if(e&&e.textContent!==kt) e.textContent=kt; });
@@ -15285,7 +15291,7 @@ SD.findRow=findRow;
 SD.movePlayhead=function(steps){
   var x=steps/16*SD.ppb;
   var ph=$('sdPlayhead'); if(ph) ph.style.transform='translateX('+x+'px)';
-  var p=$('sdPhead'); if(p) p.style.left=(x-8)+'px';
+  var p=$('sdPhead'); if(p){ if(p.style.left!=='0px') p.style.left='0px'; p.style.transform='translate3d('+(x-8)+'px,0,0)'; }
   SD.app.querySelectorAll('.phc').forEach(function(e){ e.style.transform='translateX('+x+'px)'; });
 };
 })();
@@ -22960,5 +22966,6 @@ html body #sp2RegionBar:not([hidden]), html body.sd-on #sp2RegionBar:not([hidden
 <!-- SPARK PLAY TRACK SYNC + TRACK SWITCHER v1.0.0 · Dec 25, 2026 · HB-98 -->
 <script src="/spark-play-track-sync-v1.js?v=1"></script>
 <!-- SPARK FILE MENU v1.0.0 · Dec 26, 2026 · HB-112 · 📁 File ▾ menu in the Arranger toolbar (left of ⊞ Windows): New Song, My Songs (Open…), Save Song, Save a Copy (Duplicate), Import Audio / MIDI…, Export Song (.WAV) --><script src="/spark-file-menu-v1.js?v=1"></script>
+<script src="/spark-stability-perf-v1.js?v=1"></script>
 </body>
 </html>

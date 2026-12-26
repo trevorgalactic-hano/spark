@@ -1149,6 +1149,11 @@
     closePanel: closePanel,
     togglePanel: togglePanel,
     getAnalyser: function () { return { left: analyserL, right: analyserR }; },
+    /* HB-113: the STOP fade gate sits after the master analyser. It used to reconnect itself straight to
+       ctx.destination, which bypassed this limiter and doubled the master (gate path + worklet path), so
+       multi-track playback reached peaks around 2.0 and crackled. Expose the bus input so the gate feeds the limiter. */
+    getBusInput: function () { return busInput; },
+    isSpliced: function () { return !!state.spliced; },
     init: function () { return initAudioEngine(true); }
   };
 

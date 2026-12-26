@@ -1616,12 +1616,12 @@
     function frame() {
       if (!STATE.playing) return;
       var posHtml = formatPosBBT(STATE.playBeat);
-      ['sdPosBig', 'sdPosBigP'].forEach(function (id) { var e = $(id); if (e) e.innerHTML = posHtml; });
+      ['sdPosBig', 'sdPosBigP'].forEach(function (id) { var e = $(id); if (e && e.innerHTML !== posHtml) e.innerHTML = posHtml; });
       var secs = STATE.playBeat * beatSec();
       var mins = Math.floor(secs / 60);
       var remS = (secs % 60).toFixed(3).padStart(6, '0');
       var tStr = String(mins).padStart(2, '0') + ':' + remS;
-      ['sdTime', 'sdTimeP'].forEach(function (id) { var e = $(id); if (e) e.textContent = tStr; });
+      ['sdTime', 'sdTimeP'].forEach(function (id) { var e = $(id); if (!e) return; var tn = e.firstChild; if (tn && tn.nodeType === 3 && !tn.nextSibling) { if (tn.nodeValue !== tStr) tn.nodeValue = tStr; } else if (e.textContent !== tStr) e.textContent = tStr; });
       if (sd && typeof sd.movePlayhead === 'function') sd.movePlayhead(STATE.playBeat * 4);
       STATE.playRaf = requestAnimationFrame(frame);
     }
@@ -2446,8 +2446,9 @@
       var beat = (steps || 0) * 0.25;
       var x = beatToPx(beat);
       var ph = $('sdPlayhead'); if (ph) ph.style.transform = 'translateX(' + x.toFixed(2) + 'px)';
-      var p = $('sdPhead'); if (p) p.style.left = (x - 8).toFixed(2) + 'px';
-      if (sd.app) sd.app.querySelectorAll('.phc').forEach(function (e) { e.style.transform = 'translateX(' + x.toFixed(2) + 'px)'; });
+      var p = $('sdPhead'); if (p) { if (p.style.left !== '0px') p.style.left = '0px'; var pt = 'translate3d(' + (x - 8).toFixed(2) + 'px,0,0)'; if (p.__sspT !== pt) { p.__sspT = pt; p.style.transform = pt; } }
+      var xs = 'translateX(' + x.toFixed(2) + 'px)';
+      if (sd.app) sd.app.querySelectorAll('.phc').forEach(function (e) { if (e.__sspT !== xs) { e.__sspT = xs; e.style.transform = xs; } });
     };
 
     sd.renderArrange = function () {

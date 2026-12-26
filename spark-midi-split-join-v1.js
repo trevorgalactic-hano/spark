@@ -563,6 +563,30 @@
     var ag = AG();
     try { var st = ag && ag.getState && ag.getState(); return st && st.selectedClipId ? (st.selectedRowKey + '|' + st.selectedClipId) : null; } catch (e) { return null; }
   }
+  function clipOnScreen(el, cr) {
+    try {
+      var cx = Math.min(innerWidth - 1, Math.max(0, cr.left + Math.min(cr.width, 40) / 2));
+      var cy = Math.min(innerHeight - 1, Math.max(0, cr.top + cr.height / 2));
+      if (cr.right <= 0 || cr.left >= innerWidth || cr.bottom <= 0 || cr.top >= innerHeight) return false;
+      var hit = document.elementFromPoint(cx, cy);
+      if (!hit) return false;
+      if (hit === el || el.contains(hit)) return true;
+      var bar = $('smsjClipBar');
+      if (bar && (hit === bar || bar.contains(hit))) return true;
+      /* the clip's centre is covered by something that is not the clip: walk up; if an ancestor clips it away, it is off screen */
+      var p = el.parentElement;
+      while (p && p !== document.body) {
+        var cs = getComputedStyle(p);
+        if (/(hidden|clip|auto|scroll)/.test(cs.overflowX + ' ' + cs.overflowY)) {
+          var pr = p.getBoundingClientRect();
+          if (cx < pr.left || cx > pr.right || cy < pr.top || cy > pr.bottom) return false;
+        }
+        p = p.parentElement;
+      }
+      return false;
+    } catch (e) { return true; }
+  }
+
   function updateClipBar() {
     var bar = ensureClipBar();
     var key = selectedClipKey();
@@ -576,6 +600,10 @@
     var lanesHost = el.closest('#sdLanesScroll, #sdArrInner, #sdArr');
     var cr = el.getBoundingClientRect();
     if (cr.width < 2 || cr.height < 2) { bar.classList.remove('show'); return; }
+    /* HB-113: never float the clip bar over the desktop Play window, and never leave it stranded when
+       the clip itself is not actually on screen (e.g. clipped away by an Arranger that lost its width). */
+    if (document.body.classList.contains('saw-play') && window.innerWidth >= 901) { bar.classList.remove('show'); return; }
+    if (!clipOnScreen(el, cr)) { bar.classList.remove('show'); return; }
     if (lanesHost) {
       var hr = lanesHost.getBoundingClientRect();
       if (cr.bottom < hr.top || cr.top > hr.bottom || cr.right < hr.left || cr.left > hr.right) { bar.classList.remove('show'); return; }

@@ -357,10 +357,27 @@
     W.open = wrappedOpen;
   }
 
+  /* HB-113: opening the desktop Play window writes inline display:flex !important (plus its
+     fixed-window left/top/width/height) on #sdHost. Inline !important beats the stylesheet rule
+     body.sdwf-desktop:not(.saw-play) #sdMain > #sdHost { display:none !important }, so after Close
+     #sdHost stayed in the layout as a static 1100px grid column and squeezed the Arranger to ~42px
+     (blank starfield with only the floating Split/Join pill left). Clear those inline layout styles
+     whenever the Play window is not open so the Arranger always gets its full width back. */
+  var HOST_INLINE_PROPS = ['display', 'flex-direction', 'align-items', 'left', 'top', 'width', 'height'];
+  function releaseHostInlineLayout() {
+    var host = $('sdHost');
+    if (!host || !host.getAttribute('style')) return;
+    if (host.style.getPropertyValue('display') !== 'flex' || host.style.getPropertyPriority('display') !== 'important') return;
+    HOST_INLINE_PROPS.forEach(function (p) { host.style.removeProperty(p); });
+    if (!host.getAttribute('style')) host.removeAttribute('style');
+    F.hostReleases = (F.hostReleases || 0) + 1;
+  }
+
   function layoutPlayWindow() {
     var bd = ensureBackdrop();
     if (!isDesktop() || !document.body.classList.contains('saw-play')) {
       bd.hidden = true;
+      releaseHostInlineLayout();
       return;
     }
     bd.hidden = false;

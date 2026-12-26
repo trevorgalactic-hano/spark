@@ -94,6 +94,29 @@
     }
   }
 
+  /* HB-117 polish: Magic Composer stores a minor song's scale as 'Minor', while the Scale select's
+     option value is 'Natural Minor'. Loading such a song left the Scale select blank, and the header
+     Key readout (which reads the select) then showed just the root ("C") instead of "C Minor".
+     Normalise the saved scale to the select's own option value when a song is loaded. */
+  function canonicalScale(scale) {
+    var s = String(scale == null ? '' : scale).trim();
+    if (!s) return 'Major';
+    if (/^(minor|natural minor|aeolian|natural minor \(aeolian\)|aeolian \(natural minor\))$/i.test(s)) return 'Natural Minor';
+    if (/^(major|ionian|ionian \(major\)|major \(ionian\))$/i.test(s)) return 'Major';
+    var ss = document.getElementById('scaleSel');
+    if (ss && ss.options) {
+      for (var i = 0; i < ss.options.length; i++) {
+        if (ss.options[i].value.toLowerCase() === s.toLowerCase()) return ss.options[i].value;
+      }
+    }
+    return s;
+  }
+  function keyDisplayLabel(key, scale) {
+    var sc = canonicalScale(scale);
+    if (sc === 'Natural Minor') sc = 'Minor';
+    return keyLabel(key) + ' ' + sc;
+  }
+
   function keyLabel(k) {
     var idx = parseInt(k, 10);
     return (idx >= 0 && idx < KEYS.length) ? KEYS[idx] : 'C';
@@ -499,7 +522,7 @@
         var liveP = L.getP();
         if (liveP) {
           liveP.key = parseInt(snap.P.key, 10) || 0;
-          liveP.scale = snap.P.scale || 'Major';
+          liveP.scale = canonicalScale(snap.P.scale);
           liveP.prog = snap.P.prog || 'I–V–vi–IV (pop)';
           liveP.tempo = parseInt(snap.P.tempo, 10) || 96;
         }
@@ -582,13 +605,13 @@
       var setVal = function (id, val) { var el = document.getElementById(id); if (el) el.value = val; };
       var setTxt = function (id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; };
       setVal('keySel', String(P.key));
-      setVal('scaleSel', String(P.scale));
+      setVal('scaleSel', canonicalScale(P.scale));
       setVal('progSel', String(P.prog));
       setVal('tempo', String(P.tempo));
       setTxt('bpm', P.tempo + ' BPM');
       setVal('sdTempo', String(P.tempo));
       setVal('sdTempoP', String(P.tempo));
-      var kl = keyLabel(P.key) + ' ' + (P.scale || 'Major');
+      var kl = keyDisplayLabel(P.key, P.scale);
       setTxt('sdKey', kl);
       setTxt('sdKeyP', kl);
 

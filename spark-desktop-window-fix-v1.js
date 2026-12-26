@@ -111,7 +111,7 @@
     '  }',
     '  html body.sdwf-desktop.saw-play.sp2-desk-chords #sdHost > #sp2DeskPlay { flex: 1 1 auto !important; align-items: center !important; }',
     '  html body.sdwf-desktop.saw-play.sp2-desk-chords #sdHost #sdChordHost { display: block !important; width: 100% !important; max-width: 680px !important; }',
-    '  html body.sdwf-desktop.saw-play.sp2-desk-chords #sdHost #sdChordGrid svg { max-height: calc(var(--saw-h, 560px) - 210px) !important; width: auto !important; max-width: 100% !important; }',
+    '  html body.sdwf-desktop.saw-play.sp2-desk-chords #sdHost #sdChordGrid svg { max-height: calc(var(--saw-h, 560px) - 236px) !important; width: auto !important; max-width: 100% !important; }',
     '  html body.sdwf-desktop.saw-play.sp2-desk-strings #sdHost > #sp2DeskPlay { flex: 1 1 auto !important; }',
     '',
     '  /* 5. Bottom-docked Mixer underneath the Arranger on Desktop */',
@@ -425,7 +425,19 @@
       if (kz && kz.parentNode !== host) {
         host.appendChild(kz);
       }
-      if (kz && !document.body.classList.contains('sp2-desk-chords') && !document.body.classList.contains('sp2-desk-strings')) {
+      /* HB-117 polish: in the Chords window the keyboard zone must stay hidden. The inline
+         display:flex !important written while the Keyboard window was open used to survive the
+         switch to Chords (and opening Chords passes through Keyboard first), so the keyboard stayed
+         on top of the Chord Player and pushed the Circle of Fifths below the window. Clear those
+         inline styles whenever the Chord Player (or Strings) is the active surface. */
+      var chordsSurface = document.body.classList.contains('sp2-desk-chords') || document.body.classList.contains('saw-chords') || document.body.classList.contains('sp2-desk-strings');
+      if (kz && chordsSurface && kz.style.getPropertyValue('display') === 'flex' && kz.style.getPropertyPriority('display') === 'important') {
+        ['display', 'flex-direction', 'width', 'min-width', 'flex', 'min-height'].forEach(function (p) { kz.style.removeProperty(p); });
+        if (!kz.getAttribute('style')) kz.removeAttribute('style');
+        var kp0 = $('spkKeysPanel');
+        if (kp0) { ['width', 'height', 'min-height'].forEach(function (p) { kp0.style.removeProperty(p); }); if (!kp0.getAttribute('style')) kp0.removeAttribute('style'); }
+      }
+      if (kz && !chordsSurface) {
         kz.style.setProperty('display', 'flex', 'important');
         kz.style.setProperty('flex-direction', 'column', 'important');
         kz.style.setProperty('width', '100%', 'important');

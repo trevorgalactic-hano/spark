@@ -1298,7 +1298,7 @@ function defaultProject(){
   tracks=[ newTrack('Spark Kit','drums'), newTrack('Rocket Bass','bass'), newTrack('Nebula Pad','pad'), newTrack('Star Lead','melody'), newTrack('Astro Arp','arp'), newTrack('Solar Strings','chords') ];
   tracks[0].inst='Spark Kit';
 }
-function loadProj(){ try{ var v=JSON.parse(localStorage.getItem('galaSparkDJV1')||'null'); if(v&&v.tracks){ P=v.P; tracks=v.tracks; if(v.kit&&typeof v.kit==='string') drumKit=v.kit; tracks.forEach(function(t){ eqOf(t); fxOf(t); }); if(v.meq){ MEQ={cut:v.meq.cut!=null?v.meq.cut:20, low:v.meq.low||0, mid:v.meq.mid||0, high:v.meq.high||0, polish:!!v.meq.polish}; } if(v.song) window.galaSparkLyrics=v.song; if(v.prod&&v.prod.tracks&&v.prod.tracks.length) window.__sparkProdSave=v.prod; return; } }catch(e){} defaultProject(); }
+function loadProj(){ try{ var v=JSON.parse(localStorage.getItem('galaSparkDJV1')||'null'); if(v&&v.tracks){ P=v.P; /* HB-117 polish: Magic Composer saves a minor song's scale as 'Minor'; Spark's scale table calls it 'Natural Minor'. Map it on load so a reload never crashes in scaleNotes() and the scale select / header Key can show Minor. */ if(P&&typeof P.scale==='string'&&/^\s*(minor|natural minor|aeolian)\s*$/i.test(P.scale)) P.scale='Natural Minor'; if(P&&typeof P.scale==='string'&&/^\s*(major|ionian)\s*$/i.test(P.scale)) P.scale='Major'; tracks=v.tracks; if(v.kit&&typeof v.kit==='string') drumKit=v.kit; tracks.forEach(function(t){ eqOf(t); fxOf(t); }); if(v.meq){ MEQ={cut:v.meq.cut!=null?v.meq.cut:20, low:v.meq.low||0, mid:v.meq.mid||0, high:v.meq.high||0, polish:!!v.meq.polish}; } if(v.song) window.galaSparkLyrics=v.song; if(v.prod&&v.prod.tracks&&v.prod.tracks.length) window.__sparkProdSave=v.prod; return; } }catch(e){} defaultProject(); }
 function saveProj(){ try{ var sv={P:P,tracks:tracks,meq:MEQ,kit:drumKit}; if(window.galaSparkLyrics) sv.song=window.galaSparkLyrics; if(typeof SONG!=='undefined'&&SONG&&SONG.layersLoaded) sv.prod={tracks:SONG.tracks,totalSteps:SONG.totalSteps,sections:SONG.sections}; localStorage.setItem('galaSparkDJV1',JSON.stringify(sv)); }catch(e){} }
 /* custom instruments (BUILD station) */
 var CUSTOMS=[]; try{ CUSTOMS=JSON.parse(localStorage.getItem('galaSparkCustomV1')||'[]'); }catch(e){ CUSTOMS=[]; }
@@ -10645,8 +10645,9 @@ function keyText(){
   var k = $('keySel'), s = $('scaleSel');
   if (!k || !s) return null;
   var root = (k.options && k.options[k.selectedIndex]) ? k.options[k.selectedIndex].textContent : 'C';
-  var sc = s.value || 'Major';
-  if (sc === 'Natural Minor') sc = 'Minor';
+  var sc = s.value || '';
+  if (!sc) { try { sc = (window.galaSparkLab && galaSparkLab.getP && galaSparkLab.getP().scale) || 'Major'; } catch (e) { sc = 'Major'; } }
+  if (/^(natural minor|minor|aeolian)$/i.test(sc)) sc = 'Minor';
   return root + ' ' + sc;
 }
 function mirror(){
@@ -15022,7 +15023,7 @@ function fmtTime(sec){
 function keyText(){
   var k=$('keySel'), s=$('scaleSel'); if(!k||!s) return '';
   var root=(k.options&&k.options[k.selectedIndex])?k.options[k.selectedIndex].textContent:(k.value||'');
-  var sc=s.value||''; if(sc==='Natural Minor') sc='Minor';
+  var sc=s.value||''; if(!sc){ try{ sc=(window.galaSparkLab&&galaSparkLab.getP&&galaSparkLab.getP().scale)||'Major'; }catch(e){ sc='Major'; } } if(/^(natural minor|minor|aeolian)$/i.test(sc)) sc='Minor';
   return (root+' '+sc).trim();
 }
 SD.keyText=keyText;

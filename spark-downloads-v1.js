@@ -10,7 +10,7 @@
     macArm64: 'https://github.com/trevorgalactic-hano/spark/releases/latest/download/Spark-Professional-macOS-arm64.dmg',
     macX64: 'https://github.com/trevorgalactic-hano/spark/releases/latest/download/Spark-Professional-macOS-x64.dmg',
     winSetup: 'https://github.com/trevorgalactic-hano/spark/releases/latest/download/Spark-Professional-Windows-Setup.exe',
-    winPortable: 'https://github.com/trevorgalactic-hano/spark/releases/latest/download/Spark-Professional-Windows-Portable.exe',
+    winPortable: 'https://github.com/trevorgalactic-hano/spark/releases/latest/download/Spark-Professional-Windows-x64.zip',
     releases: RELEASES_URL
   };
   var PLANS = {
@@ -147,9 +147,9 @@
     var css = [
       '#sdlToolbarBtn,#sdlPhoneBtn{min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid rgba(201,162,39,.55);background:linear-gradient(180deg,rgba(201,162,39,.22),rgba(16,24,44,.9));color:#fde68a;font:700 13px/1 system-ui,-apple-system,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;user-select:none;-webkit-user-select:none;flex:none}',
       '#sdlToolbarBtn:hover,#sdlPhoneBtn:hover{border-color:#22d3ee;color:#fff;background:linear-gradient(180deg,rgba(34,211,238,.22),rgba(16,24,44,.95))}',
-      '#sdlBackdrop{position:fixed;inset:0;z-index:2147483645;background:rgba(4,7,14,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;user-select:none;-webkit-user-select:none}',
-      '#sdlBackdrop.open{display:flex}',
-      '#sdlModal{width:100%;max-width:760px;max-height:calc(100vh - 28px);overflow-y:auto;overflow-x:hidden;border-radius:18px;background:linear-gradient(180deg,#0b1326 0%,#060a14 100%);border:1px solid rgba(201,162,39,.42);box-shadow:0 28px 80px rgba(0,0,0,.72),0 0 0 1px rgba(34,211,238,.12) inset;color:#e2e8f0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;box-sizing:border-box}',
+      '#sdlBackdrop{position:fixed!important;inset:0!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100vh!important;margin:0!important;transform:none!important;z-index:2147483645;background:rgba(4,7,14,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center!important;justify-content:center!important;padding:12px!important;box-sizing:border-box!important;user-select:none;-webkit-user-select:none}',
+      '#sdlBackdrop.open{display:flex!important}',
+      '#sdlModal{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;margin:0 auto!important;width:min(740px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;max-height:calc(100vh - 24px)!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;border-radius:18px;background:linear-gradient(180deg,#0b1326 0%,#060a14 100%);border:1px solid rgba(201,162,39,.42);box-shadow:0 28px 80px rgba(0,0,0,.72),0 0 0 1px rgba(34,211,238,.12) inset;color:#e2e8f0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;box-sizing:border-box!important}',
       '.sdl-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.09);position:sticky;top:0;background:rgba(10,17,34,.96);backdrop-filter:blur(8px);z-index:2}',
       '.sdl-title-wrap{display:flex;align-items:center;gap:12px;min-width:0}',
       '.sdl-icon{width:40px;height:40px;border-radius:10px;border:1px solid rgba(201,162,39,.5);background:#060913;flex:none;object-fit:cover}',
@@ -328,7 +328,7 @@
     winHead.appendChild(el('div', { class: 'sdl-card-name' }, 'Windows Desktop App'));
     winHead.appendChild(el('span', { class: 'sdl-badge cyan' }, '.exe · Windows 10 / 11'));
     winCard.appendChild(winHead);
-    winCard.appendChild(el('div', { class: 'sdl-meta' }, 'Native Windows installer & portable app with Desktop/Start Menu shortcuts, automatic MIDI/audio permissions, and offline fallback.'));
+    winCard.appendChild(el('div', { class: 'sdl-meta' }, 'Offline Windows PC studio with the ∞ Infinity Engine bundled inside — zero browser lag, instant local startup, Desktop & Start Menu shortcuts, and full AudioWorklet + MIDI support.'));
 
     if (founder) {
       winCard.appendChild(el('a', {
@@ -344,7 +344,7 @@
         href: DOWNLOADS.winPortable,
         target: '_blank',
         rel: 'noopener noreferrer'
-      }, 'Portable (.exe)'));
+      }, 'Portable (.zip)'));
       winSub.appendChild(el('a', {
         class: 'sdl-link-chip',
         href: DOWNLOADS.releases,

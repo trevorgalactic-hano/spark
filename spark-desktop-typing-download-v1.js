@@ -467,22 +467,45 @@
 
     var hasPrompt = !!(state.deferredPrompt || (window.sparkDownloadsV1 && window.sparkDownloadsV1.hasPwaPrompt && window.sparkDownloadsV1.hasPwaPrompt()));
 
+    var WIN_SETUP_URL = 'https://github.com/trevorgalactic-hano/spark/releases/latest/download/Spark-Professional-Windows-Setup.exe';
+    var WIN_ZIP_URL = 'https://github.com/trevorgalactic-hano/spark/releases/latest/download/Spark-Professional-Windows-x64.zip';
+
     var head = document.createElement('div');
     head.className = 'sdtd-instant-head';
-    head.innerHTML = '<span class="sdtd-instant-pill">⚡ INSTANT WINDOWS &amp; MAC DESKTOP APP</span>' +
-      '<div class="sdtd-instant-title">Install or Download Spark Professional Right Now</div>' +
-      '<div class="sdtd-instant-sub">Runs in its own standalone desktop window with full musical typing, audio, MIDI, and automatic updates.</div>';
+    head.innerHTML = '<span class="sdtd-instant-pill">∞ OFFLINE WINDOWS PC APP · INFINITY ENGINE BUNDLED</span>' +
+      '<div class="sdtd-instant-title">Download Spark Professional for Windows PC</div>' +
+      '<div class="sdtd-instant-sub">Runs 100% offline as a native Windows app with the ∞ Infinity Engine built in — zero browser lag, instant startup, full AudioWorklet &amp; musical typing.</div>';
     box.appendChild(head);
 
     var actions = document.createElement('div');
     actions.className = 'sdtd-instant-actions';
 
+    var exeLink = document.createElement('a');
+    exeLink.id = 'sdtdWinSetupExeBtn';
+    exeLink.className = 'sdtd-act-btn primary';
+    exeLink.href = WIN_SETUP_URL;
+    exeLink.target = '_blank';
+    exeLink.rel = 'noopener noreferrer';
+    exeLink.textContent = '⬇ Windows PC Installer (.exe)';
+    exeLink.title = 'Download Spark-Professional-Windows-Setup.exe — full offline Windows installer with ∞ Infinity Engine';
+    actions.appendChild(exeLink);
+
+    var zipLink = document.createElement('a');
+    zipLink.id = 'sdtdWinPortableZipBtn';
+    zipLink.className = 'sdtd-act-btn gold';
+    zipLink.href = WIN_ZIP_URL;
+    zipLink.target = '_blank';
+    zipLink.rel = 'noopener noreferrer';
+    zipLink.textContent = '⬇ Portable Windows PC (.zip)';
+    zipLink.title = 'Download Spark-Professional-Windows-x64.zip — unzip and double-click Spark Professional.exe';
+    actions.appendChild(zipLink);
+
     if (hasPrompt) {
       var pwaBtn = document.createElement('button');
       pwaBtn.type = 'button';
       pwaBtn.id = 'sdtdPwaNowBtn';
-      pwaBtn.className = 'sdtd-act-btn primary';
-      pwaBtn.textContent = '⬇ Install Spark Desktop App (1-Click)';
+      pwaBtn.className = 'sdtd-act-btn ghost';
+      pwaBtn.textContent = '⚡ 1-Click Browser App';
       pwaBtn.addEventListener('click', function () { triggerNativePwaInstall(); });
       actions.appendChild(pwaBtn);
     }
@@ -490,13 +513,13 @@
     var batBtn = document.createElement('button');
     batBtn.type = 'button';
     batBtn.id = 'sdtdWinBatBtn';
-    batBtn.className = hasPrompt ? 'sdtd-act-btn gold' : 'sdtd-act-btn primary';
-    batBtn.textContent = '⬇ Download Windows App Launcher (.bat)';
-    batBtn.title = 'Downloads Spark-Professional-Windows.bat — double-click to launch Spark in a standalone Edge/Chrome desktop window';
+    batBtn.className = 'sdtd-act-btn ghost';
+    batBtn.textContent = 'Web Launcher (.bat)';
+    batBtn.title = 'Downloads Spark-Professional-Windows.bat — opens Spark in a standalone Edge/Chrome window';
     batBtn.addEventListener('click', function () {
       downloadWindowsBatLauncher();
-      batBtn.textContent = '✓ Downloaded Spark-Professional-Windows.bat';
-      setTimeout(function () { batBtn.textContent = '⬇ Download Windows App Launcher (.bat)'; }, 2600);
+      batBtn.textContent = '✓ Downloaded .bat';
+      setTimeout(function () { batBtn.textContent = 'Web Launcher (.bat)'; }, 2600);
     });
     actions.appendChild(batBtn);
 
@@ -555,8 +578,8 @@
       /* Never crowd or overflow iPhone <= 900px */
       '@media (max-width:900px){#sdtdGetAppBtn,#sdtdKeysWrap{display:none!important}}',
       /* Ensure Download modal fits cleanly within 1280x720 and 1366x768 with zero clipping */
-      '#sdlBackdrop{padding:16px!important;box-sizing:border-box!important}',
-      '#sdlModal{max-width:min(780px,calc(100vw - 32px))!important;max-height:calc(100vh - 32px)!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;box-sizing:border-box!important}',
+      '#sdlBackdrop{position:fixed!important;inset:0!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100vh!important;margin:0!important;padding:12px!important;transform:none!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important}',
+      '#sdlModal{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;margin:0 auto!important;width:min(740px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;max-height:calc(100vh - 24px)!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;box-sizing:border-box!important}',
       '#sdlBody{overflow-y:auto!important;overflow-x:hidden!important;max-height:calc(100vh - 120px)!important}',
       /* Instant Desktop Install box inside modal */
       '.sdtd-instant-box{border:1px solid rgba(56,189,248,.52);background:linear-gradient(135deg,rgba(14,165,233,.15),rgba(15,23,42,.92));border-radius:12px;padding:14px 16px;margin:2px 0 6px;display:flex;flex-direction:column;gap:10px}',

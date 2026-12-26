@@ -5,9 +5,11 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('sparkDesktop', {
   isDesktopApp: true,
+  isOfflineBundle: true,
+  engine: 'Infinity Engine',
   platform: process.platform,
   arch: process.arch,
-  version: '1.0.0',
+  version: '1.1.0',
   openExternal: function (url) {
     return ipcRenderer.invoke('spark:open-external', String(url || ''));
   },

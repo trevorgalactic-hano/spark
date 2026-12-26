@@ -148,6 +148,17 @@
     toastTimer = setTimeout(function () { t.classList.remove('show'); }, ms || 2400);
   }
 
+  /* HB-116: turning Section Select OFF removes its "Section Select ON" banner immediately. */
+  function hideOnToast() {
+    clearTimeout(toastTimer);
+    toastTimer = null;
+    var t = $('sssToast');
+    if (t && /Section Select ON/.test(t.textContent || '')) {
+      t.classList.remove('show');
+      t.textContent = '';
+    }
+  }
+
   function markUndoUserActivity() {
     try { window.dispatchEvent(new Event('change')); } catch (e) {}
   }
@@ -605,6 +616,8 @@
     updateUI();
     if (active) {
       toast('⬚ Section Select ON — drag across bars & tracks, or click the bar ruler to move playhead');
+    } else {
+      hideOnToast();
     }
     return active;
   }
@@ -1072,6 +1085,7 @@
   function boot() {
     if (booted) return;
     booted = true;
+    active = false; /* HB-116: Section Select always starts OFF on page load */
     injectCSS();
     installListeners();
     mountButtons();

@@ -1137,6 +1137,20 @@
     return computeTotalBars();
   }
 
+  /* HB-116: set the stored timeline length exactly (may shrink). Used when My Songs loads a
+     different song, so a longer song's length never carries over into a shorter one. */
+  function setTimelineBars(bars) {
+    bars = Math.max(0, Math.min(MAX_BARS, Math.ceil(+bars || 0)));
+    STATE.timelineBars = bars;
+    try {
+      var sd = SD();
+      var song = sd && sd.song && sd.song();
+      if (song) song.sdTimelineBars = bars;
+    } catch (e) {}
+    try { localStorage.setItem('sparkArrangerTimelineBarsV1', String(bars)); } catch (e) {}
+    return computeTotalBars();
+  }
+
   function growTimeline(step, opts) {
     return ensureTimelineBars(computeTotalBars() + (step || GROW_BARS), opts);
   }
@@ -2734,6 +2748,7 @@
     setClipLoop: setClipLoop,
     toggleSelectedClipLoop: toggleSelectedClipLoop,
     ensureTimelineBars: ensureTimelineBars,
+    setTimelineBars: setTimelineBars,
     growTimeline: growTimeline,
     renderTimelineBuffer: renderTimelineBuffer,
     maxBars: MAX_BARS,

@@ -1266,6 +1266,66 @@
      =================================================================== */
   var lastComposeMeta = null;
 
+  function readSongTempo() {
+    try {
+      var L = window.galaSparkLab;
+      var P = L && L.getP ? L.getP() : null;
+      var t = P ? parseInt(P.tempo, 10) : NaN;
+      if (isFinite(t) && t >= 30 && t <= 300) return t;
+    } catch (e) {}
+    return 0;
+  }
+  function readSongKey() {
+    try {
+      var L = window.galaSparkLab;
+      var P = L && L.getP ? L.getP() : null;
+      if (!P) return null;
+      var k = parseInt(P.key, 10);
+      if (!isFinite(k)) return null;
+      k = ((k % 12) + 12) % 12;
+      var sc = String(P.scale || 'Major');
+      var mode = 'major';
+      var low = sc.toLowerCase();
+      if (/minor|aeolian/.test(low)) mode = 'minor';
+      else if (MODES[low]) mode = low;
+      else if (/dorian/.test(low)) mode = 'dorian';
+      return { key: k, mode: mode, scale: sc };
+    } catch (e) { return null; }
+  }
+
+  /* HB-116: album-length song forms. Each entry is [section template id, display name, bars]. */
+  var SONG_LENGTHS = {
+    short:    { id: 'short',    label: 'Short · 48 bars (~2:00)',    bars: 48, form: null },
+    album:    { id: 'album',    label: 'Album · 76 bars (~3:00)',    bars: 76, form: [
+      ['intro', 'Intro', 4], ['verse1', 'Verse 1', 8], ['prechorus', 'Pre-Chorus', 8], ['chorus1', 'Chorus', 8],
+      ['verse2', 'Verse 2', 8], ['prechorus2', 'Pre-Chorus 2', 4], ['chorus2', 'Chorus 2', 8], ['bridge', 'Bridge', 8],
+      ['solo', 'Solo / Break', 8], ['finalchorus', 'Final Chorus', 8], ['outro', 'Outro', 4]
+    ] },
+    extended: { id: 'extended', label: 'Extended · 96 bars (~3:45)', bars: 96, form: [
+      ['intro', 'Intro', 8], ['verse1', 'Verse 1', 12], ['prechorus', 'Pre-Chorus', 8], ['chorus1', 'Chorus', 8],
+      ['verse2', 'Verse 2', 12], ['prechorus2', 'Pre-Chorus 2', 8], ['chorus2', 'Chorus 2', 8], ['bridge', 'Bridge', 8],
+      ['solo', 'Solo / Break', 8], ['finalchorus', 'Final Chorus', 12], ['outro', 'Outro', 4]
+    ] }
+  };
+  var SECTION_TEMPLATE = {
+    intro: 'intro', verse1: 'verse1', prechorus: 'prechorus', chorus1: 'chorus1', verse2: 'verse2',
+    prechorus2: 'prechorus', chorus2: 'chorus1', bridge: 'bridge', solo: 'bridge', finalchorus: 'finalchorus', outro: 'outro'
+  };
+  function buildLengthSections(lengthId) {
+    var L = SONG_LENGTHS[lengthId];
+    if (!L || !L.form) return null;
+    return L.form.map(function (f) {
+      var base = FULL_SECTIONS.filter(function (s) { return s.id === SECTION_TEMPLATE[f[0]]; })[0] || FULL_SECTIONS[1];
+      var sec = {};
+      Object.keys(base).forEach(function (k) { sec[k] = base[k]; });
+      sec.id = f[0];
+      sec.name = f[1];
+      sec.bars = f[2];
+      if (f[0] === 'solo') { sec.lead = true; sec.accent = true; sec.energy = 0.9; }
+      return sec;
+    });
+  }
+
   function setSparkTempo(bpm) {
     var b = clamp(Math.round(+bpm || 102), 60, 180);
     try {
@@ -1323,11 +1383,18 @@
     var bpb = mInfo.beatsPerBar || 4;
 
     /* Apply Tempo */
-    var bpm = opts.useGenreBpm !== false ? genre.defaultBpm : (+opts.bpm || genre.defaultBpm);
+    /* HB-116: keep the song's current BPM unless the caller explicitly asks for the genre tempo
+       or passes an explicit BPM. */
+    var songBpm = readSongTempo();
+    var bpm;
+    if (opts.useGenreBpm === true) bpm = genre.defaultBpm;
+    else if (opts.bpm != null && isFinite(+opts.bpm) && +opts.bpm > 0) bpm = +opts.bpm;
+    else bpm = songBpm || genre.defaultBpm;
     bpm = setSparkTempo(bpm);
 
     /* Determine Key & Mode */
-    var rootIdx = opts.key != null ? +opts.key : 7; /* G Major default for Country warmth if unset */
+    var songKey = readSongKey();
+    var rootIdx = opts.key != null ? +opts.key : (songKey ? songKey.key : 7); /* keep the song's key when unset */
     var modeKey = opts.mode || genre.defaultMode || 'major';
     setSparkKeyMode(rootIdx, modeKey);
 
@@ -1339,6 +1406,14 @@
         : FULL_SECTIONS.map(function (s) { return s.id; }));
     var sections = FULL_SECTIONS.filter(function (s) { return enabledIds.indexOf(s.id) >= 0; });
     if (!sections.length) sections = FULL_SECTIONS.slice();
+    /* HB-116: Song Length. Album (76 bars) is the default for a Full Song unless the caller
+       picked specific sections or a radio cut. */
+    var lengthId = opts.songLength || null;
+    if (!lengthId && opts.structure !== 'radio' && !opts.sectionIdsCustom) lengthId = 'album';
+    if (lengthId && lengthId !== 'short' && opts.structure !== 'radio') {
+      var longSections = buildLengthSections(lengthId);
+      if (longSections) sections = longSections;
+    }
 
     /* Instruments (allow user override from Magic Composer pickers) */
     var insts = {
@@ -1503,7 +1578,11 @@
     meter: '4/4',
     key: 7, /* G */
     mode: 'major',
-    useGenreBpm: true
+    useGenreBpm: false,
+    bpm: null,
+    bpmTouched: false,
+    keyTouched: false,
+    songLength: 'album'
   };
 
   function injectStyles() {
@@ -1597,9 +1676,32 @@
     populateVoiceSelect(panel.querySelector('#spmgBass'), g.instruments.bass);
 
     var modeSel = panel.querySelector('#spmgMode');
-    if (modeSel) { modeSel.value = g.defaultMode; UI_STATE.mode = g.defaultMode; }
+    if (modeSel && UI_STATE.useGenreBpm) { modeSel.value = g.defaultMode; UI_STATE.mode = g.defaultMode; }
+    else if (modeSel) { modeSel.value = UI_STATE.mode; }
     var meterSel = panel.querySelector('#spmgMeter');
     if (meterSel && UI_STATE.meter !== '3/4') { meterSel.value = g.defaultMeter; UI_STATE.meter = g.defaultMeter; }
+  }
+
+  /* HB-116: whenever Magic Composer opens, mirror the song's current BPM and Key. */
+  function syncFromSong(panel) {
+    if (!panel) return;
+    UI_STATE.bpmTouched = false;
+    UI_STATE.keyTouched = false;
+    var t = readSongTempo();
+    var k = readSongKey();
+    if (!UI_STATE.bpmTouched && t) UI_STATE.bpm = t;
+    if (!UI_STATE.keyTouched && k) { UI_STATE.key = k.key; if (MODES[k.mode]) UI_STATE.mode = k.mode; }
+    var bi = panel.querySelector('#spmgBpm');
+    if (bi && !UI_STATE.useGenreBpm) bi.value = UI_STATE.bpm || t || '';
+    var ks = panel.querySelector('#spmgKey');
+    if (ks) ks.value = String(UI_STATE.key);
+    var ms = panel.querySelector('#spmgMode');
+    if (ms && MODES[UI_STATE.mode]) ms.value = UI_STATE.mode;
+    var ls = panel.querySelector('#spmgLength');
+    if (ls) ls.value = UI_STATE.songLength;
+    var gb = panel.querySelector('#spmgGenreBpm');
+    if (gb) gb.checked = !!UI_STATE.useGenreBpm;
+    syncSectionsUI(panel);
   }
 
   function syncSectionsUI(panel) {
@@ -1615,6 +1717,8 @@
         if (s) { totalBars += s.bars; count++; }
       }
     });
+    var lenSecs = (UI_STATE.structure !== 'radio' && count === FULL_SECTIONS.length) ? buildLengthSections(UI_STATE.songLength) : null;
+    if (lenSecs) { totalBars = lenSecs.reduce(function (a, s) { return a + s.bars; }, 0); count = lenSecs.length; }
     var sum = panel.querySelector('#spmcSecSummary');
     if (sum) sum.textContent = count + ' sections · ' + totalBars + ' bars on the continuous Arranger';
   }
@@ -1647,8 +1751,14 @@
       + '<div class="spmc-tagline" id="spmcTagline"></div>'
       + '<label for="spmgStructure">SONG STRUCTURE</label>'
       + '<select id="spmgStructure" aria-label="Song Structure">'
-      + '  <option value="full">Full Song (8 Sections · 48 Bars)</option>'
+      + '  <option value="full">Full Song (multi-section album arrangement)</option>'
       + '  <option value="radio">Radio Cut (4 Sections · 24 Bars)</option>'
+      + '</select>'
+      + '<label for="spmgLength">SONG LENGTH</label>'
+      + '<select id="spmgLength" aria-label="Song Length">'
+      + '  <option value="short">Short · 48 bars (~2:00)</option>'
+      + '  <option value="album" selected>Album · 76 bars (~3:00)</option>'
+      + '  <option value="extended">Extended · 96 bars (~3:45)</option>'
       + '</select>'
       + '<div class="spmc-sec-chips" role="group" aria-label="Song sections">'
       + FULL_SECTIONS.map(function (s) {
@@ -1666,6 +1776,10 @@
       + '  <div><label for="spmgMeter">METER</label><select id="spmgMeter" aria-label="Time Signature">'
       + '    <option value="4/4">4/4</option><option value="3/4">3/4 Waltz</option><option value="6/8">6/8</option><option value="2/4">2/4</option>'
       + '  </select></div>'
+      + '</div>'
+      + '<div class="spmc-grid2">'
+      + '  <div><label for="spmgBpm">BPM</label><input id="spmgBpm" type="number" min="60" max="200" step="1" inputmode="numeric" aria-label="Song BPM" style="width:100%;min-height:44px;box-sizing:border-box;border-radius:9px;border:1px solid rgba(148,163,184,.35);background:#121924;color:#e8eef4;padding:0 10px;font-size:14px"></div>'
+      + '  <div style="display:flex;align-items:flex-end"><label for="spmgGenreBpm" style="display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:12px;color:#d9e8f2"><input id="spmgGenreBpm" type="checkbox" style="width:22px;height:22px"> Use genre tempo</label></div>'
       + '</div>'
       + '<div class="spmc-grid2">'
       + '  <div><label for="spmgMelody">LEAD</label><select id="spmgMelody" aria-label="Lead Instrument"></select></div>'
@@ -1727,19 +1841,38 @@
       });
     });
 
-    panel.querySelector('#spmgKey').addEventListener('change', function (e) { UI_STATE.key = parseInt(e.target.value, 10) || 0; });
-    panel.querySelector('#spmgMode').addEventListener('change', function (e) { UI_STATE.mode = e.target.value; });
+    panel.querySelector('#spmgKey').addEventListener('change', function (e) { UI_STATE.key = parseInt(e.target.value, 10) || 0; UI_STATE.keyTouched = true; });
+    panel.querySelector('#spmgMode').addEventListener('change', function (e) { UI_STATE.mode = e.target.value; UI_STATE.keyTouched = true; });
+    panel.querySelector('#spmgLength').addEventListener('change', function (e) {
+      UI_STATE.songLength = SONG_LENGTHS[e.target.value] ? e.target.value : 'album';
+      syncSectionsUI(panel);
+    });
+    panel.querySelector('#spmgBpm').addEventListener('change', function (e) {
+      var v = parseInt(e.target.value, 10);
+      if (isFinite(v)) { UI_STATE.bpm = Math.max(60, Math.min(200, v)); UI_STATE.bpmTouched = true; e.target.value = UI_STATE.bpm; }
+    });
+    panel.querySelector('#spmgGenreBpm').addEventListener('change', function (e) {
+      UI_STATE.useGenreBpm = !!e.target.checked;
+      var g = GENRE_BY_ID[UI_STATE.genreId] || GENRES[0];
+      var bi = panel.querySelector('#spmgBpm');
+      if (UI_STATE.useGenreBpm && bi) bi.value = g.defaultBpm;
+      else if (bi) bi.value = UI_STATE.bpmTouched && UI_STATE.bpm ? UI_STATE.bpm : (readSongTempo() || '');
+    });
     panel.querySelector('#spmgMeter').addEventListener('change', function (e) { UI_STATE.meter = e.target.value; });
 
     panel.querySelector('#spmgMake').addEventListener('click', function () {
+      var allOn = UI_STATE.sectionIds.length === FULL_SECTIONS.length;
       var res = composeFullSong({
         genreId: UI_STATE.genreId,
         structure: UI_STATE.structure,
         sectionIds: UI_STATE.sectionIds.slice(),
+        sectionIdsCustom: !allOn,
+        songLength: UI_STATE.structure === 'radio' ? 'short' : UI_STATE.songLength,
         key: UI_STATE.key,
         mode: UI_STATE.mode,
         meter: UI_STATE.meter,
-        useGenreBpm: true,
+        useGenreBpm: !!UI_STATE.useGenreBpm,
+        bpm: (!UI_STATE.useGenreBpm && UI_STATE.bpmTouched) ? UI_STATE.bpm : null,
         leadInst: panel.querySelector('#spmgMelody').value,
         rhythmInst: panel.querySelector('#spmgPad').value,
         bassInst: panel.querySelector('#spmgBass').value
@@ -1803,6 +1936,7 @@
     getLastCompose: function () { return lastComposeMeta; },
     openPanel: function () {
       upgradeMagicPanel();
+      syncFromSong($('spmgPanel'));
       var p = $('spmgPanel');
       if (p) { p.classList.add('spmc-open'); p.style.setProperty('display', 'block', 'important'); }
     },
@@ -1825,6 +1959,7 @@
       var isOpen = p.classList.contains('spmc-open') || (p.style.display !== 'none' && getComputedStyle(p).display !== 'none');
       p.classList.toggle('spmc-open', !isOpen);
       p.style.setProperty('display', isOpen ? 'none' : 'block', 'important');
+      if (!isOpen) syncFromSong(p);
     }
   }, true);
 

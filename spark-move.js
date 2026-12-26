@@ -28,8 +28,9 @@
     if (document.getElementById("sparkMoveCss")) return;
     var st = document.createElement("style"); st.id = "sparkMoveCss";
     st.textContent = [
-      "#sparkMove{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:95000;max-height:calc(100vh - 24px);overflow:auto;width:min(94vw,460px);box-sizing:border-box;background:rgba(8,12,22,.97);color:#e8ecf4;border:1px solid rgba(57,213,232,.45);border-radius:16px;padding:16px 16px 12px;box-shadow:0 18px 50px rgba(0,0,0,.55);font:15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}",
+      "#sparkMove{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:9000;max-height:calc(100vh - 24px);overflow:auto;width:min(94vw,460px);box-sizing:border-box;background:rgba(8,12,22,.97);color:#e8ecf4;border:1px solid rgba(57,213,232,.45);border-radius:16px;padding:16px 16px 12px;box-shadow:0 18px 50px rgba(0,0,0,.55);font:15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}",
       "#sparkMove h2{font-size:16px;margin:0 0 6px;color:#fff}",
+      "#sparkMove.sparkMoveDock{top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:12px;transform:none;width:min(92vw,380px);max-height:46vh}",
       "#sparkMove p{margin:0 0 10px}",
       "#sparkMove .row{display:flex;flex-wrap:wrap;gap:8px}",
       "#sparkMove button,#sparkMove label.file{flex:1 1 auto;min-height:44px;min-width:44px;padding:10px 14px;border-radius:12px;font-family:inherit;font-size:15px;font-weight:600;line-height:1.2;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}",
@@ -61,6 +62,8 @@
     if (box) return;
     css();
     box = el("section", { id: "sparkMove", role: "dialog", "aria-modal": "false", "aria-labelledby": "sparkMoveH" });
+    box.className = "sparkMoveDock";
+    watchOverlays();
     box.appendChild(el("h2", { id: "sparkMoveH" }, "Bring your saved work to Spark's new address"));
     msgEl = el("p", { role: "status", "aria-live": "polite" }, "Spark now lives at spark.trevorgalactic.com. Work you saved on this device at trevorgalactic.com/spark can be copied here. Nothing here is replaced.");
     box.appendChild(msgEl);
@@ -193,9 +196,41 @@
     for (var i = 0; i < els.length; i++) { var r = els[i].getBoundingClientRect(); if (!els[i].hidden && r.width > 0 && r.height > 0) return true; }
     return false;
   }
+  /* HB-116: signed-in users on spark.trevorgalactic.com already have their songs in My Songs cloud sync,
+     so the migration offer stays hidden for them (it can still be opened with ?move=1). */
+  function signedIn() {
+    try {
+      var s = JSON.parse(localStorage.getItem("spark-firebase-auth-session-v1") || "null");
+      return !!(s && (s.localId || s.idToken || s.uid || s.email));
+    } catch (e) { return false; }
+  }
+  function overlayOpen() {
+    var sel = "#ftSkip, #ftNext, #ftCard, #sp2Tip";
+    var els = document.querySelectorAll(sel);
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i];
+      if (e.hidden) continue;
+      var cs = getComputedStyle(e);
+      if (cs.display === "none" || cs.visibility === "hidden") continue;
+      var r = e.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) return true;
+    }
+    return false;
+  }
+  var watchTimer = null;
+  function watchOverlays() {
+    if (watchTimer) return;
+    watchTimer = setInterval(function () {
+      if (!box) { clearInterval(watchTimer); watchTimer = null; return; }
+      /* never sit on top of the Fairy Tour or Tips: step aside while they are open */
+      box.style.visibility = overlayOpen() ? "hidden" : "";
+      box.setAttribute("aria-hidden", overlayOpen() ? "true" : "false");
+    }, 400);
+  }
   function auto() {
     if (!forced && getState()) return;          /* offered once; reopen with ?move=1 */
-    if (!forced && busy()) { setTimeout(auto, 800); return; }
+    if (!forced && signedIn()) return;          /* signed in: songs sync with My Songs cloud */
+    if (!forced && (busy() || overlayOpen())) { setTimeout(auto, 800); return; }
     needLib().then(open, open);
   }
   if (document.readyState === "complete") setTimeout(auto, 1200);

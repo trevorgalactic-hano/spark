@@ -1,6 +1,31 @@
 <!doctype html>
 <html lang="en">
 <head>
+<!-- SPARK AUDIO GESTURE GATE v1.0.0 · Dec 26, 2026 · HB-116: no AudioContext resume/start before the first user gesture (stops "AudioContext was not allowed to start" warnings on load) -->
+<script id="sparkAudioGestureGate">
+(function(){
+  if (window.__sparkAudioGestureGate) return;
+  var seen = false;
+  function mark(e){ if (!e || e.isTrusted !== false) seen = true; }
+  ['pointerdown','mousedown','touchstart','touchend','keydown','click'].forEach(function(t){ window.addEventListener(t, mark, {capture:true, passive:true}); });
+  function allowed(){
+    if (seen) return true;
+    try { if (navigator.userActivation && navigator.userActivation.hasBeenActive) return true; } catch(e) {}
+    return false;
+  }
+  window.__sparkAudioGestureGate = { allowed: allowed, mark: function(){ seen = true; } };
+  ['AudioContext','webkitAudioContext'].forEach(function(n){
+    var C = window[n]; if (!C || !C.prototype || typeof C.prototype.resume !== 'function' || C.prototype.resume.__sparkGate) return;
+    var orig = C.prototype.resume;
+    var wrapped = function(){
+      if (!allowed() && this.state !== 'running') { window.__sparkAudioGestureGate.blocked = (window.__sparkAudioGestureGate.blocked||0) + 1; return Promise.resolve(); }
+      return orig.apply(this, arguments);
+    };
+    wrapped.__sparkGate = true;
+    C.prototype.resume = wrapped;
+  });
+})();
+</script>
 <meta charset="utf-8" />
 <link rel="manifest" href="/manifest.webmanifest" />
 <link rel="apple-touch-icon" href="/icons/spark-512.png" />
@@ -14013,7 +14038,7 @@ window.galaSparkTransportPack={ settings:function(){ return JSON.parse(JSON.stri
 <!-- SPARK DESKTOP MUSICAL TYPING & DOWNLOAD FIX v1.0.0 · Dec 26, 2026 --><script src="/spark-desktop-typing-download-v1.js?v=1"></script>
 <!-- SPARK ARRANGER TIMELINE WIDTH ZOOM v1.0.0 · Dec 26, 2026 · horizontal Arranger zoom (view scale only; MIDI timing unchanged) -->
 <script src="/spark-timeline-zoom-v1.js?v=1"></script>
-</body>. No existing line is edited. The previous workspace (#spkWidget) is kept whole and
+<!-- </body>. No existing line is edited. The previous workspace (#spkWidget) is kept whole and
      opens as the "All Spark tools" sheet, so every existing feature stays reachable. Audio: the shell only clicks/sets the
      page's own controls and Spark Engine v1 (flag ?engine=v1) where the build already wires it. -->
 

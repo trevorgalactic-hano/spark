@@ -56,6 +56,8 @@
     dirtySaveTimer: null,
     cloudPushTimer: null,
     switching: false,
+    switchGuard: false,
+    switchGuardTimer: null,
     initialized: false
   };
 
@@ -120,9 +122,13 @@
     } catch (e) { return null; }
   }
 
+  /* HB-116: every stored song is an independent deep-cloned snapshot keyed strictly by its own id. */
   function saveProjectData(id, snap) {
     try {
-      localStorage.setItem(DATA_PREFIX + id, JSON.stringify(snap));
+      if (!id || !snap) return false;
+      var copy = clone(snap) || snap;
+      copy.id = id;
+      localStorage.setItem(DATA_PREFIX + id, JSON.stringify(copy));
       return true;
     } catch (e) { return false; }
   }
@@ -334,8 +340,27 @@
     };
   }
 
+  /* HB-116: pause autosave while songs switch so a pending autosave can never write one song's
+     live state under another song's id. */
+  function pauseAutoSave() {
+    if (state.dirtySaveTimer) { clearTimeout(state.dirtySaveTimer); state.dirtySaveTimer = null; }
+  }
+
+  /* Keep autosave paused briefly after a switch so late re-render saves from the old song are ignored. */
+  function endSwitchGuard() {
+    pauseAutoSave();
+    if (state.switchGuardTimer) clearTimeout(state.switchGuardTimer);
+    state.switchGuardTimer = setTimeout(function () {
+      state.switchGuardTimer = null;
+      state.switchGuard = false;
+      pauseAutoSave();
+    }, 700);
+  }
+
   function applySnapshotToLive(snap) {
     if (!snap) return;
+    snap = clone(snap) || snap;
+    pauseAutoSave();
     state.switching = true;
     try {
       var L = lab();
@@ -411,6 +436,10 @@
       var bars = parseInt(snap.timelineBars, 10) || 8;
       var meter = snap.meter || '4/4';
       try { localStorage.setItem(BARS_KEY, String(bars)); } catch (e) {}
+      /* HB-116: the Arranger keeps its timeline length in memory and only ever grows it, so loading a
+         shorter song used to keep the previous (longer) song's bar count on screen, and the next
+         autosave then wrote that longer count into the shorter song. Set it exactly. */
+      try { if (ag && typeof ag.setTimelineBars === 'function') ag.setTimelineBars(bars); } catch (e) {}
       try { localStorage.setItem(METER_KEY, meter); } catch (e) {}
       try { if (ag && typeof ag.setMeter === 'function') ag.setMeter(meter); } catch (e) {}
 
@@ -451,6 +480,8 @@
     } finally {
       state.switching = false;
     }
+    /* HB-116: a loaded or new song always starts with Section Select OFF and no Section Select banner. */
+    try { if (window.sparkSectionSelectV1 && typeof window.sparkSectionSelectV1.setActive === 'function') window.sparkSectionSelectV1.setActive(false); } catch (e) {}
     updateTopBarLabels();
   }
 
@@ -461,6 +492,7 @@
     var meta = findMeta(state.activeId);
     if (!meta) return null;
     var snap = captureLiveSnapshot(meta);
+    snap.id = meta.id;
     saveProjectData(meta.id, snap);
     var updated = metaFromSnapshot(snap, meta);
     updated.dirty = true;
@@ -475,7 +507,7 @@
   }
 
   function scheduleAutoSave() {
-    if (state.switching || !state.initialized) return;
+    if (state.switching || state.switchGuard || !state.initialized) return;
     if (state.dirtySaveTimer) clearTimeout(state.dirtySaveTimer);
     state.dirtySaveTimer = setTimeout(function () {
       state.dirtySaveTimer = null;
@@ -773,9 +805,12 @@
     }
     var snap = loadProjectData(id);
     if (!snap) return false;
+    pauseAutoSave();
+    state.switchGuard = true;
     state.activeId = id;
     try { localStorage.setItem(ACTIVE_KEY, id); } catch (e) {}
     applySnapshotToLive(snap);
+    endSwitchGuard();
     if (!opts.keepOpen) closeModal();
     else renderModalBody();
     return true;
@@ -789,9 +824,12 @@
     var meta = metaFromSnapshot(snap, { dirty: true, cloudSynced: false });
     state.projects.unshift(meta);
     saveIndex();
+    pauseAutoSave();
+    state.switchGuard = true;
     state.activeId = snap.id;
     try { localStorage.setItem(ACTIVE_KEY, snap.id); } catch (e) {}
     applySnapshotToLive(snap);
+    endSwitchGuard();
     state.creating = false;
     scheduleCloudPush();
     if (!opts.keepOpen) closeModal();

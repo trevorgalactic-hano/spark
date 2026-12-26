@@ -26,6 +26,9 @@
   var restoring = false;
   var pointerDown = false;
   var userActed = false;
+  var lastUserAt = 0;
+  var restoredAt = 0;
+  var absorbUntil = 0;
   var activeProject = null;
   var baselineUntil = 0;
   var audioBank = new Map(); /* surAudioId -> { buffer, blob, ... } */
@@ -197,6 +200,7 @@
     if (!pendingSince) pendingSince = t;
     lastChangeAt = lastChangeAt || t;
     if (!userActed) { committed = cur; pendingSince = 0; return; } /* startup settling is the baseline */
+    if (absorbUntil && now() < absorbUntil && lastUserAt <= restoredAt) { committed = cur; pendingSince = 0; return; } /* engine normalization right after a restore is not a new edit */
     if (!force && (pointerDown || t - lastSeenChange < SETTLE_MS)) return;
     pushStep(committed, cur);
     committed = cur;
@@ -360,6 +364,8 @@
       restoring = false;
     }
     committed = capture() || snap;
+    restoredAt = now();
+    absorbUntil = restoredAt + 1500;
     lastSeenJson = committed.json;
     pendingSince = 0;
     syncButtons();
@@ -392,6 +398,7 @@
     if (activeProject !== null && pid !== null && pid !== activeProject) { activeProject = pid; baselineUntil = now() + 1800; resetHistory(cur); return; }
     if (baselineUntil && now() < baselineUntil) { committed = cur; undoStack.length = 0; redoStack.length = 0; return; }
     if (!userActed) { committed = cur; return; }
+    if (absorbUntil && now() < absorbUntil && lastUserAt <= restoredAt) { committed = cur; return; }
     pushStep(committed, cur);
     committed = cur;
     pendingSince = 0;
@@ -542,6 +549,7 @@
   function markUser(e) {
     if (e && e.target && e.target.closest && e.target.closest('.sur-btn')) return;
     userActed = true;
+    lastUserAt = now();
   }
   window.addEventListener('pointerdown', function (e) { pointerDown = true; markUser(e); }, true);
   window.addEventListener('pointerup', function () { pointerDown = false; lastSeenChange = now(); }, true);

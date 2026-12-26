@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover" />
+  <meta name="theme-color" content="#060913" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Spark Mobile" />
+  <meta name="description" content="Spark Mobile — Fast, touch-first mobile web DAW powered by the Infinity Engine." />
+  <title>Spark Mobile · ∞ Infinity Engine</title>
+  <link rel="manifest" href="/mobile/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/icons/spark-512.png" />
+  <link rel="stylesheet" href="/mobile/spark-mobile.css?v=1" />
+</head>
+<body>
+  <div id="spark-mobile-app" class="sm-shell">
+    <!-- Top Studio Header -->
+    <header class="sm-header" role="banner">
+      <div class="sm-header-row">
+        <div class="sm-brand">
+          <img src="/icons/spark-192.png" alt="" class="sm-brand-icon" width="28" height="28" />
+          <div class="sm-brand-text">
+            <span class="sm-brand-name">SPARK <span class="sm-gold">MOBILE</span></span>
+            <span class="sm-engine-badge" id="sm-engine-pill" title="Infinity Engine Mobile-Safe Status">
+              <span class="sm-dot" id="sm-engine-dot"></span>
+              <span id="sm-engine-label">∞ Infinity Engine</span>
+            </span>
+          </div>
+        </div>
+        <div class="sm-top-transport" aria-label="Quick Transport">
+          <button type="button" class="sm-icon-btn" id="sm-top-play" aria-label="Play or Stop" title="Play / Stop">▶</button>
+          <button type="button" class="sm-icon-btn sm-rec-btn" id="sm-top-rec" aria-label="Record" title="Record">●</button>
+          <button type="button" class="sm-bpm-chip" id="sm-top-bpm-btn" aria-label="Tempo BPM" title="Tap to adjust BPM">
+            <span id="sm-top-bpm-val">120</span><small>BPM</small>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Tab Panels -->
+    <main class="sm-main" id="sm-main">
+      <!-- ==================== TAB 1: PLAY ==================== -->
+      <section class="sm-panel sm-panel-active" id="panel-play" role="tabpanel" aria-labelledby="tab-play">
+        <!-- Track Switcher & Instrument Selector -->
+        <div class="sm-track-strip">
+          <button type="button" class="sm-step-btn" id="sm-prev-track" aria-label="Previous Track">‹</button>
+          <button type="button" class="sm-track-badge" id="sm-open-preset-sheet" aria-label="Select Instrument Preset">
+            <span class="sm-track-color" id="sm-active-track-dot"></span>
+            <span class="sm-track-info">
+              <strong id="sm-active-track-title">Track 1 · Concert Grand</strong>
+              <small id="sm-active-track-cat">Keys &amp; Pianos · Tap to change sound</small>
+            </span>
+            <span class="sm-caret">▾</span>
+          </button>
+          <button type="button" class="sm-step-btn" id="sm-next-track" aria-label="Next Track">›</button>
+          <button type="button" class="sm-step-btn sm-add-mini" id="sm-quick-add-track" aria-label="Add Track" title="Add Track">+</button>
+        </div>
+
+        <!-- Surface Mode Switcher -->
+        <div class="sm-surface-bar" role="tablist" aria-label="Play Surface">
+          <button type="button" class="sm-seg-btn sm-seg-active" data-surface="keys" id="surf-btn-keys" role="tab" aria-selected="true">🎹 Keys</button>
+          <button type="button" class="sm-seg-btn" data-surface="chords" id="surf-btn-chords" role="tab" aria-selected="false">🎼 Chords</button>
+          <button type="button" class="sm-seg-btn" data-surface="pads" id="surf-btn-pads" role="tab" aria-selected="false">🥁 Pads</button>
+        </div>
+
+        <!-- Surface 1: Keys -->
+        <div class="sm-surface sm-surface-active" id="surface-keys">
+          <div class="sm-subbar">
+            <div class="sm-control-group">
+              <span class="sm-label">Octave</span>
+              <button type="button" class="sm-mini-btn" id="sm-oct-down" aria-label="Octave Down">−</button>
+              <span class="sm-readout" id="sm-oct-label">C3</span>
+              <button type="button" class="sm-mini-btn" id="sm-oct-up" aria-label="Octave Up">+</button>
+            </div>
+            <div class="sm-control-group">
+              <label class="sm-label" for="sm-scale-lock">Scale</label>
+              <select id="sm-scale-lock" class="sm-select" aria-label="Scale Lock">
+                <option value="off">Chromatic</option>
+                <option value="major">Major Lock</option>
+                <option value="minor">Minor Lock</option>
+                <option value="pentatonic">Pentatonic</option>
+                <option value="blues">Blues</option>
+              </select>
+            </div>
+          </div>
+          <div class="sm-note-readout" id="sm-keys-readout" aria-live="polite">Tap or slide keys to play</div>
+          <div class="sm-piano-wrap" id="sm-piano-wrap">
+            <div class="sm-piano" id="sm-piano" role="group" aria-label="Touch Piano Keyboard"></div>
+          </div>
+        </div>
+
+        <!-- Surface 2: 5x7 Diatonic Chord Grid -->
+        <div class="sm-surface" id="surface-chords">
+          <div class="sm-subbar sm-chord-subbar">
+            <div class="sm-control-group">
+              <label class="sm-label" for="sm-chord-key">Key</label>
+              <select id="sm-chord-key" class="sm-select" aria-label="Musical Key">
+                <option value="0">C</option>
+                <option value="1">C# / Db</option>
+                <option value="2">D</option>
+                <option value="3">D# / Eb</option>
+                <option value="4">E</option>
+                <option value="5">F</option>
+                <option value="6">F# / Gb</option>
+                <option value="7">G</option>
+                <option value="8">G# / Ab</option>
+                <option value="9">A</option>
+                <option value="10">A# / Bb</option>
+                <option value="11">B</option>
+              </select>
+            </div>
+            <div class="sm-control-group">
+              <label class="sm-label" for="sm-chord-mode">Mode</label>
+              <select id="sm-chord-mode" class="sm-select" aria-label="Scale Mode">
+                <option value="major">Major</option>
+                <option value="minor">Minor</option>
+              </select>
+            </div>
+            <div class="sm-chord-live" id="sm-chord-readout" aria-live="polite">C Major</div>
+          </div>
+          <div class="sm-chord-col-headers" id="sm-chord-headers" aria-hidden="true">
+            <span>I</span><span>ii</span><span>iii</span><span>IV</span><span>V</span><span>vi</span><span>vii°</span>
+          </div>
+          <div class="sm-chord-grid" id="sm-chord-grid" role="group" aria-label="5 by 7 Diatonic Chord Grid"></div>
+        </div>
+
+        <!-- Surface 3: 4x2 Drum Pads -->
+        <div class="sm-surface" id="surface-pads">
+          <div class="sm-subbar">
+            <div class="sm-control-group sm-grow">
+              <label class="sm-label" for="sm-drum-kit-select">Kit</label>
+              <select id="sm-drum-kit-select" class="sm-select sm-grow" aria-label="Drum Kit">
+                <option value="kit-trap">Trap 808 Kit</option>
+                <option value="kit-boombap">Boom Bap Kit</option>
+                <option value="kit-acoustic">Acoustic Studio Kit</option>
+                <option value="kit-house">House / EDM Kit</option>
+              </select>
+            </div>
+            <button type="button" class="sm-pill-btn" id="sm-pad-accent-btn" aria-pressed="false">Vel: Dynamic</button>
+          </div>
+          <div class="sm-drum-grid" id="sm-drum-grid" role="group" aria-label="Touch Drum Pads"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: ARRANGE ==================== -->
+      <section class="sm-panel" id="panel-arrange" role="tabpanel" aria-labelledby="tab-arrange">
+        <!-- Sticky Transport Bar -->
+        <div class="sm-arrange-transport">
+          <div class="sm-transport-row">
+            <button type="button" class="sm-tbtn sm-tbtn-play" id="sm-arr-play">▶ Play</button>
+            <button type="button" class="sm-tbtn sm-tbtn-rec" id="sm-arr-rec">● Rec</button>
+            <button type="button" class="sm-tbtn" id="sm-arr-loop" aria-pressed="true">↻ Loop</button>
+            <button type="button" class="sm-tbtn" id="sm-arr-metro" aria-pressed="false">♩ Metro</button>
+            <button type="button" class="sm-tbtn" id="sm-arr-countin" aria-pressed="false">4-3-2-1</button>
+          </div>
+          <div class="sm-transport-row sm-transport-secondary">
+            <div class="sm-control-group">
+              <span class="sm-label">BPM</span>
+              <button type="button" class="sm-mini-btn" id="sm-bpm-down" aria-label="Decrease BPM">−</button>
+              <span class="sm-readout" id="sm-arr-bpm-val">120</span>
+              <button type="button" class="sm-mini-btn" id="sm-bpm-up" aria-label="Increase BPM">+</button>
+            </div>
+            <div class="sm-control-group">
+              <label class="sm-label" for="sm-quantize-select">Q</label>
+              <select id="sm-quantize-select" class="sm-select" aria-label="Recording Quantize">
+                <option value="0">Free</option>
+                <option value="0.25" selected>1/16</option>
+                <option value="0.5">1/8</option>
+                <option value="1">1/4</option>
+              </select>
+            </div>
+            <div class="sm-control-group">
+              <button type="button" class="sm-mini-btn" id="sm-undo-btn" aria-label="Undo" title="Undo">↶</button>
+              <button type="button" class="sm-mini-btn" id="sm-redo-btn" aria-label="Redo" title="Redo">↷</button>
+            </div>
+          </div>
+          <div class="sm-status-bar">
+            <span id="sm-playhead-readout" class="sm-mono">Bar 1.1</span>
+            <span id="sm-bar-count-readout" class="sm-mono">8 Bars</span>
+            <button type="button" class="sm-pill-btn" id="sm-arr-add-track">+ Add Track</button>
+          </div>
+        </div>
+
+        <!-- Selected Clip Action Bar -->
+        <div class="sm-clip-actions" id="sm-clip-actions" hidden>
+          <span class="sm-clip-sel-label" id="sm-clip-sel-label">Clip Selected</span>
+          <div class="sm-clip-btn-group">
+            <button type="button" class="sm-pill-btn" id="sm-clip-dup">Duplicate</button>
+            <button type="button" class="sm-pill-btn sm-danger" id="sm-clip-del">Delete</button>
+            <button type="button" class="sm-pill-btn" id="sm-clip-desel">Done</button>
+          </div>
+        </div>
+
+        <!-- Multi-track Lanes -->
+        <div class="sm-lanes-wrap" id="sm-lanes-wrap">
+          <div class="sm-lanes-list" id="sm-lanes-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: MIX ==================== -->
+      <section class="sm-panel" id="panel-mix" role="tabpanel" aria-labelledby="tab-mix">
+        <!-- Infinity Engine Master Card -->
+        <div class="sm-master-card">
+          <div class="sm-master-top">
+            <div>
+              <div class="sm-master-title">∞ Infinity Engine <span class="sm-tag-cyan">Mobile-Safe</span></div>
+              <div class="sm-master-sub" id="sm-mix-engine-stats">48 kHz · 12-Voice Cap · NaN Guard: 0</div>
+            </div>
+            <button type="button" class="sm-panic-btn" id="sm-audio-panic">Audio Reset</button>
+          </div>
+          <div class="sm-master-meter-wrap" aria-label="Master Stereo Output Meter">
+            <div class="sm-meter-row">
+              <span>L</span>
+              <div class="sm-meter-track"><div class="sm-meter-fill" id="sm-meter-l"></div></div>
+            </div>
+            <div class="sm-meter-row">
+              <span>R</span>
+              <div class="sm-meter-track"><div class="sm-meter-fill" id="sm-meter-r"></div></div>
+            </div>
+          </div>
+          <div class="sm-master-controls">
+            <label class="sm-toggle-row">
+              <input type="checkbox" id="sm-limiter-toggle" checked />
+              <span>Warm Soft-Limiter (−0.3 dBFS)</span>
+            </label>
+            <div class="sm-master-vol-row">
+              <label for="sm-master-vol">Master</label>
+              <input type="range" id="sm-master-vol" min="0" max="125" value="100" />
+              <span id="sm-master-vol-val" class="sm-mono">100%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Track Fader Strips -->
+        <div class="sm-mixer-scroll" id="sm-mixer-strips" aria-label="Track Mixer Channels"></div>
+      </section>
+
+      <!-- ==================== TAB 4: SONGS ==================== -->
+      <section class="sm-panel" id="panel-songs" role="tabpanel" aria-labelledby="tab-songs">
+        <div class="sm-card">
+          <h2 class="sm-card-title">Current Project</h2>
+          <div class="sm-song-name-row">
+            <input type="text" id="sm-song-title" class="sm-input" value="Untitled Spark Session" maxlength="64" aria-label="Song Title" />
+            <button type="button" class="sm-primary-btn" id="sm-save-song-btn">Save</button>
+          </div>
+          <div class="sm-btn-grid">
+            <button type="button" class="sm-sec-btn" id="sm-new-song-btn">+ New Song</button>
+            <button type="button" class="sm-sec-btn sm-gold-btn" id="sm-export-wav-btn">⬇ Export .WAV</button>
+            <button type="button" class="sm-sec-btn" id="sm-export-json-btn">⬇ Export .spark.json</button>
+            <label class="sm-sec-btn sm-file-label">
+              ⬆ Import .spark.json
+              <input type="file" id="sm-import-json-input" accept=".json,.spark.json,application/json" hidden />
+            </label>
+          </div>
+          <div class="sm-toast-inline" id="sm-songs-status" aria-live="polite"></div>
+        </div>
+
+        <div class="sm-card">
+          <h2 class="sm-card-title">Saved Songs (On This Device)</h2>
+          <div class="sm-saved-list" id="sm-saved-songs-list"></div>
+        </div>
+
+        <div class="sm-card sm-links-card">
+          <h2 class="sm-card-title">Full Studio &amp; Desktop Apps</h2>
+          <div class="sm-link-stack">
+            <a class="sm-link-btn" href="/?desktop=1">Open Full Desktop Studio ↗</a>
+            <a class="sm-link-btn sm-link-btn-gold" href="https://github.com/trevorgalactic-hano/spark/releases/latest" target="_blank" rel="noopener noreferrer">Download Mac / PC App ↗</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Sticky Navigation -->
+    <nav class="sm-bottom-nav" role="tablist" aria-label="Spark Mobile Navigation">
+      <button type="button" class="sm-nav-btn sm-nav-active" id="tab-play" data-tab="play" role="tab" aria-selected="true" aria-controls="panel-play">
+        <span class="sm-nav-ico">🎹</span>
+        <span class="sm-nav-lbl">Play</span>
+      </button>
+      <button type="button" class="sm-nav-btn" id="tab-arrange" data-tab="arrange" role="tab" aria-selected="false" aria-controls="panel-arrange">
+        <span class="sm-nav-ico">🎚️</span>
+        <span class="sm-nav-lbl">Arrange</span>
+      </button>
+      <button type="button" class="sm-nav-btn" id="tab-mix" data-tab="mix" role="tab" aria-selected="false" aria-controls="panel-mix">
+        <span class="sm-nav-ico">🎛️</span>
+        <span class="sm-nav-lbl">Mix</span>
+      </button>
+      <button type="button" class="sm-nav-btn" id="tab-songs" data-tab="songs" role="tab" aria-selected="false" aria-controls="panel-songs">
+        <span class="sm-nav-ico">💾</span>
+        <span class="sm-nav-lbl">Songs</span>
+      </button>
+    </nav>
+
+    <!-- Instrument Preset Bottom Sheet Modal -->
+    <div class="sm-sheet-backdrop" id="sm-preset-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sm-sheet-title">
+      <div class="sm-sheet">
+        <div class="sm-sheet-header">
+          <h3 id="sm-sheet-title">Select Instrument Sound</h3>
+          <button type="button" class="sm-close-btn" id="sm-close-preset-sheet" aria-label="Close">✕</button>
+        </div>
+        <div class="sm-sheet-cats" id="sm-sheet-cats"></div>
+        <div class="sm-sheet-list" id="sm-sheet-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/mobile/spark-mobile.js?v=1"></script>
+</body>
+</html>

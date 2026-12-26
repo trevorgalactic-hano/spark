@@ -1,0 +1,144 @@
+name: Build Spark Professional Desktop (Mac & PC)
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'GitHub Release tag to publish'
+        required: false
+        default: 'v1.0.0'
+  push:
+    tags:
+      - 'v*'
+    branches:
+      - main
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/build-desktop.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-mac:
+    name: Build macOS (.dmg & .zip)
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install desktop dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build macOS installers (Apple Silicon arm64 & Intel x64)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run dist:mac
+
+      - name: Upload macOS build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: spark-macos-installers
+          path: |
+            desktop/dist/*.dmg
+            desktop/dist/*.zip
+          if-no-files-found: error
+
+  build-win:
+    name: Build Windows (.exe installer & portable)
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install desktop dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build Windows installers (NSIS & Portable)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run dist:win
+
+      - name: Upload Windows build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: spark-windows-installers
+          path: |
+            desktop/dist/*.exe
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: [build-mac, build-win]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download macOS artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: spark-macos-installers
+          path: release-assets
+
+      - name: Download Windows artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: spark-windows-installers
+          path: release-assets
+
+      - name: List release assets
+        run: ls -lh release-assets
+
+      - name: Determine release tag
+        id: tag
+        shell: bash
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            echo "name=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
+          elif [[ -n "${{ github.event.inputs.release_tag }}" ]]; then
+            echo "name=${{ github.event.inputs.release_tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=v1.0.0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.name }}
+          name: Spark Professional Desktop ${{ steps.tag.outputs.name }}
+          make_latest: true
+          generate_release_notes: true
+          body: |
+            ### Spark Professional — Native macOS & Windows Desktop App
+
+            - **macOS (Apple Silicon):** `Spark-Professional-macOS-arm64.dmg`
+            - **macOS (Intel):** `Spark-Professional-macOS-x64.dmg`
+            - **Windows Installer (64-bit):** `Spark-Professional-Windows-Setup.exe`
+            - **Windows Portable (64-bit):** `Spark-Professional-Windows-Portable.exe`
+
+            Built automatically from `trevorgalactic-hano/spark/desktop`.
+          files: |
+            release-assets/*.dmg
+            release-assets/*.zip
+            release-assets/*.exe

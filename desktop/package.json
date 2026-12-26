@@ -1,0 +1,105 @@
+{
+  "name": "spark-professional",
+  "productName": "Spark Professional",
+  "version": "1.0.0",
+  "description": "Spark Professional — Native macOS & Windows Desktop Digital Audio Workstation by Trevor Galactic",
+  "author": "Trevor Galactic / Totally New Technologies",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:mac": "electron-builder --mac",
+    "dist:win": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.trevorgalactic.spark",
+    "productName": "Spark Professional",
+    "copyright": "Copyright © 2026 Trevor Galactic / Totally New Technologies",
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "offline.html",
+      "build/icon.png",
+      "build/icon.ico"
+    ],
+    "mac": {
+      "category": "public.app-category.music",
+      "icon": "build/icon.png",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "artifactName": "Spark-Professional-macOS-${arch}.${ext}",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Spark Professional uses your microphone for live vocal and instrument recording.",
+        "NSBluetoothAlwaysUsageDescription": "Spark Professional uses Bluetooth to connect wireless MIDI controllers and Smartphone Controller."
+      }
+    },
+    "dmg": {
+      "title": "Spark Professional",
+      "contents": [
+        {
+          "x": 140,
+          "y": 180
+        },
+        {
+          "x": 410,
+          "y": 180,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "artifactName": "Spark-Professional-Windows-Setup.${ext}",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Spark Professional"
+    },
+    "portable": {
+      "artifactName": "Spark-Professional-Windows-Portable.${ext}"
+    }
+  }
+}

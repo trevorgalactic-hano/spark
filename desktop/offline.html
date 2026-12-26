@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Spark Professional — Offline</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; user-select: none; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 25%, #101c36 0%, #060913 70%);
+    color: #e2e8f0; font: 500 15px/1.5 system-ui, -apple-system, sans-serif; padding: 24px;
+  }
+  .card {
+    width: 100%; max-width: 440px; padding: 32px; border-radius: 18px;
+    background: rgba(11, 18, 34, 0.94);
+    border: 1px solid rgba(201, 162, 39, 0.35);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    text-align: center;
+  }
+  .badge {
+    display: inline-block; padding: 4px 12px; border-radius: 999px;
+    border: 1px solid rgba(34, 211, 238, 0.4); background: rgba(34, 211, 238, 0.1);
+    color: #67e8f9; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  h1 { margin: 16px 0 8px; font-size: 24px; color: #f8fafc; }
+  p { margin: 0 0 22px; color: #94a3b8; font-size: 14px; }
+  button {
+    min-height: 46px; min-width: 180px; padding: 0 20px; border-radius: 12px; cursor: pointer;
+    border: 1px solid rgba(201, 162, 39, 0.65);
+    background: linear-gradient(180deg, rgba(201, 162, 39, 0.3), rgba(140, 108, 20, 0.25));
+    color: #fde68a; font: 700 14px/1 system-ui, sans-serif;
+  }
+  button:hover { border-color: #22d3ee; color: #fff; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">Spark Professional Desktop</div>
+    <h1>Studio Connection Paused</h1>
+    <p>Spark Professional couldn&rsquo;t reach <strong>spark.trevorgalactic.com</strong> right now. Check your internet connection and reconnect to resume your session.</p>
+    <button id="retryBtn" type="button">Reconnect to Studio</button>
+  </div>
+  <script>
+    function retry() {
+      if (window.sparkDesktop && typeof window.sparkDesktop.retryOnline === 'function') {
+        window.sparkDesktop.retryOnline();
+      } else {
+        location.href = 'https://spark.trevorgalactic.com/';
+      }
+    }
+    document.getElementById('retryBtn').addEventListener('click', retry);
+    window.addEventListener('online', retry);
+  </script>
+</body>
+</html>

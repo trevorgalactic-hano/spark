@@ -612,7 +612,7 @@
     var SD = window.galaSparkDeepSpace, L = window.galaSparkLab;
     var tl = targetList();
     if (!tl) return null;
-    if (tl.list.length >= 30) { try { SD.toast('The Spark mixer holds up to 30 track layers.'); } catch (e) {} return null; }
+    if (tl.list.length >= 100) { try { SD.toast('Spark Professional holds up to 100 track layers.'); } catch (e) {} return null; }
     var isKit = kind === 'kit';
     var cat = isKit ? 'drums' : classify(name, 'voice');
     var role = isKit ? 'drums' : (ROLE_FOR_CAT[cat] || 'melody');

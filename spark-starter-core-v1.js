@@ -193,7 +193,7 @@ function findProg(id){ var p=null; PROGRESSIONS.forEach(function(x){ if(x.id===i
 function melodicTrack(roles,create,sound){
   var ts=tracks();
   for(var r=0;r<roles.length;r++){ for(var i=0;i<ts.length;i++){ if(ts[i].role===roles[r]&&ts[i].events) return ts[i]; } }
-  if(!create||ts.length>=30) return null;
+  if(!create||ts.length>=100) return null;
   registerSounds();
   var t=mkTrack(sound||'Starter Keys',roles[0],0.6); ts.push(t); return t;
 }
@@ -307,7 +307,7 @@ function loopEvents(id,prog){
 }
 function addLoop(id,o){
   o=o||{}; var L=null; LOOPS.forEach(function(x){ if(x.id===id) L=x; }); if(!L) return null;
-  var ts=tracks(); if(ts.length>=30) return null;
+  var ts=tracks(); if(ts.length>=100) return null;
   registerSounds();
   var t=mkTrack(o.sound||L.sound,L.role,o.vol==null?roleVol(L.role):o.vol); t.events=loopEvents(id,o.progression?findProg(o.progression):null); t.starterLoop=id;
   ts.push(t); try{ lab.saveProj(); }catch(e){} refresh();

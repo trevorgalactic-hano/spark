@@ -899,7 +899,7 @@ body.gm-open .gm-link{opacity:1;transform:translateX(0)}
 </section>
 
 <details class="panel sp-panel sp-more" id="moreMixer">
-<summary>🎛️ MORE TOOLS — THE MIXER (UP TO 30 LAYERS)<span class="sp-chev">▾</span></summary>
+<summary>🎛️ MORE TOOLS — THE MIXER (UP TO 100 LAYERS)<span class="sp-chev">▾</span></summary>
 <div class="sp-more-body">
 <p class="sp-hint"><span id="trackCount"></span> · Every layer is one instrument playing one part. The orchestra bank is <strong>The GALA Symphony</strong> — synthesized voices inspired by the real orchestra, made in your browser, not sampled recordings. <strong>Tap any step</strong> in a drum or melody grid and you'll hear that layer as you build — tap again to change it. Hit ↻ on a layer to rewrite just that part.</p>
 <div id="prodLayersWrap" hidden>
@@ -1302,7 +1302,7 @@ function instOptions(sel){ function grp(label,names){ var h='<optgroup label="'+
   return html; }
 function renderTracks(){
   tracksEl.innerHTML='';
-  document.getElementById('trackCount').textContent=tracks.length+' of 30 layers';
+  document.getElementById('trackCount').textContent=tracks.length+' of 100 layers';
   tracks.forEach(function(t,idx){
     var row=document.createElement('div'); row.style.cssText='border:1px solid rgba(201,162,39,.25);border-radius:16px;padding:12px;margin:10px 0;background:linear-gradient(180deg,#191919,#121216);box-shadow:0 6px 18px rgba(0,0,0,.35)';
     var head='<strong>Layer '+(idx+1)+'</strong> · role: <select data-f="role">'+['drums','bass','chords','pad','melody','arp'].map(function(r){ return '<option'+(r===t.role?' selected':'')+'>'+r+'</option>'; }).join('')+'</select>';
@@ -1350,7 +1350,7 @@ function renderTracks(){
 }
 renderTracks();
 document.getElementById('addTrack').addEventListener('click',function(){
-  if(tracks.length>=30){ alert('The Spark mixer holds up to 30 track layers — that is a full orchestra!'); return; }
+  if(tracks.length>=100){ alert('Spark Professional holds up to 100 track layers!'); return; }
   var pool=[['Moon Pluck','melody'],['Violin','melody'],['Rocket Bass','bass'],['Choir Pad','pad'],['Flute','melody'],['Astro Arp','arp'],['Cello','chords'],['Harp','arp'],['Trumpet','melody'],['Nebula Pad','pad']];
   var pick=pool[tracks.length%pool.length]; tracks.push(newTrack(pick[0],pick[1])); renderTracks(); saveProj();
 });
@@ -1378,7 +1378,7 @@ document.getElementById('prodBtn').addEventListener('click',function(){
 var audioLayers=[];
 function renderAudioLayers(){
   var el=document.getElementById('audioLayers'); el.innerHTML='';
-  document.getElementById('trackCount').textContent=(tracks.length+audioLayers.length)+' of 30 layers';
+  document.getElementById('trackCount').textContent=(tracks.length+audioLayers.length)+' of 100 layers';
   audioLayers.forEach(function(L,idx){
     var row=document.createElement('div'); row.style.cssText='border:1px solid rgba(201,162,39,.25);border-radius:16px;padding:12px;margin:10px 0;background:linear-gradient(180deg,#191919,#121216);box-shadow:0 6px 18px rgba(0,0,0,.35)';
     row.innerHTML='<strong>'+(L.kind==='inst'?'🎹 ':'🎤 ')+L.name+'</strong> · '+L.buffer.duration.toFixed(1)+'s take · vol <input type="range" min="0" max="100" value="'+Math.round(L.vol*100)+'" data-a="vol" style="vertical-align:middle;width:140px"> <button type="button" class="btn" data-a="mute">'+(L.mute?'🔇 UNMUTE':'🔊 MUTE')+'</button> <button type="button" class="btn" data-a="solo">'+(L.solo?'🎧 SOLO ON':'🎧 SOLO')+'</button> <button type="button" class="btn" data-a="del">✕</button>'
@@ -1412,7 +1412,7 @@ document.getElementById('micBtn').addEventListener('click',function(){
   var btn=document.getElementById('micBtn'), msg=document.getElementById('micMsg');
   if(micRec){ nextTakeKind=null; micRec.stop(); return; }
   curTakeKind=nextTakeKind||'vocal'; nextTakeKind=null;
-  if(tracks.length+audioLayers.length>=30){ msg.textContent='The mixer is full at 30 layers — delete a layer to make room for a vocal.'; return; }
+  if(tracks.length+audioLayers.length>=100){ msg.textContent='The mixer is full at 100 layers — delete a layer to make room for a vocal.'; return; }
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ msg.textContent='Microphone recording is not available in this browser.'; return; }
   if(typeof MediaRecorder==='undefined'){ msg.textContent='Recording isn\u2019t available in this browser yet (it has no MediaRecorder). Update Safari, or open Spark in Chrome, Edge or Firefox to record. You can still bring a take in with \uD83D\uDCE5 GRAB A VOICE MEMO, and .WAV / .MIDI export works here.'; return; }
   ac();
@@ -2819,7 +2819,7 @@ function swSplit(){
   var tr=swNeedSel(); if(!tr) return; var kind=swSel.kind, s=swSel.a;
   var info=document.getElementById('swSelInfo');
   if(s<=0){ if(info) info.textContent='SPLIT needs a step after the first one — tap the step where the second part begins.'; return; }
-  if(kind==='jam'&&tracks.length>=30){ if(info) info.textContent='The mixer is full at 30 layers — delete a layer to make room for the split.'; return; }
+  if(kind==='jam'&&tracks.length>=100){ if(info) info.textContent='The mixer is full at 100 layers — delete a layer to make room for the split.'; return; }
   swSnapshot(kind);
   var nt;
   if(kind==='prod'){
@@ -22926,5 +22926,7 @@ html body #sp2RegionBar:not([hidden]), html body.sd-on #sp2RegionBar:not([hidden
 <script src="/spark-section-select-v1.js?v=1"></script>
 <!-- SPARK MOBILE WEB EDITION ENTRY v1.0.0 · Dec 26, 2026 · lightweight mobile-only banner linking to /mobile/ -->
 <script src="/spark-mobile-entry-v1.js?v=1"></script>
+<!-- SPARK 100 TRACK LAYERS v1.0.0 · Dec 26, 2026 · up to 100 track layers across Arranger, Mixer, Play, Save/Load & WAV export -->
+<script src="/spark-100-tracks-v1.js?v=1"></script>
 </body>
 </html>

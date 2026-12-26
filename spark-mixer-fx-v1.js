@@ -353,6 +353,12 @@
     // Path C: Comb / Resonator (feedback delay + damping LP)
     var fCombDel = ctx.createDelay(0.1);
     var fCombFb = ctx.createGain();
+    /* HB-98: safe defaults. A DelayNode starts at delayTime 0 and a feedback GainNode at 1.0; while the
+       filter type is not "comb" nothing set them, so the comb feedback loop ran with 0 delay and unity
+       feedback and blew up to NaN. NaN survives a 0 gain (0 * NaN = NaN), so it leaked through the muted
+       comb output and silenced the whole track output for good (Chord Player went silent after selecting a track). */
+    fCombDel.delayTime.value = 1 / 1800;
+    fCombFb.gain.value = 0.5;
     var fCombDamp = ctx.createBiquadFilter();
     var fCombOut = ctx.createGain();
     fCombDamp.type = 'lowpass';

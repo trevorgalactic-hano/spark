@@ -582,6 +582,18 @@
   function owns(name) { return !!(name && Object.prototype.hasOwnProperty.call(S.byName, name)); }
   S.owns = owns;
 
+  /* HB-98: a track can carry a synth ENGINE name (e.g. "Nova Analog Poly") instead of one of its voice
+     presets. Engine names are not registered instruments, so Chord Grid / Keyboard / wheel notes were silent.
+     Resolve an engine name to that engine's default (first) preset when sounding notes. */
+  var engineByName = {};
+  ENGINES.forEach(function (eng) { if (eng.instruments && eng.instruments.length) engineByName[eng.name] = eng.instruments[0]; });
+  function resolvePreset(name) {
+    if (owns(name)) return S.byName[name];
+    if (name && Object.prototype.hasOwnProperty.call(engineByName, name)) return engineByName[name];
+    return null;
+  }
+  S.resolvePreset = function (name) { var p = resolvePreset(name); return p ? p.name : null; };
+
   /* ---------------- Web Audio DSP Engine ---------------- */
   var liveVoices = [];
   var voiceSeq = 0;
@@ -1003,12 +1015,12 @@
       var origOwns = G.owns;
       var origHook = G.hook;
       G.owns = function (name) {
-        return owns(name) || (typeof origOwns === 'function' ? origOwns.call(this, name) : false);
+        return !!resolvePreset(name) || (typeof origOwns === 'function' ? origOwns.call(this, name) : false);
       };
       G.hook = function (c, dest, name, midi, t, hold, vol) {
-        if (!owns(name)) return origHook.apply(this, arguments);
+        var preset = resolvePreset(name);
+        if (!preset) return origHook.apply(this, arguments);
         try {
-          var preset = S.byName[name];
           var kind = classify(c, t);
           midi = Math.round(clamp(midi, 0, 127));
           var vel = clamp((vol == null ? 0.9 : vol) / 0.9, 0.05, 1.25);
@@ -1055,6 +1067,22 @@
       }
     });
     S.registered = count;
+
+    /* HB-98: register each synth ENGINE name as an alias of its default preset so playTone (which bails out
+       on unknown instrument names before the Golden hook) can sound tracks that carry the engine name. */
+    ENGINES.forEach(function (eng) {
+      var ins = engineByName[eng.name];
+      if (!ins || !ins.patch) return;
+      try {
+        if (lab.getInst && lab.getInst(eng.name)) return;
+        var p = ins.patch;
+        lab.registerInst(eng.name, {
+          fam: ins.fam || 'lead',
+          waves: p.waves.slice(0, 3).map(function (w) { return [w[0], w[1], w[2]]; }),
+          a: p.amp.a, d: p.amp.d, s: p.amp.s, r: p.amp.r, fc: p.flt.cutoff
+        }, { license: 'Original Spark Synth Bank — ' + eng.name + ' (engine default: ' + ins.name + ')', alias: true });
+      } catch (err) { oops('register engine ' + eng.name, err); }
+    });
 
     try {
       var SD = window.galaSparkDeepSpace;

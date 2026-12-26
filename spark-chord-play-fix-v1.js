@@ -87,7 +87,38 @@
     } catch (x) {}
   }
   document.addEventListener('pointerup', end, true);
+  document.addEventListener('pointerup', function () { setTimeout(keepWheelAboveSheet, 80); setTimeout(keepWheelAboveSheet, 350); }, true);
   document.addEventListener('pointercancel', end, true);
+
+
+  /* On phones the Octave Player bottom sheet opens over the bottom of the wheel after a wedge tap and covered the
+     lowest wedges (B, G flat), so the next tap there landed on the sheet. Nudge the Play view scroll just enough
+     that the whole wheel sits above the sheet. */
+  function keepWheelAboveSheet() {
+    try {
+      if (window.innerWidth > 900) return;
+      var o = document.getElementById('sp2OctPlayer');
+      if (!o || o.hidden || !o.classList.contains('sheet') || !o.getClientRects().length) return;
+      var svg = wheelShowing(); if (!svg) return;
+      var sr = svg.getBoundingClientRect(), or = o.getBoundingClientRect();
+      var overlap = sr.bottom + 6 - or.top;
+      if (overlap <= 0) return;
+      var sc = document.getElementById('sdPlayMain');
+      if (!sc || sc.scrollHeight <= sc.clientHeight) return;
+      sc.scrollTop += Math.ceil(overlap);
+      F.nudged = (F.nudged || 0) + 1;
+    } catch (e) {}
+  }
+  if (window.MutationObserver) {
+    var watch = function () {
+      var o = document.getElementById('sp2OctPlayer');
+      if (!o || o.__sparkChordWatched) return;
+      o.__sparkChordWatched = true;
+      new MutationObserver(function () { setTimeout(keepWheelAboveSheet, 30); setTimeout(keepWheelAboveSheet, 260); }).observe(o, { attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
+    };
+    setInterval(function () { watch(); keepWheelAboveSheet(); }, 700);
+    watch();
+  }
 
   var css = '@media (min-width:901px){' +
     'html body #sdApp #sdChordHost #sp2ChordPlayer{max-width:100%;min-width:0;overflow-x:auto}' +

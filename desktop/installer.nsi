@@ -34,7 +34,7 @@ Section "Spark Professional" SecMain
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SparkProfessional" "UninstallString" '"$INSTDIR\Uninstall.exe"'
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SparkProfessional" "DisplayIcon" "$INSTDIR\Spark Professional.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SparkProfessional" "Publisher" "Trevor Galactic / Totally New Technologies"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SparkProfessional" "DisplayVersion" "1.1.0"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SparkProfessional" "DisplayVersion" "1.4.0"
   WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SparkProfessional" "NoModify" 1
   WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SparkProfessional" "NoRepair" 1
 

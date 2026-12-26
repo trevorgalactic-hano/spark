@@ -496,8 +496,8 @@
       gp.setAttribute('aria-label', 'Undo and redo');
       gp.appendChild(mkBtn('surUndoP', 'undo'));
       gp.appendChild(mkBtn('surRedoP', 'redo'));
-      var tools = $('sdPhoneTools');
-      if (tools) tools.appendChild(gp); else hdr.appendChild(gp);
+      document.body.appendChild(gp);
+      gp.classList.add('sur-fixed-phone');
       /* phone: the header is full, so the pair is pinned to the right edge of the always-visible tools row under the header */
     }
     syncButtons();
@@ -591,6 +591,9 @@
       /* iPhone: the header is already full, so the pair is pinned to the right edge of the',
          always-visible tools row directly beneath the header (Arrange, Play, Mixer, Pads). */
       '.sur-group-phone{position:absolute;right:4px;top:50%;transform:translateY(-50%);z-index:6;gap:4px;padding:2px 0 2px 12px;background:linear-gradient(90deg,rgba(8,11,22,0),rgba(8,11,22,.97) 14px)}',
+      '.sur-fixed-phone{position:fixed;right:4px;top:60px;transform:none;z-index:2147482000;padding:3px 2px 3px 10px;border-radius:14px;background:linear-gradient(90deg,rgba(8,11,22,0),rgba(8,11,22,.92) 12px)}',
+      '@media (min-width:901px){ .sur-fixed-phone{display:none!important} }',
+      '@media (max-width:900px){ #surGroup{display:none!important} }',
       '@media (max-width:900px){ #sdPhoneTools{position:relative;padding-right:100px!important;scroll-padding-right:100px} #surToast{top:118px} }',
     ].join('\n');
     document.head.appendChild(s);

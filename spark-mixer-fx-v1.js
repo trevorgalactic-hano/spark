@@ -117,6 +117,17 @@
       reverb: { on: false }, delay: { on: false },
       color:  { on: true, drive: 0.38, chorus: 0.0, width: 0.0 }
     },
+    vocal_autotune: {
+      name: 'Vocal Auto-Tune',
+      autotune: { on: true, followKey: true, preset: 'rnb_smooth', retune: 18, humanize: 0.20, mix: 0.94, transpose: 0, formant: 0.06 },
+      pitchshift: { on: false },
+      filter: { on: true, type: 'hp12', cutoff: 95, q: 0.7, gain: 0, mix: 1.0 },
+      eq:     { on: true, low: 1.0, lowFreq: 160, mid: 1.4, midFreq: 2600, midQ: 1.0, high: 2.6, highFreq: 8500 },
+      comp:   { on: true, threshold: -18, ratio: 3.8, attack: 0.008, release: 0.16 },
+      reverb: { on: true, size: 0.52, damping: 5400, mix: 0.20 },
+      delay:  { on: true, sync: '1/8', feedback: 0.24, mix: 0.14 },
+      color:  { on: false }
+    },
     cinematic_hall: {
       name: 'Cinematic Hall',
       filter: { on: true, type: 'lp12', cutoff: 9600, q: 0.8, gain: 0, mix: 0.45 },
@@ -149,11 +160,19 @@
   function fmtPct(v) { return Math.round(clamp(v, 0, 1) * 100) + '%'; }
   function fmtMs(s) { return Math.round((+s || 0) * 1000) + ' ms'; }
 
+  function PFX() { return window.sparkPitchFxV1 || null; }
+  function fmtSemi(v) { v = parseInt(v, 10) || 0; return (v > 0 ? '+' : '') + v + ' st'; }
+  function fmtCents(v) { v = Math.round(+v || 0); return (v > 0 ? '+' : '') + v + '¢'; }
+  function fmtTilt(v) { var n = Math.round(clamp(+v || 0, -1, 1) * 100); return (n > 0 ? '+' : '') + n + '%'; }
+
   function defaultState() {
+    var sk = PFX() ? PFX().getSongKeyScale() : { key: 0, scale: 'Major' };
     return {
-      v: 1,
+      v: 2,
       bypass: false,
       preset: 'custom',
+      autotune:   { on: false, followKey: true, key: sk.key, scale: sk.scale, customMask: null, preset: 'rnb_smooth', retune: 24, humanize: 0.25, mix: 0.92, transpose: 0, formant: 0 },
+      pitchshift: { on: false, semitones: 0, cents: 0, formant: 0, mix: 1.0, preset: 'custom' },
       filter: { on: false, type: 'lp12', cutoff: 1800, q: 1.4, gain: 6, mix: 1.0, vowel: 'ah', lfoRate: '1/8', lfoDepth: 0.65 },
       eq:     { on: false, low: 0, lowFreq: 120, mid: 0, midFreq: 1000, midQ: 1.0, high: 0, highFreq: 6000 },
       comp:   { on: false, threshold: -18, ratio: 4.0, attack: 0.01, release: 0.18 },
@@ -168,10 +187,12 @@
     if (!raw || typeof raw !== 'object') return d;
     d.bypass = !!raw.bypass;
     d.preset = typeof raw.preset === 'string' ? raw.preset : 'custom';
-    ['filter', 'eq', 'comp', 'reverb', 'delay', 'color'].forEach(function (k) {
+    ['autotune', 'pitchshift', 'filter', 'eq', 'comp', 'reverb', 'delay', 'color'].forEach(function (k) {
       if (raw[k] && typeof raw[k] === 'object') {
         for (var p in d[k]) {
-          if (raw[k][p] !== undefined) d[k][p] = raw[k][p];
+          if (raw[k][p] !== undefined) {
+            d[k][p] = (p === 'customMask' && Array.isArray(raw[k][p])) ? raw[k][p].slice(0, 12) : raw[k][p];
+          }
         }
       }
     });
@@ -183,7 +204,7 @@
     if (!owner.mfx) {
       if (!create) return null;
       owner.mfx = defaultState();
-    } else if (!owner.mfx.v || !owner.mfx.filter || !owner.mfx.color) {
+    } else if (!owner.mfx.v || !owner.mfx.filter || !owner.mfx.color || !owner.mfx.autotune || !owner.mfx.pitchshift) {
       owner.mfx = normalizeState(owner.mfx);
     }
     return owner.mfx;
@@ -192,6 +213,8 @@
   function activeModuleCount(st) {
     if (!st || st.bypass) return 0;
     var n = 0;
+    if (st.autotune && st.autotune.on) n++;
+    if (st.pitchshift && st.pitchshift.on) n++;
     if (st.filter && st.filter.on) n++;
     if (st.eq && st.eq.on) n++;
     if (st.comp && st.comp.on) n++;
@@ -459,8 +482,17 @@
       conv: revConv, damp: revDamp, sizeBucket: -1
     };
 
-    // Connect rack input -> Filter Bank input
-    rack.input.connect(fIn);
+    /* ---- 0A. AUTO-TUNE & 0B. PITCH SHIFTER (Front of signal chain, clean pitch detection before time FX) ---- */
+    var pfx = PFX();
+    var atStage = pfx ? pfx.createAutoTuneStage(ctx) : (function () { var g = ctx.createGain(); return { inNode: g, outNode: g, apply: function () {}, getTelemetry: function () { return { active: false }; } }; })();
+    var psStage = pfx ? pfx.createPitchShiftStage(ctx) : (function () { var g = ctx.createGain(); return { inNode: g, outNode: g, apply: function () {} }; })();
+    rack.nodes.autotune = atStage;
+    rack.nodes.pitchshift = psStage;
+
+    // Connect rack input -> Auto-Tune -> Pitch Shifter -> Filter Bank input
+    rack.input.connect(atStage.inNode);
+    atStage.outNode.connect(psStage.inNode);
+    psStage.outNode.connect(fIn);
 
     applyRackState(rack, st);
     return rack;
@@ -475,6 +507,17 @@
     // Global bypass: instant zero-latency clean pass-through when bypassed or no modules on
     n.globalDry.gain.value = active ? 0 : 1;
     n.globalWet.gain.value = active ? 1 : 0;
+
+    /* 0A. Auto-Tune */
+    if (n.autotune && typeof n.autotune.apply === 'function') {
+      var atCfg = Object.assign({}, st.autotune, { on: !!(st.autotune && st.autotune.on && !st.bypass) });
+      n.autotune.apply(atCfg);
+    }
+    /* 0B. Pitch Shifter */
+    if (n.pitchshift && typeof n.pitchshift.apply === 'function') {
+      var psCfg = Object.assign({}, st.pitchshift, { on: !!(st.pitchshift && st.pitchshift.on && !st.bypass) });
+      n.pitchshift.apply(psCfg);
+    }
 
     /* 1. Filter Bank */
     var fl = st.filter, fn = n.filter;
@@ -887,6 +930,38 @@
     '.smfx-gr-fill{position:absolute;top:0;right:0;bottom:0;width:0%;background:linear-gradient(90deg,#f59e0b,#ef4444);border-radius:999px}',
     '.smfx-gr-val{font:800 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#fbbf24;min-width:54px;text-align:right}',
 
+    /* Auto-Tune & Pitch Shifter Studio Row */
+    '.smfx-pitch-row{display:grid;grid-template-columns:1.35fr 1fr;gap:12px}',
+    '.smfx-card.smfx-at-card{border-color:rgba(57,213,232,.36)}',
+    '.smfx-card.smfx-at-card.smfx-mod-on{border-color:rgba(57,213,232,.82);box-shadow:0 0 22px rgba(57,213,232,.16),inset 0 1px 0 rgba(255,255,255,.08)}',
+    '.smfx-card.smfx-ps-card{border-color:rgba(212,175,55,.32)}',
+    '.smfx-card.smfx-ps-card.smfx-mod-on{border-color:rgba(212,175,55,.78);box-shadow:0 0 22px rgba(212,175,55,.15),inset 0 1px 0 rgba(255,255,255,.08)}',
+    '.smfx-at-meter{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid rgba(57,213,232,.26);background:radial-gradient(120% 100% at 50% 0%,rgba(57,213,232,.11),rgba(6,10,20,.92))}',
+    '.smfx-at-readout{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}',
+    '.smfx-at-notes{display:inline-flex;align-items:center;gap:8px;font:800 18px/1 ui-monospace,SFMono-Regular,Menlo,monospace}',
+    '.smfx-at-det{color:#9eb3d6;min-width:38px;text-align:center}',
+    '.smfx-at-arrow{color:#D4AF37;font-size:15px}',
+    '.smfx-at-tgt{color:#39D5E8;min-width:42px;text-align:center;text-shadow:0 0 10px rgba(57,213,232,.45)}',
+    '.smfx-at-cents-val{font:800 13px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#F5E2A6;min-width:52px;text-align:right}',
+    '.smfx-at-status{font:700 11px/1 system-ui,sans-serif;color:#9edee9;padding:4px 9px;border-radius:999px;border:1px solid rgba(57,213,232,.3);background:rgba(57,213,232,.1)}',
+    '.smfx-at-bar-wrap{display:flex;align-items:center;gap:8px}',
+    '.smfx-at-bar-lbl{font:700 10px/1 ui-monospace,monospace;color:#7f95ba;min-width:30px}',
+    '.smfx-at-bar{position:relative;flex:1;height:12px;border-radius:999px;background:#091122;border:1px solid rgba(148,175,214,.22);overflow:hidden}',
+    '.smfx-at-bar-zero{position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(212,175,55,.65);transform:translateX(-1px)}',
+    '.smfx-at-bar-fill{position:absolute;top:1px;bottom:1px;left:50%;width:0%;border-radius:999px;background:linear-gradient(90deg,#39D5E8,#D4AF37);transition:left .06s linear,width .06s linear}',
+    '.smfx-at-keyrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}',
+    '.smfx-at-piano{display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));gap:5px}',
+    '.smfx-pkey{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 4px;border-radius:9px;border:1px solid rgba(148,175,214,.28);background:linear-gradient(180deg,#121c36,#0a1021);color:#8ea5cb;font:800 12px/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}',
+    '.smfx-pkey.smfx-pkey-sharp{background:linear-gradient(180deg,#090e1c,#050811);border-color:rgba(148,175,214,.2)}',
+    '.smfx-pkey[aria-pressed="true"]{border-color:#39D5E8;background:linear-gradient(180deg,rgba(57,213,232,.32),rgba(13,44,68,.92));color:#f1fdff;box-shadow:0 0 10px rgba(57,213,232,.28)}',
+    '.smfx-pkey.smfx-pkey-root[aria-pressed="true"]{border-color:#D4AF37;background:linear-gradient(180deg,#E2B93B,#B88E1A);color:#090e1c;box-shadow:0 0 12px rgba(212,175,55,.4)}',
+    '.smfx-ps-readout{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:10px;border:1px solid rgba(212,175,55,.28);background:radial-gradient(100% 100% at 50% 0%,rgba(212,175,55,.1),rgba(6,10,20,.9))}',
+    '.smfx-ps-big{font:800 16px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#F5E2A6}',
+    '.smfx-ps-ratio{font:800 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#39D5E8;padding:4px 8px;border-radius:999px;border:1px solid rgba(57,213,232,.32);background:rgba(57,213,232,.1)}',
+    '#smfxAtCard .smfx-range,#smfxPsCard .smfx-range{min-height:44px;height:44px}',
+    '@media (max-width:920px){.smfx-pitch-row{grid-template-columns:1fr}}',
+    '@media (prefers-reduced-motion: reduce){.smfx-at-bar-fill{transition:none!important}}',
+
     /* Responsive iPhone (<= 760px) */
     '@media (max-width:760px){',
     ' #smfxBackdrop{padding:6px}',
@@ -1268,6 +1343,186 @@
     grid.appendChild(delCard);
     grid.appendChild(colCard);
 
+    /* === PITCH & VOCAL ROW: AUTO-TUNE + PITCH SHIFTER === */
+    var pitchRow = el('div', { class: 'smfx-pitch-row', id: 'smfxPitchRow' });
+    var pfxMeta = PFX();
+    var AT_KEYS = pfxMeta ? pfxMeta.KEYS : ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+    var AT_SCALES = pfxMeta ? pfxMeta.SCALE_NAMES : ['Chromatic','Major','Natural Minor','Harmonic Minor','Pentatonic Major','Pentatonic Minor','Dorian','Mixolydian'];
+    var AT_PRESETS = pfxMeta ? pfxMeta.AT_PRESETS : {};
+    var PS_PRESETS = pfxMeta ? pfxMeta.PS_PRESETS : {};
+
+    /* Module 0A: Auto-Tune */
+    var atCard = el('div', { class: 'smfx-card smfx-at-card', id: 'smfxAtCard' });
+    var atHead = el('div', { class: 'smfx-card-head' });
+    var atTitleWrap = el('div', null);
+    atTitleWrap.appendChild(el('div', { class: 'smfx-card-title' }, '🎤 Auto-Tune · Pitch Correction'));
+    atTitleWrap.appendChild(el('div', { class: 'smfx-card-sub' }, 'Real-time YIN pitch lock, key/scale quantizer & formant tilt'));
+    var atPwr = makePowerBtn('smfxAtPwr', 'Auto-Tune', function () { mutate(function (st) { st.autotune.on = !st.autotune.on; }); });
+    atHead.appendChild(atTitleWrap);
+    atHead.appendChild(atPwr);
+
+    /* Live Pitch Display & Correction Meter */
+    var atMeter = el('div', { class: 'smfx-at-meter', id: 'smfxAtMeter' });
+    var atReadout = el('div', { class: 'smfx-at-readout' });
+    var atNotes = el('div', { class: 'smfx-at-notes' });
+    var atDetNote = el('span', { class: 'smfx-at-det', id: 'smfxAtDetNote' }, '--');
+    var atArrow = el('span', { class: 'smfx-at-arrow', 'aria-hidden': 'true' }, '→');
+    var atTgtNote = el('span', { class: 'smfx-at-tgt', id: 'smfxAtTgtNote' }, '--');
+    atNotes.appendChild(atDetNote); atNotes.appendChild(atArrow); atNotes.appendChild(atTgtNote);
+    var atCentsVal = el('span', { class: 'smfx-at-cents-val', id: 'smfxAtCentsVal' }, '0¢');
+    var atStatus = el('span', { class: 'smfx-at-status', id: 'smfxAtStatus' }, 'Standby');
+    atReadout.appendChild(atNotes); atReadout.appendChild(atCentsVal); atReadout.appendChild(atStatus);
+    var atBarWrap = el('div', { class: 'smfx-at-bar-wrap' });
+    atBarWrap.appendChild(el('span', { class: 'smfx-at-bar-lbl' }, '-50¢'));
+    var atBar = el('div', { class: 'smfx-at-bar' });
+    atBar.appendChild(el('div', { class: 'smfx-at-bar-zero' }));
+    var atBarFill = el('div', { class: 'smfx-at-bar-fill', id: 'smfxAtCentsFill' });
+    atBar.appendChild(atBarFill);
+    atBarWrap.appendChild(atBar);
+    atBarWrap.appendChild(el('span', { class: 'smfx-at-bar-lbl', style: 'text-align:right' }, '+50¢'));
+    atMeter.appendChild(atReadout); atMeter.appendChild(atBarWrap);
+
+    /* Key & Scale Controls */
+    var atKeyRow = el('div', { class: 'smfx-at-keyrow' });
+    var atFollowBtn = el('button', { type: 'button', class: 'smfx-chip', id: 'smfxAtFollowBtn', 'aria-pressed': 'true' }, 'Follow Song Key');
+    atFollowBtn.addEventListener('click', function () {
+      mutate(function (st) {
+        st.autotune.followKey = !st.autotune.followKey;
+        if (st.autotune.followKey && PFX()) {
+          var sk = PFX().getSongKeyScale();
+          st.autotune.key = sk.key; st.autotune.scale = sk.scale; st.autotune.customMask = null;
+        }
+      });
+    });
+    var atKeySel = el('select', { class: 'smfx-sel', id: 'smfxAtKeySel', 'aria-label': 'Auto-Tune Key' });
+    AT_KEYS.forEach(function (kn, idx) { atKeySel.appendChild(el('option', { value: String(idx) }, 'Key: ' + kn)); });
+    atKeySel.addEventListener('change', function () {
+      var k = parseInt(atKeySel.value, 10) || 0;
+      mutate(function (st) { st.autotune.followKey = false; st.autotune.key = k; st.autotune.customMask = null; st.autotune.on = true; });
+    });
+    var atScaleSel = el('select', { class: 'smfx-sel', id: 'smfxAtScaleSel', 'aria-label': 'Auto-Tune Scale' });
+    AT_SCALES.forEach(function (sn) { atScaleSel.appendChild(el('option', { value: sn }, sn)); });
+    atScaleSel.addEventListener('change', function () {
+      var sc = atScaleSel.value;
+      mutate(function (st) { st.autotune.followKey = false; st.autotune.scale = sc; st.autotune.customMask = null; st.autotune.on = true; });
+    });
+    atKeyRow.appendChild(atFollowBtn); atKeyRow.appendChild(atKeySel); atKeyRow.appendChild(atScaleSel);
+
+    /* 12-Note Piano Scale Keyboard (clickable custom scale lock) */
+    var atPiano = el('div', { class: 'smfx-at-piano', id: 'smfxAtPiano', role: 'group', 'aria-label': 'Auto-Tune 12-note scale keyboard' });
+    var atPianoBtns = [];
+    AT_KEYS.forEach(function (kn, idx) {
+      var isSharp = kn.indexOf('#') >= 0;
+      var kb = el('button', {
+        type: 'button',
+        class: 'smfx-pkey' + (isSharp ? ' smfx-pkey-sharp' : ''),
+        'data-at-pc': String(idx),
+        'aria-pressed': 'true'
+      }, kn);
+      kb.addEventListener('click', function () {
+        mutate(function (st) {
+          var p = PFX();
+          var baseMask = p ? p.buildScaleMask(st.autotune.key, st.autotune.scale, st.autotune.customMask) : [1,0,1,0,1,1,0,1,0,1,0,1];
+          var next = baseMask.slice(0, 12);
+          var activeCnt = next.reduce(function (a, b) { return a + (b ? 1 : 0); }, 0);
+          if (next[idx] && activeCnt <= 1) return; // keep at least 1 active pitch class
+          next[idx] = next[idx] ? 0 : 1;
+          st.autotune.followKey = false;
+          st.autotune.customMask = next;
+          st.autotune.on = true;
+        });
+      });
+      atPianoBtns.push(kb);
+      atPiano.appendChild(kb);
+    });
+
+    /* Auto-Tune Style Presets */
+    var atPresetRow = el('div', { class: 'smfx-chips', id: 'smfxAtPresets', role: 'group', 'aria-label': 'Auto-Tune style presets' });
+    var atPresetBtns = {};
+    Object.keys(AT_PRESETS).forEach(function (pk) {
+      var pr = AT_PRESETS[pk];
+      var pb = el('button', { type: 'button', class: 'smfx-chip', 'data-at-preset': pk, 'aria-pressed': 'false' }, pr.name);
+      pb.addEventListener('click', function () {
+        mutate(function (st) {
+          st.autotune.on = true;
+          st.autotune.preset = pk;
+          for (var prop in pr) {
+            if (prop !== 'name') st.autotune[prop] = pr[prop];
+          }
+        });
+      });
+      atPresetBtns[pk] = pb;
+      atPresetRow.appendChild(pb);
+    });
+
+    /* Auto-Tune Sliders */
+    var atParams = el('div', { class: 'smfx-params' });
+    var pAtRetune = buildRangeParam('Retune Speed', 'smfxAtRetune', 0, 200, 1, function (v) { mutate(function (st) { st.autotune.retune = v; st.autotune.preset = 'custom'; st.autotune.on = true; }); });
+    var pAtHuman = buildRangeParam('Humanize', 'smfxAtHuman', 0, 1, 0.01, function (v) { mutate(function (st) { st.autotune.humanize = v; st.autotune.preset = 'custom'; st.autotune.on = true; }); });
+    var pAtMix = buildRangeParam('Mix (Wet/Dry)', 'smfxAtMix', 0, 1, 0.01, function (v) { mutate(function (st) { st.autotune.mix = v; st.autotune.preset = 'custom'; st.autotune.on = true; }); });
+    var pAtTrans = buildRangeParam('Transpose', 'smfxAtTrans', -12, 12, 1, function (v) { mutate(function (st) { st.autotune.transpose = v; st.autotune.preset = 'custom'; st.autotune.on = true; }); });
+    var pAtFormant = buildRangeParam('Formant Tilt', 'smfxAtFormant', -1, 1, 0.02, function (v) { mutate(function (st) { st.autotune.formant = v; st.autotune.preset = 'custom'; st.autotune.on = true; }); });
+    atParams.appendChild(pAtRetune.wrap); atParams.appendChild(pAtHuman.wrap); atParams.appendChild(pAtMix.wrap);
+    atParams.appendChild(pAtTrans.wrap); atParams.appendChild(pAtFormant.wrap);
+
+    atCard.appendChild(atHead);
+    atCard.appendChild(atMeter);
+    atCard.appendChild(atKeyRow);
+    atCard.appendChild(atPiano);
+    atCard.appendChild(atPresetRow);
+    atCard.appendChild(atParams);
+
+    /* Module 0B: Dedicated Pitch Shifter */
+    var psCard = el('div', { class: 'smfx-card smfx-ps-card', id: 'smfxPsCard' });
+    var psHead = el('div', { class: 'smfx-card-head' });
+    var psTitleWrap = el('div', null);
+    psTitleWrap.appendChild(el('div', { class: 'smfx-card-title' }, '🎚️ Pitch Shifter'));
+    psTitleWrap.appendChild(el('div', { class: 'smfx-card-sub' }, '±24 semitones, fine cents, formant tone & octaver/harmony mix'));
+    var psPwr = makePowerBtn('smfxPsPwr', 'Pitch Shifter', function () { mutate(function (st) { st.pitchshift.on = !st.pitchshift.on; }); });
+    psHead.appendChild(psTitleWrap);
+    psHead.appendChild(psPwr);
+
+    var psReadout = el('div', { class: 'smfx-ps-readout', id: 'smfxPsReadout' });
+    var psBig = el('span', { class: 'smfx-ps-big', id: 'smfxPsBig' }, '0 st · 0¢');
+    var psRatio = el('span', { class: 'smfx-ps-ratio', id: 'smfxPsRatio' }, '1.00×');
+    psReadout.appendChild(psBig); psReadout.appendChild(psRatio);
+
+    var psPresetRow = el('div', { class: 'smfx-chips', id: 'smfxPsPresets', role: 'group', 'aria-label': 'Pitch Shifter presets' });
+    var psPresetBtns = {};
+    Object.keys(PS_PRESETS).forEach(function (pk) {
+      var pr = PS_PRESETS[pk];
+      var pb = el('button', { type: 'button', class: 'smfx-chip', 'data-ps-preset': pk, 'aria-pressed': 'false' }, pr.name);
+      pb.addEventListener('click', function () {
+        mutate(function (st) {
+          st.pitchshift.on = true;
+          st.pitchshift.preset = pk;
+          st.pitchshift.semitones = pr.semitones;
+          st.pitchshift.cents = pr.cents;
+          st.pitchshift.formant = pr.formant;
+          st.pitchshift.mix = pr.mix;
+        });
+      });
+      psPresetBtns[pk] = pb;
+      psPresetRow.appendChild(pb);
+    });
+
+    var psParams = el('div', { class: 'smfx-params' });
+    var pPsSemi = buildRangeParam('Semitones', 'smfxPsSemi', -24, 24, 1, function (v) { mutate(function (st) { st.pitchshift.semitones = v; st.pitchshift.preset = 'custom'; st.pitchshift.on = true; }); });
+    var pPsCents = buildRangeParam('Fine Cents', 'smfxPsCents', -100, 100, 1, function (v) { mutate(function (st) { st.pitchshift.cents = v; st.pitchshift.preset = 'custom'; st.pitchshift.on = true; }); });
+    var pPsFormant = buildRangeParam('Formant / Tone', 'smfxPsFormant', -1, 1, 0.02, function (v) { mutate(function (st) { st.pitchshift.formant = v; st.pitchshift.preset = 'custom'; st.pitchshift.on = true; }); });
+    var pPsMix = buildRangeParam('Wet / Dry Mix', 'smfxPsMix', 0, 1, 0.01, function (v) { mutate(function (st) { st.pitchshift.mix = v; st.pitchshift.preset = 'custom'; st.pitchshift.on = true; }); });
+    psParams.appendChild(pPsSemi.wrap); psParams.appendChild(pPsCents.wrap);
+    psParams.appendChild(pPsFormant.wrap); psParams.appendChild(pPsMix.wrap);
+
+    psCard.appendChild(psHead);
+    psCard.appendChild(psReadout);
+    psCard.appendChild(psPresetRow);
+    psCard.appendChild(psParams);
+
+    pitchRow.appendChild(atCard);
+    pitchRow.appendChild(psCard);
+
+    body.appendChild(pitchRow);
     body.appendChild(fCard);
     body.appendChild(grid);
 
@@ -1290,6 +1545,11 @@
     ui.win = win;
     ui.els = {
       led: led, title: title, bpmPill: bpmPill, trackSel: trackSel, presetSel: presetSel,
+      atCard: atCard, atPwr: atPwr, atDetNote: atDetNote, atTgtNote: atTgtNote, atCentsVal: atCentsVal, atStatus: atStatus, atBarFill: atBarFill,
+      atFollowBtn: atFollowBtn, atKeySel: atKeySel, atScaleSel: atScaleSel, atPianoBtns: atPianoBtns, atPresetBtns: atPresetBtns,
+      pAtRetune: pAtRetune, pAtHuman: pAtHuman, pAtMix: pAtMix, pAtTrans: pAtTrans, pAtFormant: pAtFormant,
+      psCard: psCard, psPwr: psPwr, psBig: psBig, psRatio: psRatio, psPresetBtns: psPresetBtns,
+      pPsSemi: pPsSemi, pPsCents: pPsCents, pPsFormant: pPsFormant, pPsMix: pPsMix,
       bypassBtn: bypassBtn, resetBtn: resetBtn, closeBtn: closeBtn,
       fCard: fCard, fPwr: fPwr, fDesc: fDesc, fCanvas: fCanvas, fBadge: fBadge,
       chipMap: chipMap, pCutoff: pCutoff, pRes: pRes, pGain: pGain, pMix: pMix,
@@ -1329,6 +1589,52 @@
     E.bypassBtn.setAttribute('aria-pressed', st.bypass ? 'true' : 'false');
     E.bypassBtn.classList.toggle('smfx-bypass-on', !!st.bypass);
     E.bypassBtn.textContent = st.bypass ? 'Bypassed' : 'Bypass All';
+
+    /* Auto-Tune */
+    var at = st.autotune;
+    var pfx = PFX();
+    setPowerBtn(E.atPwr, at.on && !st.bypass, E.atCard);
+    var effKey = at.key, effScale = at.scale;
+    if (at.followKey && pfx) {
+      var sk = pfx.getSongKeyScale();
+      effKey = sk.key; effScale = sk.scale;
+    }
+    var keyName = (pfx ? pfx.KEYS : ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'])[effKey] || 'C';
+    E.atFollowBtn.setAttribute('aria-pressed', at.followKey ? 'true' : 'false');
+    E.atKeySel.value = String(effKey);
+    E.atScaleSel.value = effScale;
+    var activeMask = pfx ? pfx.buildScaleMask(effKey, effScale, at.followKey ? null : at.customMask) : [1,0,1,0,1,1,0,1,0,1,0,1];
+    E.atPianoBtns.forEach(function (kb, idx) {
+      kb.setAttribute('aria-pressed', activeMask[idx] ? 'true' : 'false');
+      kb.classList.toggle('smfx-pkey-root', idx === effKey && !at.customMask);
+    });
+    Object.keys(E.atPresetBtns).forEach(function (pk) {
+      E.atPresetBtns[pk].setAttribute('aria-pressed', at.preset === pk ? 'true' : 'false');
+    });
+    E.pAtRetune.input.value = String(at.retune);
+    E.pAtRetune.val.textContent = Math.round(at.retune) + ' ms' + (at.retune <= 2 ? ' (Hard)' : (at.retune >= 80 ? ' (Natural)' : ''));
+    E.pAtHuman.input.value = String(at.humanize);   E.pAtHuman.val.textContent = fmtPct(at.humanize);
+    E.pAtMix.input.value = String(at.mix);          E.pAtMix.val.textContent = fmtPct(at.mix);
+    E.pAtTrans.input.value = String(at.transpose);  E.pAtTrans.val.textContent = fmtSemi(at.transpose);
+    E.pAtFormant.input.value = String(at.formant);  E.pAtFormant.val.textContent = fmtTilt(at.formant);
+    if (st.bypass) E.atStatus.textContent = 'Bypassed';
+    else if (!at.on) E.atStatus.textContent = 'Off · ' + keyName + ' ' + (at.customMask ? 'Custom' : effScale);
+    else E.atStatus.textContent = 'Active · ' + keyName + ' ' + (at.customMask ? 'Custom' : effScale);
+
+    /* Pitch Shifter */
+    var ps = st.pitchshift;
+    setPowerBtn(E.psPwr, ps.on && !st.bypass, E.psCard);
+    Object.keys(E.psPresetBtns).forEach(function (pk) {
+      E.psPresetBtns[pk].setAttribute('aria-pressed', ps.preset === pk ? 'true' : 'false');
+    });
+    E.pPsSemi.input.value = String(ps.semitones);   E.pPsSemi.val.textContent = fmtSemi(ps.semitones);
+    E.pPsCents.input.value = String(ps.cents);      E.pPsCents.val.textContent = fmtCents(ps.cents);
+    E.pPsFormant.input.value = String(ps.formant);  E.pPsFormant.val.textContent = fmtTilt(ps.formant);
+    E.pPsMix.input.value = String(ps.mix);          E.pPsMix.val.textContent = fmtPct(ps.mix);
+    var totalSemis = (+ps.semitones || 0) + (+ps.cents || 0) / 100;
+    var ratioVal = Math.pow(2, totalSemis / 12);
+    E.psBig.textContent = fmtSemi(ps.semitones) + ' · ' + fmtCents(ps.cents);
+    E.psRatio.textContent = ratioVal.toFixed(2) + '×';
 
     /* Filter Bank */
     var fl = st.filter;
@@ -1575,6 +1881,27 @@
     if (ui.els.grFill) ui.els.grFill.style.width = pct.toFixed(1) + '%';
     if (ui.els.grVal) ui.els.grVal.textContent = grDb.toFixed(1) + ' dB';
 
+    // Live Auto-Tune Pitch Detection & Correction Meter
+    if (ui.els.atDetNote && ui.els.atTgtNote && ui.els.atBarFill) {
+      var tel = (rack && rack.nodes && rack.nodes.autotune && st.autotune.on && !st.bypass) ? rack.nodes.autotune.getTelemetry() : null;
+      var pfxM = PFX();
+      if (tel && tel.active && tel.detectedHz > 0 && pfxM) {
+        ui.els.atDetNote.textContent = pfxM.midiToNoteName(tel.detectedMidi);
+        ui.els.atTgtNote.textContent = pfxM.midiToNoteName(tel.targetMidi);
+        var cErr = clamp(tel.centsError || 0, -50, 50);
+        ui.els.atCentsVal.textContent = (cErr > 0 ? '+' : '') + Math.round(cErr) + '¢';
+        var wPct = Math.abs(cErr) / 50 * 50;
+        ui.els.atBarFill.style.left = (cErr >= 0 ? 50 : (50 - wPct)).toFixed(1) + '%';
+        ui.els.atBarFill.style.width = wPct.toFixed(1) + '%';
+      } else {
+        ui.els.atDetNote.textContent = '--';
+        ui.els.atTgtNote.textContent = '--';
+        ui.els.atCentsVal.textContent = '0¢';
+        ui.els.atBarFill.style.left = '50%';
+        ui.els.atBarFill.style.width = '0%';
+      }
+    }
+
     ui.rafId = requestAnimationFrame(updateMeters);
   }
 
@@ -1613,7 +1940,7 @@
     var p = PRESETS[presetId];
     var st = defaultState();
     st.preset = presetId;
-    ['filter', 'eq', 'comp', 'reverb', 'delay', 'color'].forEach(function (k) {
+    ['autotune', 'pitchshift', 'filter', 'eq', 'comp', 'reverb', 'delay', 'color'].forEach(function (k) {
       if (p[k]) {
         for (var prop in p[k]) st[k][prop] = p[k][prop];
       }
@@ -1755,6 +2082,23 @@
         if (ui.open && ui.els.bpmPill) ui.els.bpmPill.textContent = Math.round(getTempo()) + ' BPM';
       });
     }
+    ['key', 'scale'].forEach(function (elId) {
+      var kEl = document.getElementById(elId);
+      if (kEl && !kEl.__smfxKey) {
+        kEl.__smfxKey = true;
+        kEl.addEventListener('change', function () {
+          var L = lab();
+          var trs = L && typeof L.getTracks === 'function' ? L.getTracks() : [];
+          (trs || []).forEach(function (t) {
+            if (t && t.mfx && t.mfx.autotune && t.mfx.autotune.followKey) {
+              var r = liveRackFor(t);
+              if (r) applyRackState(r, t.mfx);
+            }
+          });
+          if (ui.open) refreshUi();
+        });
+      }
+    });
   }
 
   /* ======================== OFFLINE DSP VERIFICATION HELPER ======================== */
@@ -1826,7 +2170,7 @@
       var st = stateOf(owner, true);
       if (patch && typeof patch === 'object') {
         if (patch.bypass !== undefined) st.bypass = !!patch.bypass;
-        ['filter', 'eq', 'comp', 'reverb', 'delay', 'color'].forEach(function (k) {
+        ['autotune', 'pitchshift', 'filter', 'eq', 'comp', 'reverb', 'delay', 'color'].forEach(function (k) {
           if (patch[k] && typeof patch[k] === 'object') {
             for (var p in patch[k]) st[k][p] = patch[k][p];
           }
@@ -1841,6 +2185,8 @@
     applyPreset: applyPreset,
     resetTrack: resetTrack,
     seatButtons: function () { seatMixerButtons(); seatArrangerButtons(); updateAllStripBadges(); },
-    renderFilterTestSpectrum: renderFilterTestSpectrum
+    renderFilterTestSpectrum: renderFilterTestSpectrum,
+    renderAutoTuneTest: function (hz, cfg) { return PFX() ? PFX().renderAutoTuneTest(hz, cfg) : Promise.resolve(null); },
+    renderPitchShiftTest: function (hz, cfg) { return PFX() ? PFX().renderPitchShiftTest(hz, cfg) : Promise.resolve(null); }
   };
 })();

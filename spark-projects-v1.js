@@ -959,7 +959,7 @@
       '#sdHdr .projchip{cursor:pointer;min-height:44px;display:flex;flex-direction:column;justify-content:center;-webkit-user-select:none;user-select:none}',
 
       /* Modal Backdrop & Shell */
-      '#sprojModal{position:fixed;inset:0;z-index:10060;background:rgba(3,6,14,.82);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;-webkit-user-select:none;user-select:none}',
+      '#sprojModal{position:fixed;inset:0;z-index:2147483500;background:rgba(3,6,14,.82);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;-webkit-user-select:none;user-select:none}',
       'body #sprojModal.sproj-open,body.sd-on #sprojModal.sproj-open,#sprojModal.sproj-open{display:flex!important;visibility:visible!important;opacity:1!important}',
       '#sprojWin{width:min(1040px,100%);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;border-radius:18px;border:1.5px solid rgba(212,175,55,.5);background:radial-gradient(110% 75% at 12% 0%,rgba(57,213,232,.11),transparent 55%),radial-gradient(100% 70% at 92% 0%,rgba(212,175,55,.11),transparent 52%),linear-gradient(180deg,#0c1326 0%,#060a14 100%);box-shadow:0 28px 72px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.08);color:#e8f0ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden;box-sizing:border-box}',
       '#sprojWin *{box-sizing:border-box;-webkit-user-select:none;user-select:none}',

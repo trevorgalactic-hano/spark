@@ -1145,6 +1145,9 @@ function rgEnsureBar(){
     if(act==='dup'&&AG&&typeof AG.duplicateSelectedClip==='function'){
       AG.duplicateSelectedClip(); setTimeout(rgPlace,60); return;
     }
+    if(act==='loop'&&AG&&typeof AG.toggleSelectedClipLoop==='function'){
+      AG.toggleSelectedClipLoop(); setTimeout(rgPlace,60); return;
+    }
     rgDo(act==='dup'?'dup':'loop');
   });
   return rgBar;
@@ -1152,12 +1155,22 @@ function rgEnsureBar(){
 function rgArrangeVisible(){ try{ var l=document.querySelector('.lane'); return !!(l&&l.getClientRects().length); }catch(e){ return false; } }
 function rgPlace(){
   var bar=rgEnsureBar(), s=rgSel();
-  var el=s&&rgArrangeVisible()?rgClipEl(s):null;
+  /* HB-85: the options bar opens only on a double-click / double-tap of a clip, and closes when
+     the user clicks or taps back on the track (sparkArrangerTimelineV1 controls the flag). */
+  var tl=window.sparkArrangerTimelineV1;
+  var allowed=!tl||typeof tl.isOptionsOpen!=='function'||tl.isOptionsOpen();
+  var el=s&&allowed&&rgArrangeVisible()?rgClipEl(s):null;
   if(!el){ bar.hidden=true; rgSelKey=null; document.querySelectorAll('.clip.sp2-rsel').forEach(function(c){ c.classList.remove('sp2-rsel'); }); return; }
   document.querySelectorAll('.clip.sp2-rsel').forEach(function(c){ if(c!==el) c.classList.remove('sp2-rsel'); });
   el.classList.add('sp2-rsel');
   if(!el.getAttribute('data-spark-step')) el.setAttribute('data-spark-step','region-select');
   var mb=bar.querySelector('[data-rg="midi"]'); if(mb) mb.hidden=!!(s&&s.r&&s.r.kind==='audio');
+  try{
+    var lb=bar.querySelector('[data-rg="loop"]');
+    var agSel=window.sparkArrangerGridV1&&window.sparkArrangerGridV1.getSelectedClip?window.sparkArrangerGridV1.getSelectedClip():null;
+    var looped=!!(agSel&&agSel.clip&&agSel.clip.looped);
+    if(lb){ lb.setAttribute('aria-pressed',looped?'true':'false'); lb.classList.toggle('on',looped); lb.title=looped?'Loop is on: tap to turn off. Drag the right edge to extend the loop.':'Loop this clip: then drag its right edge to extend the loop'; }
+  }catch(e){}
   bar.hidden=false;
   var r=el.getBoundingClientRect(), bw=bar.offsetWidth||230, bh=bar.offsetHeight||48;
   var x=Math.max(6,Math.min(window.innerWidth-bw-6,r.left));

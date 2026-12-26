@@ -1107,6 +1107,12 @@
   }
   function openFromClipEl(c) {
     var now = Date.now(); if (now - lastOpenAt < 500) return true; lastOpenAt = now;
+    /* HB-85: double-click / double-tap a clip opens the floating clip options bar
+       (Edit MIDI | Duplicate | Loop | Delete). Edit MIDI on that bar opens this editor. */
+    var TL = window.sparkArrangerTimelineV1;
+    if (TL && typeof TL.openOptionsForClipEl === 'function') {
+      try { if (TL.openOptionsForClipEl(c)) return true; } catch (e) {}
+    }
     var rk = c.getAttribute('data-row'), cid = c.getAttribute('data-clip-id');
     return open(rk, cid, c);
   }

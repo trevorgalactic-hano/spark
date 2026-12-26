@@ -20,6 +20,8 @@
   if (window.sparkArrangerGridV1) return;
 
   var MIN_BARS = 32;
+  var MAX_BARS = 512; /* album-length songs: timeline can grow to 512 bars */
+  var GROW_BARS = 8;
   var MIN_CLIP_BEATS = 0.25;
   var UNDO_LIMIT = 40;
 
@@ -357,6 +359,30 @@
     return tr.sdClips;
   }
 
+  /* Notes a clip actually sounds: its own notes, repeated every loopLenBeats when the clip is looped. */
+  function clipSoundingNotes(c) {
+    var notes = Array.isArray(c.notes) ? c.notes : [];
+    if (!c.looped) return notes;
+    var L = Math.max(MIN_CLIP_BEATS, +c.loopLenBeats || c.durationBeats);
+    var out = [];
+    var reps = Math.min(4096, Math.ceil((c.durationBeats + 0.0001) / L) + 1);
+    for (var k = 0; k < reps; k++) {
+      var off = k * L;
+      if (off >= c.durationBeats - 1e-4) break;
+      for (var i = 0; i < notes.length; i++) {
+        var n = notes[i];
+        if (n.beat < -1e-4 || n.beat >= L - 1e-4) continue;
+        var b = n.beat + off;
+        if (b >= c.durationBeats - 1e-4) continue;
+        var cp = Object.assign({}, n);
+        cp.beat = round3(b);
+        if (cp.len && b + cp.len > c.durationBeats) cp.len = round3(Math.max(0.0625, c.durationBeats - b));
+        out.push(cp);
+      }
+    }
+    return out;
+  }
+
   function syncTrackFromClips(r) {
     if (!r || !r.tr) return;
     var tr = r.tr;
@@ -378,7 +404,7 @@
       if (isDrumGrid(tr, r.kind)) {
         drumKeys.forEach(function (k) { tr.drums[k] = new Array(16).fill(0); });
         clips.forEach(function (c) {
-          (c.notes || []).forEach(function (n) {
+          clipSoundingNotes(c).forEach(function (n) {
             if (n.beat < 0 || n.beat >= c.durationBeats - 1e-4) return;
             var absStep = Math.round((c.startBeat + n.beat) * 4);
             if (n.row && tr.drums[n.row] && absStep >= 0 && absStep < 16) tr.drums[n.row][absStep] = 1;
@@ -387,7 +413,7 @@
       } else {
         drumKeys.forEach(function (k) { tr.drums[k] = []; });
         clips.forEach(function (c) {
-          (c.notes || []).forEach(function (n) {
+          clipSoundingNotes(c).forEach(function (n) {
             if (n.beat < 0 || n.beat >= c.durationBeats - 1e-4) return;
             var absStep = Math.round((c.startBeat + n.beat) * 4);
             if (n.row && tr.drums[n.row] && tr.drums[n.row].indexOf(absStep) < 0) tr.drums[n.row].push(absStep);
@@ -397,7 +423,7 @@
     } else {
       var evs = [];
       clips.forEach(function (c) {
-        (c.notes || []).forEach(function (n) {
+        clipSoundingNotes(c).forEach(function (n) {
           if (n.beat < 0 || n.beat >= c.durationBeats - 1e-4) return;
           var absStep = Math.round((c.startBeat + n.beat) * 4);
           var lenSteps = Math.max(1, Math.round(Math.min(n.len || 0.25, c.durationBeats - n.beat) * 4));
@@ -418,9 +444,20 @@
     try { if (LAB() && LAB().saveProj) LAB().saveProj(); } catch (e) {}
   }
 
+  function storedTimelineBars() {
+    var v = STATE.timelineBars || 0;
+    if (!v) { try { v = +localStorage.getItem('sparkArrangerTimelineBarsV1') || 0; } catch (e) {} }
+    try {
+      var sd = SD();
+      var song = sd && sd.song && sd.song();
+      if (song && isFinite(+song.sdTimelineBars)) v = Math.max(v, +song.sdTimelineBars);
+    } catch (e) {}
+    return v;
+  }
+
   function computeTotalBars() {
     var m = getMeter();
-    var maxBeat = MIN_BARS * m.beatsPerBar;
+    var maxBeat = Math.max(MIN_BARS, Math.min(MAX_BARS, storedTimelineBars())) * m.beatsPerBar;
     rows().forEach(function (r) {
       ensureClips(r).forEach(function (c) {
         var end = (c.startBeat || 0) + (c.durationBeats || 0);
@@ -783,10 +820,16 @@
       clip.startBeat = sb;
       clip.durationBeats = db;
       clip.offsetBeat = Math.max(0, round3((clip.offsetBeat || 0) + delta));
+      /* Trim the start without moving the MIDI: notes stay locked to their song-timeline
+         beats (relative beat shifts by -delta). Notes before the new start are kept with a
+         negative beat (muted by playback/sync) so dragging the edge back out restores them. */
       if (Array.isArray(clip.notes)) {
         clip.notes = clip.notes.map(function (n) {
           return Object.assign({}, n, { beat: round3(n.beat - delta) });
-        }).filter(function (n) { return n.beat >= -1e-4 && n.beat < db - 1e-4; });
+        });
+      }
+      if (clip.looped && clip.loopLenBeats) {
+        clip.loopLenBeats = Math.max(MIN_CLIP_BEATS, round3(clip.loopLenBeats - delta));
       }
     } else {
       clip.durationBeats = db;
@@ -796,6 +839,246 @@
     STATE.selectedClipId = clip.id;
     selectLayer(STATE.selectedRowKey, { keepClip: true });
     return true;
+  }
+
+  /* Loop a clip: the clip keeps its own notes as one loop cycle (loopLenBeats) and repeats
+     them across its duration. Turning Loop off keeps the current length; the repeats become
+     ordinary notes only if... no: turning off simply stops repeating (the clip keeps its notes). */
+  function setClipLoop(r, clipId, on) {
+    var clip = findClip(r, clipId);
+    if (!clip || clip.kind === 'audio') return false;
+    on = !!on;
+    if (!!clip.looped === on) return true;
+    pushUndo(on ? 'Loop clip' : 'Unloop clip');
+    if (on) {
+      clip.looped = true;
+      if (!(clip.loopLenBeats > 0)) clip.loopLenBeats = clip.durationBeats;
+    } else {
+      clip.looped = false;
+    }
+    syncTrackFromClips(r);
+    STATE.selectedRowKey = rowKey(r);
+    STATE.selectedClipId = clip.id;
+    selectLayer(STATE.selectedRowKey, { keepClip: true });
+    return true;
+  }
+
+  function toggleSelectedClipLoop() {
+    var sel = getSelectedClip();
+    if (!sel) { toast('Select a clip to loop.'); return false; }
+    if (sel.clip.kind === 'audio') { toast('Loop works on MIDI clips.'); return false; }
+    var on = !sel.clip.looped;
+    setClipLoop(sel.row, sel.clip.id, on);
+    toast(on ? '🔁 Loop on: drag the right edge to extend the loop as far as you want.' : '🔁 Loop off.');
+    return on;
+  }
+
+  /* Offline render of the Arranger timeline (clips, loops, trims) for the full timeline length. */
+  function encodeWav24(buf) {
+    var ch = buf.numberOfChannels, len = buf.length, sr = buf.sampleRate;
+    var bps = 3, dataLen = len * ch * bps;
+    var ab = new ArrayBuffer(44 + dataLen), v = new DataView(ab);
+    function ws(o, str) { for (var i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); }
+    ws(0, 'RIFF'); v.setUint32(4, 36 + dataLen, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr * ch * bps, true); v.setUint16(32, ch * bps, true); v.setUint16(34, 24, true);
+    ws(36, 'data'); v.setUint32(40, dataLen, true);
+    var data = [];
+    for (var c = 0; c < ch; c++) data.push(buf.getChannelData(c));
+    var o = 44;
+    for (var i = 0; i < len; i++) {
+      for (var k = 0; k < ch; k++) {
+        var x = Math.max(-1, Math.min(1, data[k][i]));
+        var q = Math.round(x * 8388607);
+        v.setUint8(o, q & 255); v.setUint8(o + 1, (q >> 8) & 255); v.setUint8(o + 2, (q >> 16) & 255);
+        o += 3;
+      }
+    }
+    return new Blob([ab], { type: 'audio/wav' });
+  }
+
+  function renderTimelineBuffer() {
+    var m = getMeter();
+    var bars = computeTotalBars();
+    var beats = bars * m.beatsPerBar;
+    var bSec = beatSec();
+    var dur = beats * bSec + 0.6;
+    var sr = 44100;
+    var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!OAC) return Promise.reject(new Error('offline audio unavailable'));
+    var off = new OAC(2, Math.ceil(dur * sr), sr);
+    STATE.offlineCtx = off;
+    STATE.activeAudioSources = STATE.activeAudioSources || [];
+    try { schedulePlaybackWindow(0, beats, 0.02, bSec); }
+    finally { STATE.offlineCtx = null; }
+    return off.startRendering().then(function (buf) { return { buffer: buf, bars: bars, seconds: dur }; });
+  }
+
+  function exportTimelineWav() {
+    return renderTimelineBuffer().then(function (res) {
+      var blob = encodeWav24(res.buffer);
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'spark-full-production.wav';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      toast('⬇ Saved ' + res.bars + '-bar arrangement as 24-bit WAV.');
+      return res;
+    });
+  }
+
+  function installTimelineExport() {
+    if (document.__sdgExportWired) return;
+    document.__sdgExportWired = true;
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest && e.target.closest('#sdExport');
+      if (!b) return;
+      var sd = SD();
+      var hasProd = false;
+      try { hasProd = !!(sd && sd.hasProd && sd.hasProd()); } catch (x) {}
+      if (hasProd) {
+        /* production export uses SONG.totalSteps: keep it at least the timeline length */
+        syncSongSteps();
+        try {
+          var song = sd.song && sd.song();
+          if (song) {
+            var need = Math.ceil(computeTotalBars() * getMeter().beatsPerBar * 4);
+            if ((song.totalSteps || 0) < need) song.totalSteps = need;
+          }
+        } catch (x) {}
+        return;
+      }
+      var any = rows().some(function (r) { return ensureClips(r).length > 0; });
+      if (!any) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      toast('Rendering the ' + computeTotalBars() + '-bar arrangement to a 24-bit .WAV…');
+      exportTimelineWav().catch(function () { toast('Could not render the arrangement WAV.'); });
+    }, true);
+  }
+
+  /* ======================== AUTO-EXPANDING TIMELINE ======================== */
+  function saveTimelineBars() {
+    try {
+      var sd = SD();
+      var song = sd && sd.song && sd.song();
+      if (song) song.sdTimelineBars = STATE.timelineBars || 0;
+      if (LAB() && LAB().saveProj) LAB().saveProj();
+    } catch (e) {}
+    try { localStorage.setItem('sparkArrangerTimelineBarsV1', String(STATE.timelineBars || 0)); } catch (e) {}
+  }
+
+  function syncSongSteps() {
+    try {
+      var sd = SD();
+      var song = sd && sd.song && sd.song();
+      if (song) {
+        var need = Math.ceil(computeTotalBars() * getMeter().beatsPerBar * 4);
+        if ((song.totalSteps || 0) < need) song.totalSteps = need;
+      }
+    } catch (e) {}
+  }
+
+  /* Grow the timeline to at least `bars`. During a drag the DOM is widened in place so the
+     dragged clip element (and pointer capture) survives; otherwise the Arranger re-renders. */
+  function ensureTimelineBars(bars, opts) {
+    opts = opts || {};
+    var cur = computeTotalBars();
+    bars = Math.min(MAX_BARS, Math.ceil(bars));
+    if (bars <= cur) return cur;
+    STATE.timelineBars = Math.max(STATE.timelineBars || 0, bars);
+    saveTimelineBars();
+    syncSongSteps();
+    var sd = SD();
+    if (opts.live || activeDrag) widenTimelineDOM();
+    else if (sd && typeof sd.renderArrange === 'function') sd.renderArrange();
+    return computeTotalBars();
+  }
+
+  function growTimeline(step, opts) {
+    return ensureTimelineBars(computeTotalBars() + (step || GROW_BARS), opts);
+  }
+
+  function widenTimelineDOM() {
+    var sd = SD();
+    if (!sd) return;
+    var m = getMeter();
+    var nb = computeTotalBars();
+    var ppb = sd.ppb || (isPhone() ? 60 : 72);
+    var W = nb * ppb;
+    var ru = $('sdRuler');
+    if (ru) {
+      var have = ru.querySelectorAll('.bar').length;
+      var anchor = ru.querySelector('.loopbg');
+      for (var b = have; b < nb; b++) {
+        var d = document.createElement('div');
+        d.className = 'bar';
+        d.setAttribute('data-bar', String(b + 1));
+        d.setAttribute('data-meter', m.label);
+        d.style.left = (b * ppb) + 'px';
+        d.style.width = ppb + 'px';
+        var ticks = '';
+        if (ppb >= 34) {
+          for (var k = 1; k < m.ticksPerBar; k++) {
+            ticks += '<i class="tk' + (k === m.accentTick ? ' accent' : '') + '" style="left:' + ((k * ppb) / m.ticksPerBar).toFixed(2) + 'px"></i>';
+          }
+        }
+        d.innerHTML = '<b>' + (b + 1) + '</b>' + ticks;
+        if (anchor) ru.insertBefore(d, anchor); else ru.appendChild(d);
+      }
+      ru.style.width = W + 'px';
+    }
+    document.querySelectorAll('#sdArr .lane').forEach(function (ln) { ln.style.width = W + 'px'; });
+    var lanes = $('sdLanes'); if (lanes) lanes.style.width = W + 'px';
+    var inner = $('sdArrInner'); if (inner && isPhone()) inner.style.width = W + 'px';
+  }
+
+  function timelineScroller() {
+    if (isPhone()) return $('sdArr');
+    return $('sdLanesScroll') || $('sdArr');
+  }
+
+  var expandCheckQueued = false;
+  function checkScrollExpand() {
+    var sc = timelineScroller();
+    if (!sc || !sc.getClientRects().length) return;
+    if (sc.scrollWidth <= sc.clientWidth + 2) return;
+    var sd = SD();
+    var ppb = (sd && sd.ppb) || 72;
+    if (sc.scrollLeft + sc.clientWidth >= sc.scrollWidth - ppb * 2) {
+      var before = sc.scrollLeft;
+      if (computeTotalBars() < MAX_BARS) {
+        growTimeline(GROW_BARS);
+        /* keep the scroll position exactly where the user left it */
+        if (Math.abs(sc.scrollLeft - before) > 0.5) sc.scrollLeft = before;
+      }
+    }
+  }
+  function queueScrollExpand() {
+    if (expandCheckQueued) return;
+    expandCheckQueued = true;
+    requestAnimationFrame(function () { expandCheckQueued = false; checkScrollExpand(); });
+  }
+
+  function installTimelineAutoExpand() {
+    ['sdLanesScroll', 'sdArr'].forEach(function (id) {
+      var el = $(id);
+      if (el && !el.__sdgExpandWired) {
+        el.__sdgExpandWired = true;
+        el.addEventListener('scroll', queueScrollExpand, { passive: true });
+      }
+    });
+  }
+
+  /* While dragging a clip / edge / playhead near the right end, keep adding bars. */
+  function expandIfNearEndBeat(endBeat) {
+    var m = getMeter();
+    var total = computeTotalBars();
+    if (total >= MAX_BARS) return;
+    if (endBeat >= (total - 2) * m.beatsPerBar) {
+      ensureTimelineBars(Math.max(total + GROW_BARS, Math.ceil(endBeat / m.beatsPerBar) + 4), { live: true });
+    }
   }
 
   function splitClipAt(r, clipId, atBeat) {
@@ -1009,7 +1292,7 @@
 
   function schedulePlaybackWindow(b0, b1, t0, bSec) {
     var br = BRIDGE();
-    var ctx = (br && br.context && br.context()) || (LAB() && LAB().ac && LAB().ac());
+    var ctx = STATE.offlineCtx || (br && br.context && br.context()) || (LAB() && LAB().ac && LAB().ac());
     if (!ctx) return;
     var sd = SD();
     var rs = rows();
@@ -1053,7 +1336,7 @@
               var g = ctx.createGain();
               g.gain.value = vol;
               src.connect(g);
-              var dest = (br && br.masterIn && br.masterIn()) || ctx.destination;
+              var dest = STATE.offlineCtx ? ctx.destination : ((br && br.masterIn && br.masterIn()) || ctx.destination);
               g.connect(dest);
               var when = t0 + (c.startBeat - b0) * bSec;
               var offsetSec = Math.max(0, (c.offsetBeat || 0) * bSec);
@@ -1073,8 +1356,8 @@
       if (!br) return;
       var dest = null;
       try {
-        var ch = br.ensureChain && br.ensureChain(r.tr);
-        dest = (ch && ch.input) || (br.masterIn && br.masterIn()) || ctx.destination;
+        var ch = !STATE.offlineCtx && br.ensureChain && br.ensureChain(r.tr);
+        dest = STATE.offlineCtx ? ctx.destination : ((ch && ch.input) || (br.masterIn && br.masterIn()) || ctx.destination);
       } catch (e) { dest = ctx.destination; }
 
       var stepDur = bSec / 4;
@@ -1083,7 +1366,7 @@
         var cEnd = c.startBeat + c.durationBeats;
         if (cEnd <= b0 || cStart >= b1) return;
         br.withVoice(ctx, dest, function () {
-          (c.notes || []).forEach(function (n) {
+          clipSoundingNotes(c).forEach(function (n) {
             var nb = cStart + n.beat;
             if (nb < cStart - 1e-5 || nb >= cEnd - 1e-5) return;
             if (nb >= b0 && nb < b1) {
@@ -1231,6 +1514,15 @@
       '}',
       '#sdApp .clip .sdg-h.l{left:0;justify-content:flex-start;padding-left:4px}',
       '#sdApp .clip .sdg-h.r{right:0;justify-content:flex-end;padding-right:4px}',
+      '/* HB-85: bigger, clearly grabbable trim handles (extend slightly outside the clip edge) */',
+      '#sdApp .clip .sdg-h{width:26px;cursor:ew-resize}',
+      '#sdApp .clip .sdg-h.l{left:-6px;padding-left:8px}',
+      '#sdApp .clip .sdg-h.r{right:-6px;padding-right:8px}',
+      '@media (max-width:900px){#sdApp .clip .sdg-h{width:30px}#sdApp .clip .sdg-h.l{left:-8px;padding-left:10px}#sdApp .clip .sdg-h.r{right:-8px;padding-right:10px}}',
+      '#sdApp .clip .sdg-h::after{height:62%;min-height:22px}',
+      '#sdApp .clip.sdg-looped .sdg-h.r::after{background:#FFD166;width:4px;box-shadow:0 0 6px rgba(255,209,102,.8)}',
+      '#sdApp .clip.sdg-looped{box-shadow:inset 0 0 0 1px rgba(255,209,102,.45)}',
+      '#sdApp .clip.sdg-looped .lab::before{content:"🔁";font-size:10px;margin-right:3px;flex:none}',
       '#sdApp .clip .sdg-h::after{',
       '  content:"";width:3px;height:52%;border-radius:2px;background:rgba(255,255,255,.55);',
       '  box-shadow:0 0 4px rgba(0,0,0,.6);',
@@ -1488,9 +1780,25 @@
       return;
     }
 
-    var notes = clip.notes || [];
-    if (!notes.length) return;
+    var notes = clipSoundingNotes(clip);
     var ppb = w / Math.max(MIN_CLIP_BEATS, clip.durationBeats);
+    function drawLoopNotches() {
+      if (!clip.looped) return;
+      var L = Math.max(MIN_CLIP_BEATS, +clip.loopLenBeats || clip.durationBeats);
+      g.save();
+      for (var k = 1; k * L < clip.durationBeats - 1e-4 && k < 2048; k++) {
+        var nx = Math.round(k * L * ppb) + 0.5;
+        g.strokeStyle = 'rgba(255,255,255,.55)';
+        g.lineWidth = 1;
+        g.setLineDash([3, 3]);
+        g.beginPath(); g.moveTo(nx, 2); g.lineTo(nx, h - 2); g.stroke();
+        g.setLineDash([]);
+        g.fillStyle = 'rgba(255,255,255,.75)';
+        g.beginPath(); g.moveTo(nx - 4, 2); g.lineTo(nx + 4, 2); g.lineTo(nx, 7); g.closePath(); g.fill();
+      }
+      g.restore();
+    }
+    if (!notes.length) { drawLoopNotches(); return; }
     var topPad = 19, botPad = 4, availH = Math.max(10, h - topPad - botPad);
 
     if (r.tr && r.tr.role === 'drums') {
@@ -1519,6 +1827,7 @@
         g.fillRect(x, y, ww, 3.5);
       });
     }
+    drawLoopNotches();
   }
 
   function renderMetricRuler() {
@@ -1553,11 +1862,12 @@
       var w = Math.max(16, beatToPx(c.durationBeats));
       var sel = (STATE.selectedClipId === c.id && STATE.selectedRowKey === rk);
       var lenBadge = formatLengthBadge(c.durationBeats);
-      return '<div class="clip' + (sel ? ' sel' : '') + (c.kind === 'audio' ? ' audio-clip' : ' midi-clip') + '"' +
+      return '<div class="clip' + (sel ? ' sel' : '') + (c.kind === 'audio' ? ' audio-clip' : ' midi-clip') + (c.looped ? ' sdg-looped' : '') + '"' +
         ' data-row="' + rk + '"' +
         ' data-clip-id="' + esc(c.id) + '"' +
         ' data-start-beat="' + c.startBeat + '"' +
         ' data-dur-beats="' + c.durationBeats + '"' +
+        (c.looped ? ' data-looped="1" data-loop-len="' + (c.loopLenBeats || c.durationBeats) + '"' : '') +
         ' data-a="' + round3(c.startBeat * 4) + '"' +
         ' data-b="' + round3((c.startBeat + c.durationBeats) * 4) + '"' +
         ' style="left:' + x.toFixed(2) + 'px;width:' + w.toFixed(2) + 'px;--tc:' + r.color + ';--tc2:' + r.color + ';--cc-edge:' + hexA(r.color, 0.72) + ';--cc-bg1:' + hexA(r.color, 0.28) + ';--cc-bg2:' + hexA(r.color, 0.12) + '"' +
@@ -1565,7 +1875,7 @@
         '<canvas class="cc" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>' +
         '<div class="lab"><span>' + esc(c.name) + '</span><span class="sdg-len">' + esc(lenBadge) + '</span></div>' +
         '<span class="sdg-h l" data-edge="l" aria-label="Resize clip start" title="Drag to resize start"></span>' +
-        '<span class="sdg-h r" data-edge="r" aria-label="Resize clip end" title="Drag to resize length"></span>' +
+        '<span class="sdg-h r" data-edge="r" aria-label="' + (c.looped ? 'Drag to extend or shorten the loop' : 'Resize clip end') + '" title="' + (c.looped ? 'Drag to extend or shorten the loop' : 'Drag to resize length') + '"></span>' +
         '</div>';
     }).join('');
   }
@@ -1593,6 +1903,40 @@
     var rect = laneEl.getBoundingClientRect();
     return Math.max(0, pxToBeat(clientX - rect.left));
   }
+
+  /* While dragging a clip or its right edge near the right edge of the view, scroll the
+     timeline along and keep adding bars so loops can be dragged as far as needed. */
+  var edgeScrollTimer = null;
+  function stopEdgeAutoScroll() {
+    if (edgeScrollTimer) { clearInterval(edgeScrollTimer); edgeScrollTimer = null; }
+  }
+  function edgeAutoScrollTick() {
+    var d = activeDrag;
+    if (!d || !d.moved) { stopEdgeAutoScroll(); return; }
+    var sc = timelineScroller();
+    if (!sc) return;
+    var rect = sc.getBoundingClientRect();
+    var right = Math.min(rect.right, window.innerWidth);
+    if (d.lastX < right - 44) { stopEdgeAutoScroll(); return; }
+    var before = sc.scrollLeft;
+    if (computeTotalBars() < MAX_BARS && before + sc.clientWidth >= sc.scrollWidth - ((SD() && SD().ppb) || 72) * 3) {
+      growTimeline(GROW_BARS, { live: true });
+    }
+    sc.scrollLeft = before + 14;
+    if (sc.scrollLeft === before) return;
+    /* re-apply the drag at the same pointer position with the new scroll offset */
+    applyDragAt(d);
+  }
+  function edgeAutoScroll(d) {
+    var sc = timelineScroller();
+    if (!sc) return;
+    var rect = sc.getBoundingClientRect();
+    var right = Math.min(rect.right, window.innerWidth);
+    if (d.moved && d.lastX >= right - 44) {
+      if (!edgeScrollTimer) edgeScrollTimer = setInterval(edgeAutoScrollTick, 40);
+    } else stopEdgeAutoScroll();
+  }
+  var applyDragAt = function () {};
 
   function installArrangerPointerHandlers() {
     var arr = $('sdArr');
@@ -1637,6 +1981,7 @@
           var rawB = pxToBeat(e.clientX - rect.left);
           var snappedB = snapBeat(rawB, 'round');
           STATE.cursorBeat = snappedB;
+          expandIfNearEndBeat(snappedB);
           if (STATE.playing) {
             stopContinuousPlayback();
             startContinuousPlayback(snappedB);
@@ -1703,7 +2048,10 @@
           curDur: clip.durationBeats,
           targetRow: r,
           moved: false,
-          pointerId: e.pointerId
+          pointerId: e.pointerId,
+          scroll0: (timelineScroller() || { scrollLeft: 0 }).scrollLeft,
+          lastX: e.clientX,
+          lastY: e.clientY
         };
         try { (handle || clipEl).setPointerCapture(e.pointerId); } catch (err) {}
         return;
@@ -1723,7 +2071,7 @@
       }
     }, true);
 
-    window.addEventListener('pointermove', function (e) {
+    var onDragPointerMove = function (e) {
       if (!activeDrag) return;
       var d = activeDrag;
       var dx = e.clientX - d.x0;
@@ -1734,7 +2082,11 @@
       }
       if (!d.moved) return;
 
-      var dBeats = dx / pxPerBeat();
+      d.lastX = e.clientX;
+      d.lastY = e.clientY;
+      var scNow = timelineScroller();
+      var dBeats = (dx + (scNow ? scNow.scrollLeft - (d.scroll0 || 0) : 0)) / pxPerBeat();
+      edgeAutoScroll(d);
       if (d.mode === 'move') {
         var nextStart = Math.max(0, snapBeat(d.origStart + dBeats, 'round'));
         d.curStart = nextStart;
@@ -1748,6 +2100,7 @@
           }
         }
         showDragTip(e.clientX, e.clientY, 'Start: ' + formatPosBBT(nextStart).replace(/<[^>]+>/g, '') + ' · ' + formatLengthBadge(d.origDur));
+        expandIfNearEndBeat(nextStart + d.origDur);
       } else if (d.mode === 'resize-r') {
         var rawEnd = d.origStart + d.origDur + dBeats;
         var snappedEnd = snapBeat(rawEnd, 'round');
@@ -1759,7 +2112,8 @@
         d.clipEl.style.width = Math.max(16, beatToPx(nextDur)).toFixed(2) + 'px';
         var lenEl = d.clipEl.querySelector('.sdg-len');
         if (lenEl) lenEl.textContent = formatLengthBadge(nextDur);
-        showDragTip(e.clientX, e.clientY, 'Length: ' + formatLengthBadge(nextDur));
+        showDragTip(e.clientX, e.clientY, (d.clip.looped ? 'Loop length: ' : 'Length: ') + formatLengthBadge(nextDur));
+        expandIfNearEndBeat(d.origStart + nextDur);
       } else if (d.mode === 'resize-l') {
         var origEnd = d.origStart + d.origDur;
         var rawStart = Math.max(0, d.origStart + dBeats);
@@ -1777,12 +2131,15 @@
         if (lenEl2) lenEl2.textContent = formatLengthBadge(nextDur2);
         showDragTip(e.clientX, e.clientY, 'Start: ' + formatPosBBT(snappedStart).replace(/<[^>]+>/g, '') + ' · ' + formatLengthBadge(nextDur2));
       }
-    }, true);
+    };
+    window.addEventListener('pointermove', onDragPointerMove, true);
+    applyDragAt = function (d) { onDragPointerMove({ clientX: d.lastX, clientY: d.lastY }); };
 
     function finishDrag() {
       if (!activeDrag) return;
       var d = activeDrag;
       activeDrag = null;
+      stopEdgeAutoScroll();
       hideDragTip();
       d.clipEl.classList.remove('sdg-dragging');
       if (!d.moved) return;
@@ -2076,6 +2433,8 @@
     if (legacySec && legacySec.parentNode) legacySec.parentNode.removeChild(legacySec);
 
     mountToolbars();
+    installTimelineAutoExpand();
+    installTimelineExport();
     installArrangerPointerHandlers();
 
     var initialRows = rows();
@@ -2129,6 +2488,23 @@
     createClip: createClip,
     moveClipTo: moveClipTo,
     resizeClip: resizeClip,
+    selectClip: function (rk, cid) {
+      var r = findRow(rk);
+      if (!r || !findClip(r, cid)) return false;
+      STATE.selectedRowKey = rk;
+      STATE.selectedClipId = cid;
+      selectLayer(rk, { keepClip: true, silent: true });
+      document.querySelectorAll('#sdArr .clip.sel').forEach(function (c) { c.classList.remove('sel'); });
+      var el = document.querySelector('#sdArr .clip[data-row="' + rk + '"][data-clip-id="' + cid + '"]');
+      if (el) el.classList.add('sel');
+      return true;
+    },
+    setClipLoop: setClipLoop,
+    toggleSelectedClipLoop: toggleSelectedClipLoop,
+    ensureTimelineBars: ensureTimelineBars,
+    growTimeline: growTimeline,
+    renderTimelineBuffer: renderTimelineBuffer,
+    maxBars: MAX_BARS,
     splitClipAt: splitClipAt,
     duplicateSelectedClip: duplicateSelectedClip,
     deleteSelectedClip: deleteSelectedClip,

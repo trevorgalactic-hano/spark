@@ -1,0 +1,26 @@
+/* Spark Professional — no numbered 5-step bar (Dec 25, 2026)
+   Trevor: "I don't think we need the 5 steps up top it should just work".
+   The guided 1 Start / 2 Play chords / 3 Record / 4 Arrange / 5 Export bar (#sp2Steps)
+   and its step card (#sp2Panel) are removed on Desktop and iPhone. The element stays in
+   the DOM (hidden) so every module that queries #sp2Steps keeps working. */
+#sp2Steps,
+#sp2Panel { display: none !important; }
+#sp2More [data-more="guide"] { display: none !important; }
+
+/* Desktop: the first grid row of #sdMain was reserved (54px) for the step bar.
+   Collapse it to 0 so the Arranger toolbar and Arranger move up with no blank gap. */
+@media (min-width: 901px) {
+  body.sp2-on #sdMain#sdMain,
+  body.sp2-on.ssp-dock-collapsed #sdMain#sdMain,
+  body.saw-on #sdMain#sdMain,
+  body.saw-on.ssp-dock-collapsed #sdMain#sdMain,
+  body.sp2-simple #sdMain#sdMain {
+    grid-template-rows: 0px auto minmax(0, 1fr) 0px !important;
+  }
+  body.swm-mixer-open #sdMain#sdMain,
+  body.swm-mixer-open.ssp-dock-collapsed #sdMain#sdMain,
+  body.saw-on.swm-mixer-open #sdMain#sdMain,
+  body.saw-on.ssp-dock-collapsed.swm-mixer-open #sdMain#sdMain {
+    grid-template-rows: 0px auto minmax(0, 1fr) var(--swm-mixer-h, 240px) !important;
+  }
+}

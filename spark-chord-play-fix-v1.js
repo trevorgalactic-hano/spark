@@ -116,14 +116,45 @@
       o.__sparkChordWatched = true;
       new MutationObserver(function () { setTimeout(keepWheelAboveSheet, 30); setTimeout(keepWheelAboveSheet, 260); }).observe(o, { attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
     };
-    setInterval(function () { watch(); keepWheelAboveSheet(); }, 700);
+    setInterval(function () { watch(); keepWheelAboveSheet(); fitWheelAboveDesktopFooter(); }, 700);
     watch();
   }
+
+  /* Desktop: the later Edit Sound & FX button added a row above the Chord Player, which pushed the bottom of the
+     Circle of Fifths wheel (B, G flat) under the desktop status bar at 1366x768 and 1280x800. Scale the wheel down
+     just enough that its bottom edge sits above the status bar, and restore the natural size when it fits again. */
+  function clearDesktopFit(svg) {
+    if (svg && svg.classList.contains('spark-chord-desk-fit')) {
+      svg.classList.remove('spark-chord-desk-fit');
+      svg.style.removeProperty('--spark-chord-desk-fit-h');
+    }
+  }
+  function fitWheelAboveDesktopFooter() {
+    try {
+      var svg = wheelShowing();
+      if (!svg) return;
+      if (window.innerWidth <= 900) { clearDesktopFit(svg); return; }
+      clearDesktopFit(svg);
+      var footer = document.getElementById('sdStatus');
+      if (!footer || !footer.getClientRects().length) return;
+      var sr = svg.getBoundingClientRect(), fr = footer.getBoundingClientRect().top;
+      var over = sr.bottom + 8 - fr;
+      if (over <= 0) return;
+      var h = Math.floor(sr.height - over);
+      if (h < 240 || sr.top >= fr) return;
+      svg.style.setProperty('--spark-chord-desk-fit-h', h + 'px');
+      svg.classList.add('spark-chord-desk-fit');
+      F.deskFit = h;
+    } catch (e) {}
+  }
+  window.addEventListener('resize', function () { setTimeout(fitWheelAboveDesktopFooter, 60); });
+  setTimeout(fitWheelAboveDesktopFooter, 300);
 
   var css = '@media (min-width:901px){' +
     'html body #sdApp #sdChordHost #sp2ChordPlayer{max-width:100%;min-width:0;overflow-x:auto}' +
     'html body #sdApp #sdChordHost #sp2ChordPlayer .sp2-cvgrid{grid-template-columns:56px repeat(7,minmax(44px,1fr));width:100%;max-width:100%;box-sizing:border-box}' +
     'html body #sdApp #sdChordHost #sp2ChordPlayer .sp2-cvgrid .sp2-cvpad{min-width:0!important}' +
+    'html body #sdApp #sdChordGrid svg.spark-chord-desk-fit{max-height:var(--spark-chord-desk-fit-h)!important;height:var(--spark-chord-desk-fit-h)!important;width:auto!important}' +
     '}';
   function inject() {
     if (document.getElementById('sparkChordPlayFixCss')) return;

@@ -671,7 +671,7 @@
     if (bus.drive && bus.drive > 1) { var ws = ctx.createWaveShaper(); ws.curve = curve('bus', bus.drive); ws.oversample = '2x'; add(ws); var mk = ctx.createGain(); mk.gain.value = 1 / Math.pow(bus.drive, 0.35); add(mk); }
     if (bus.bits) {
       var bq = ctx.createWaveShaper(); bq.curve = bitsCurve(bus.bits); add(bq);
-      if (bus.hold && bus.hold > 1 && ctx.createScriptProcessor && !ctx.__sdkNoHold) {
+      if (bus.hold && bus.hold > 1 && !ctx.__sdkNoHold) {
         /* sample-rate reduction via a tiny averaging is not available offline reliably; use gentle lowpass instead */
         var srl = ctx.createBiquadFilter(); srl.type = 'lowpass'; srl.frequency.value = ctx.sampleRate / (2 * bus.hold) * 0.9; add(srl);
       }

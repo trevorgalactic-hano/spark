@@ -272,7 +272,7 @@
     var p = P();
     if (!p) { toast('My Songs is still loading. Please try again in a moment.'); return false; }
     var snap = null;
-    try { snap = p.saveActiveNow(); } catch (e) {}
+    try { snap = p.saveActiveNow({ forceDirty: true, pushNow: true }); } catch (e) {}
     toast(snap ? 'Saved “' + activeTitle() + '” to My Songs' : 'Could not save the song right now.');
     return !!snap;
   }

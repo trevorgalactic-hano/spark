@@ -179,7 +179,9 @@
     for (var i = 0; i < activeNodes.length; i++) {
       var item = activeNodes[i];
       if (!item || item.ended) continue;
-      if (audioCtx && item.startedAt && (now - item.startedAt) > 25) continue;
+      var cNow = (item.ctx && Number.isFinite(item.ctx.currentTime)) ? item.ctx.currentTime : now;
+      if (item.stopAt && cNow > item.stopAt + 0.05) { item.ended = true; continue; }
+      if (cNow && item.startedAt && (cNow - item.startedAt) > 25) { item.ended = true; continue; }
       out.push(item);
     }
     activeNodes = out;
@@ -221,16 +223,21 @@
           try {
             var origStart = node.start;
             var origStop = node.stop;
-            var rec = { node: node, ctx: ctx, startedAt: 0, ended: false };
-            node.start = function () {
-              rec.startedAt = ctx.currentTime || 0;
+            var rec = { node: node, ctx: ctx, startedAt: 0, stopAt: 0, ended: false };
+            node.start = function (when) {
+              rec.startedAt = (typeof when === 'number' && Number.isFinite(when)) ? when : (ctx.currentTime || 0);
               activeNodes.push(rec);
               enforcePolyphonyCap(ctx);
               return origStart.apply(node, arguments);
             };
             if (typeof origStop === 'function') {
-              node.stop = function () {
-                rec.ended = true;
+              node.stop = function (when) {
+                var cNow = ctx.currentTime || 0;
+                if (typeof when === 'number' && Number.isFinite(when) && when > cNow + 0.005) {
+                  rec.stopAt = when;
+                } else {
+                  rec.ended = true;
+                }
                 return origStop.apply(node, arguments);
               };
             }

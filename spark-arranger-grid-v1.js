@@ -1566,8 +1566,10 @@
     window.galaSparkPlaying = true;
     STATE.playBeat = Math.max(0, fromBeat != null ? fromBeat : STATE.cursorBeat);
     STATE.playNextBeat = STATE.playBeat;
-    STATE.playNextAudioT = ctx.currentTime + 0.05;
+    STATE.playNextAudioT = ctx.currentTime + 0.12;
     var lastAudioT = STATE.playNextAudioT;
+    var cachedLoopOn = false, cachedLoopStart = 0, cachedLoopEnd = computeTotalBars() * getMeter().beatsPerBar;
+    var lastHudMs = 0;
 
     var sd = SD();
     paintPlayButtons(true);
@@ -1581,11 +1583,12 @@
       var loopOn = !!(tp && tp.loop);
       var loopStart = loopOn ? Math.max(0, ((tp.loopA || 1) - 1) * m.beatsPerBar) : 0;
       var loopEnd = loopOn ? Math.max(loopStart + m.beatsPerBar, (tp.loopB || 4) * m.beatsPerBar) : computeTotalBars() * m.beatsPerBar;
+      cachedLoopOn = loopOn; cachedLoopStart = loopStart; cachedLoopEnd = loopEnd;
 
-      var lookAheadSec = 0.14;
+      var lookAheadSec = 0.22;
       var chunkBeats = 0.25;
       var guard = 0;
-      while (STATE.playNextAudioT < now + lookAheadSec && guard++ < 32) {
+      while (STATE.playNextAudioT < now + lookAheadSec && guard++ < 48) {
         var b0 = STATE.playNextBeat;
         var b1 = b0 + chunkBeats;
         if (loopOn && b1 > loopEnd) {
@@ -1603,30 +1606,42 @@
           }
         }
       }
-      var dt = Math.max(0, now - lastAudioT);
-      lastAudioT = now;
-      STATE.playBeat += dt / bSec;
-      if (loopOn && STATE.playBeat >= loopEnd) {
-        STATE.playBeat = loopStart + ((STATE.playBeat - loopStart) % Math.max(0.25, loopEnd - loopStart));
+      if (now > lastAudioT) {
+        var dt = now - lastAudioT;
+        lastAudioT = now;
+        STATE.playBeat += dt / bSec;
+        if (loopOn && STATE.playBeat >= loopEnd) {
+          STATE.playBeat = loopStart + ((STATE.playBeat - loopStart) % Math.max(0.25, loopEnd - loopStart));
+        }
       }
       window.galaSparkSongStep = STATE.playBeat * 4;
       window.galaSparkStep = (STATE.playBeat * 4) % 16;
     }
 
-    function frame() {
+    function frame(rafTs) {
       if (!STATE.playing) return;
-      var posHtml = formatPosBBT(STATE.playBeat);
-      ['sdPosBig', 'sdPosBigP'].forEach(function (id) { var e = $(id); if (e && e.innerHTML !== posHtml) e.innerHTML = posHtml; });
-      var secs = STATE.playBeat * beatSec();
-      var mins = Math.floor(secs / 60);
-      var remS = (secs % 60).toFixed(3).padStart(6, '0');
-      var tStr = String(mins).padStart(2, '0') + ':' + remS;
-      ['sdTime', 'sdTimeP'].forEach(function (id) { var e = $(id); if (!e) return; var tn = e.firstChild; if (tn && tn.nodeType === 3 && !tn.nextSibling) { if (tn.nodeValue !== tStr) tn.nodeValue = tStr; } else if (e.textContent !== tStr) e.textContent = tStr; });
-      if (sd && typeof sd.movePlayhead === 'function') sd.movePlayhead(STATE.playBeat * 4);
+      var bSec = beatSec();
+      var now = ctx.currentTime;
+      var liveBeat = STATE.playBeat + (now > lastAudioT ? (now - lastAudioT) / bSec : 0);
+      if (cachedLoopOn && liveBeat >= cachedLoopEnd) {
+        liveBeat = cachedLoopStart + ((liveBeat - cachedLoopStart) % Math.max(0.25, cachedLoopEnd - cachedLoopStart));
+      }
+      if (sd && typeof sd.movePlayhead === 'function') sd.movePlayhead(liveBeat * 4);
+      // Throttle HUD text writes to ~15fps to avoid layout/DOM churn while keeping playhead silky 60fps
+      if (!lastHudMs || (rafTs - lastHudMs) >= 64) {
+        lastHudMs = rafTs;
+        var posHtml = formatPosBBT(liveBeat);
+        ['sdPosBig', 'sdPosBigP'].forEach(function (id) { var e = $(id); if (e && e.innerHTML !== posHtml) e.innerHTML = posHtml; });
+        var secs = liveBeat * bSec;
+        var mins = Math.floor(secs / 60);
+        var remS = (secs % 60).toFixed(3).padStart(6, '0');
+        var tStr = String(mins).padStart(2, '0') + ':' + remS;
+        ['sdTime', 'sdTimeP'].forEach(function (id) { var e = $(id); if (!e) return; var tn = e.firstChild; if (tn && tn.nodeType === 3 && !tn.nextSibling) { if (tn.nodeValue !== tStr) tn.nodeValue = tStr; } else if (e.textContent !== tStr) e.textContent = tStr; });
+      }
       STATE.playRaf = requestAnimationFrame(frame);
     }
 
-    STATE.playTimer = setInterval(pump, 25);
+    STATE.playTimer = setInterval(pump, 35);
     pump();
     STATE.playRaf = requestAnimationFrame(frame);
     return true;
@@ -2445,10 +2460,13 @@
     sd.movePlayhead = function (steps) {
       var beat = (steps || 0) * 0.25;
       var x = beatToPx(beat);
-      var ph = $('sdPlayhead'); if (ph) ph.style.transform = 'translateX(' + x.toFixed(2) + 'px)';
+      var xt = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
+      var ph = $('sdPlayhead'); if (ph && ph.__sspT !== xt) { ph.__sspT = xt; ph.style.transform = xt; }
       var p = $('sdPhead'); if (p) { if (p.style.left !== '0px') p.style.left = '0px'; var pt = 'translate3d(' + (x - 8).toFixed(2) + 'px,0,0)'; if (p.__sspT !== pt) { p.__sspT = pt; p.style.transform = pt; } }
-      var xs = 'translateX(' + x.toFixed(2) + 'px)';
-      if (sd.app) sd.app.querySelectorAll('.phc').forEach(function (e) { if (e.__sspT !== xs) { e.__sspT = xs; e.style.transform = xs; } });
+      if (sd.app) {
+        var phcs = sd.app.getElementsByClassName('phc');
+        for (var i = 0; i < phcs.length; i++) { var e = phcs[i]; if (e.__sspT !== xt) { e.__sspT = xt; e.style.transform = xt; } }
+      }
     };
 
     sd.renderArrange = function () {

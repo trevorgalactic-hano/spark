@@ -58,6 +58,7 @@
     switching: false,
     switchGuard: false,
     switchGuardTimer: null,
+    memSnapshots: {},
     initialized: false
   };
 
@@ -116,25 +117,90 @@
   }
 
   function loadProjectData(id) {
+    if (!id) return null;
+    if (state.memSnapshots && state.memSnapshots[id]) {
+      return clone(state.memSnapshots[id]) || state.memSnapshots[id];
+    }
     try {
       var raw = localStorage.getItem(DATA_PREFIX + id);
-      return raw ? JSON.parse(raw) : null;
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (parsed && state.memSnapshots) state.memSnapshots[id] = clone(parsed) || parsed;
+      return parsed;
     } catch (e) { return null; }
   }
 
-  /* HB-116: every stored song is an independent deep-cloned snapshot keyed strictly by its own id. */
-  function saveProjectData(id, snap) {
+  function evictOldSyncedFromStorage(keepId) {
     try {
-      if (!id || !snap) return false;
-      var copy = clone(snap) || snap;
-      copy.id = id;
-      localStorage.setItem(DATA_PREFIX + id, JSON.stringify(copy));
-      return true;
-    } catch (e) { return false; }
+      var candidates = state.projects
+        .filter(function (m) { return m && m.id && m.id !== keepId && m.id !== state.activeId && m.cloudSynced && !m.dirty; })
+        .sort(function (a, b) { return (a.updatedAt || 0) - (b.updatedAt || 0); });
+      for (var i = 0; i < candidates.length; i++) {
+        var cid = candidates[i].id;
+        if (localStorage.getItem(DATA_PREFIX + cid) != null) {
+          localStorage.removeItem(DATA_PREFIX + cid);
+          return true;
+        }
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  /* HB-116/HB-120: every stored song is an independent deep-cloned snapshot keyed strictly by its own id.
+     Always update memSnapshots immediately so syncNow/displayBars never read a stale 32-bar copy if localStorage hits quota. */
+  function saveProjectData(id, snap) {
+    if (!id || !snap) return false;
+    var copy = clone(snap) || snap;
+    copy.id = id;
+    if (state.memSnapshots) state.memSnapshots[id] = copy;
+    var json = '';
+    try { json = JSON.stringify(copy); } catch (e) { return false; }
+    for (var attempt = 0; attempt < 8; attempt++) {
+      try {
+        localStorage.setItem(DATA_PREFIX + id, json);
+        return true;
+      } catch (e) {
+        if (!evictOldSyncedFromStorage(id)) break;
+      }
+    }
+    return false;
   }
 
   function removeProjectData(id) {
+    if (state.memSnapshots && id) delete state.memSnapshots[id];
     try { localStorage.removeItem(DATA_PREFIX + id); } catch (e) {}
+  }
+
+  /* Detect whether a snapshot contains real composed/edited musical content vs an empty default shell */
+  function hasMusicalContent(snap) {
+    if (!snap) return false;
+    var lists = [];
+    if (Array.isArray(snap.tracks)) lists.push(snap.tracks);
+    if (snap.prod && Array.isArray(snap.prod.tracks)) lists.push(snap.prod.tracks);
+    var totalClips = 0;
+    var totalNotes = 0;
+    for (var li = 0; li < lists.length; li++) {
+      var tracks = lists[li];
+      for (var ti = 0; ti < tracks.length; ti++) {
+        var tr = tracks[ti];
+        if (!tr) continue;
+        if (Array.isArray(tr.sdClips) && tr.sdClips.length) {
+          totalClips += tr.sdClips.length;
+          for (var ci = 0; ci < tr.sdClips.length; ci++) {
+            var c = tr.sdClips[ci];
+            if (c && Array.isArray(c.notes)) totalNotes += c.notes.length;
+            else if (c && c.durationBeats && +c.durationBeats > 0) totalNotes += 1;
+          }
+        }
+        if (Array.isArray(tr.events) && tr.events.length) {
+          totalNotes += tr.events.length;
+        }
+      }
+    }
+    if (totalClips > 0 || totalNotes > 0) return true;
+    if (Array.isArray(snap.tracks) && snap.tracks.length > 4) return true;
+    if ((parseInt(snap.timelineBars, 10) || 0) > 32) return true;
+    return false;
   }
 
   function loadDeletedSet() {
@@ -590,22 +656,32 @@
         }
       }
     } catch (e) { unchanged = false; }
-    if (unchanged && stored && stored.updatedAt) snap.updatedAt = stored.updatedAt;
+    var forceDirty = !!opts.forceDirty;
+    if (unchanged && !forceDirty && stored && stored.updatedAt) snap.updatedAt = stored.updatedAt;
+    else snap.updatedAt = Math.max(Date.now(), (meta.updatedAt || 0) + 1);
     saveProjectData(meta.id, snap);
     var updated = metaFromSnapshot(snap, meta);
-    if (unchanged) {
+    if (unchanged && !forceDirty) {
       updated.dirty = !!meta.dirty;
       updated.cloudSynced = !!meta.cloudSynced;
       updated.updatedAt = meta.updatedAt || updated.updatedAt;
     } else {
       updated.dirty = true;
       updated.cloudSynced = false;
+      updated.updatedAt = snap.updatedAt;
     }
     var idx = state.projects.indexOf(meta);
     if (idx >= 0) state.projects[idx] = updated;
     saveIndex();
     updateTopBarLabels();
-    if (!opts.skipCloud) scheduleCloudPush();
+    if (!opts.skipCloud) {
+      if (opts.pushNow && readAuthSession()) {
+        if (state.cloudPushTimer) { clearTimeout(state.cloudPushTimer); state.cloudPushTimer = null; }
+        syncNow({ silent: true });
+      } else {
+        scheduleCloudPush();
+      }
+    }
     if (state.open) renderModalBody();
     return snap;
   }
@@ -737,7 +813,7 @@
         scale: { stringValue: String(P.scale || 'Major') },
         prog: { stringValue: String(P.prog || 'I–V–vi–IV (pop)') },
         trackCount: { integerValue: String(Array.isArray(snap.tracks) ? snap.tracks.length : 0) },
-        bars: { integerValue: String(parseInt(snap.timelineBars, 10) || 8) },
+        bars: { integerValue: String(reportedBars(snap)) },
         payload: { stringValue: payload }
       }
     };
@@ -834,7 +910,7 @@
         var deletedSet = loadDeletedSet();
         var activeNeedsReload = false;
 
-        // 1. Pull newer or missing cloud projects
+        // 1. Pull newer or missing cloud projects (with strict overwrite protection)
         cloudDocs.forEach(function (doc) {
           var snap = fromFirestoreDoc(doc);
           if (!snap) return;
@@ -848,7 +924,33 @@
             saveProjectData(snap.id, snap);
             var nm = metaFromSnapshot(snap, { syncedAt: Date.now(), cloudSynced: true, dirty: false });
             state.projects.push(nm);
-          } else if ((snap.updatedAt || 0) > (local.updatedAt || 0)) {
+            return;
+          }
+          var localSnap = loadProjectData(local.id);
+          var localHasContent = hasMusicalContent(localSnap);
+          var cloudHasContent = hasMusicalContent(snap);
+
+          // CRITICAL GUARD: NEVER allow an empty/blank-shell cloud doc to overwrite a non-empty local arrangement,
+          // and NEVER overwrite dirty local musical edits with a cloud copy. Push local instead!
+          if (localHasContent && (!cloudHasContent || local.dirty)) {
+            var bumpedAt = Math.max(Date.now(), (local.updatedAt || 0) + 1, (snap.updatedAt || 0) + 1000);
+            if (localSnap) {
+              localSnap.updatedAt = bumpedAt;
+              saveProjectData(local.id, localSnap);
+              var refreshed = metaFromSnapshot(localSnap, local);
+              refreshed.updatedAt = bumpedAt;
+              refreshed.dirty = true;
+              refreshed.cloudSynced = false;
+              var lidx = state.projects.indexOf(local);
+              if (lidx >= 0) state.projects[lidx] = refreshed;
+            } else {
+              local.dirty = true;
+              local.updatedAt = bumpedAt;
+            }
+            return;
+          }
+
+          if ((snap.updatedAt || 0) > (local.updatedAt || 0) && !local.dirty) {
             saveProjectData(snap.id, snap);
             var um = metaFromSnapshot(snap, { syncedAt: Date.now(), cloudSynced: true, dirty: false });
             var idx = state.projects.indexOf(local);
@@ -857,13 +959,23 @@
           }
         });
 
-        // 2. Push newer or dirty local projects
+        // 2. Push newer, dirty, or richer local projects to cloud
         var pushes = [];
         state.projects.forEach(function (m) {
           var c = cloudMap[m.id];
-          if (!c || m.dirty || (m.updatedAt || 0) > (c.updatedAt || 0)) {
-            var snap = loadProjectData(m.id);
+          var snap = loadProjectData(m.id);
+          if (snap) {
+            m.bars = reportedBars(snap);
+            m.trackCount = Array.isArray(snap.tracks) ? snap.tracks.length : m.trackCount;
+          }
+          var localRicher = snap && c && hasMusicalContent(snap) && !hasMusicalContent(c);
+          if (!c || m.dirty || localRicher || (m.updatedAt || 0) > (c.updatedAt || 0)) {
             if (snap) {
+              if (c && (snap.updatedAt || 0) <= (c.updatedAt || 0)) {
+                snap.updatedAt = Math.max(Date.now(), (c.updatedAt || 0) + 1000);
+                m.updatedAt = snap.updatedAt;
+                saveProjectData(m.id, snap);
+              }
               pushes.push(pushOneProject(session, snap).then(function () {
                 m.cloudSynced = true;
                 m.dirty = false;

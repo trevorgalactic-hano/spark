@@ -1553,6 +1553,7 @@
     try { if (typeof SD.renderArrange === 'function') SD.renderArrange(); } catch (e) {}
     try { if (typeof SD.movePlayhead === 'function') SD.movePlayhead(0); } catch (e) {}
     try { if (typeof L.saveProj === 'function') L.saveProj(); } catch (e) {}
+    try { if (window.sparkProjectsV1 && typeof window.sparkProjectsV1.saveActiveNow === 'function') window.sparkProjectsV1.saveActiveNow({ forceDirty: true }); } catch (e) {}
 
     /* Update project name chip on mobile */
     var projChip = $('sdProjNameP');
@@ -1877,7 +1878,7 @@
 
     panel.querySelector('#spmgMake').addEventListener('click', function () {
       var allOn = UI_STATE.sectionIds.length === FULL_SECTIONS.length;
-      var res = composeFullSong({
+      var opts = {
         genreId: UI_STATE.genreId,
         structure: UI_STATE.structure,
         sectionIds: UI_STATE.sectionIds.slice(),
@@ -1891,12 +1892,22 @@
         leadInst: panel.querySelector('#spmgMelody').value,
         rhythmInst: panel.querySelector('#spmgPad').value,
         bassInst: panel.querySelector('#spmgBass').value
-      });
-      if (res && res.ok) {
-        setMsg('🪄 Composed ' + res.genreName + ' in ' + res.key + ' ' + res.mode + ' (' + res.sections.length + ' sections · ' + res.totalBars + ' bars · ' + res.bpm + ' BPM). Tap Play or double-tap any section clip to edit MIDI!');
-      } else {
-        setMsg('Could not compose yet — Arranger is still loading.');
+      };
+      var tries = 0;
+      function attemptCompose() {
+        var res = composeFullSong(opts);
+        if (res && res.ok) {
+          setMsg('🪄 Composed ' + res.genreName + ' in ' + res.key + ' ' + res.mode + ' (' + res.sections.length + ' sections · ' + res.totalBars + ' bars · ' + res.bpm + ' BPM). Tap Play or double-tap any section clip to edit MIDI!');
+          return;
+        }
+        if (tries++ < 35) {
+          if (tries === 1) setMsg('⏳ Finishing Spark Arranger boot…');
+          setTimeout(attemptCompose, 120);
+        } else {
+          setMsg('Could not compose yet — Arranger is still loading.');
+        }
       }
+      attemptCompose();
     });
 
     panel.querySelector('#spmcPlayBtn').addEventListener('click', function () {

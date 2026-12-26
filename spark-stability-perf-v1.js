@@ -78,7 +78,7 @@
 
   /* ---------------- Audio Buffer / Performance + Reset Audio ---------------- */
   var MODE_KEY = 'sparkAudioBufferModeV1';
-  function savedMode() { try { return localStorage.getItem(MODE_KEY) === 'safe' ? 'safe' : 'balanced'; } catch (e) { return 'balanced'; } }
+  function savedMode() { try { return localStorage.getItem(MODE_KEY) === 'balanced' ? 'balanced' : 'safe'; } catch (e) { return 'safe'; } }
   function liveCtx() { try { var L = window.galaSparkLab; var c = L && L.ac ? L.ac() : null; if (c && c.createGain) return c; } catch (e) {} try { var SD = window.galaSparkDeepSpace; if (SD && SD.ctxLive) { var c2 = SD.ctxLive(); if (c2) return c2; } } catch (e) {} return null; }
   function resumeIfNeeded() {
     var c = liveCtx();
@@ -108,7 +108,7 @@
       try { localStorage.setItem(MODE_KEY, m); } catch (x) {}
       paintBuf();
       var msg = $('sspBufMsg');
-      var active = window.__sparkAudioBufferMode || 'balanced';
+      var active = window.__sparkAudioBufferMode || 'safe';
       if (msg) msg.textContent = m === active ? (m === 'safe' ? 'Smooth / Safe Buffer is active.' : 'Balanced buffer is active.') : 'Saved. Reload Spark to apply the ' + (m === 'safe' ? 'Smooth / Safe Buffer' : 'Balanced') + ' setting.';
     });
     paintBuf();
@@ -118,9 +118,9 @@
     var saved = savedMode();
     document.querySelectorAll('#sspBufModes [data-ssp-buf]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-ssp-buf') === saved)); });
     var note = $('sspBufNote');
-    if (note) { var c = liveCtx(); var lat = c && c.baseLatency ? Math.round(c.baseLatency * 1000) + ' ms' : ''; note.textContent = ((window.__sparkAudioBufferMode || 'balanced') === 'safe' ? 'Safe buffer' : 'Balanced') + (lat ? ' · ' + lat : ''); }
+    if (note) { var c = liveCtx(); var lat = c && c.baseLatency ? Math.round(c.baseLatency * 1000) + ' ms' : ''; note.textContent = ((window.__sparkAudioBufferMode || 'safe') === 'safe' ? 'Safe buffer' : 'Balanced') + (lat ? ' · ' + lat : ''); }
   }
-  S.audioBuffer = function () { var c = liveCtx(); return { saved: savedMode(), active: window.__sparkAudioBufferMode || 'balanced', baseLatency: c ? c.baseLatency : null, state: c ? c.state : null }; };
+  S.audioBuffer = function () { var c = liveCtx(); return { saved: savedMode(), active: window.__sparkAudioBufferMode || 'safe', baseLatency: c ? c.baseLatency : null, state: c ? c.state : null }; };
   S.resetAudio = function () { try { var ie = window.sparkInfinityEngineV1; if (ie && ie.panic) ie.panic(); } catch (e) { oops('panic', e); } resumeIfNeeded(); };
 
   var pending = 0;

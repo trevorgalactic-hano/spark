@@ -755,12 +755,34 @@ function exportDone(t){
 function exportFail(){ exp.on=false; clearTimeout(exp.timer); showError('export'); var m=$('sp2ExportMsg'); if(m) m.textContent='The export didn’t finish.'; }
 window.addEventListener('error',function(e){
   var t=e.target;
-  if(t&&t!==window&&(t.tagName==='SCRIPT'||t.tagName==='LINK')){ var u=t.src||t.href||''; if(u.indexOf(location.origin)===0||/^\//.test(t.getAttribute('src')||t.getAttribute('href')||'')) showError('load'); return; }
+  if(t&&t!==window&&(t.tagName==='SCRIPT'||t.tagName==='LINK')){
+    var u=t.src||t.href||'';
+    var raw=t.getAttribute('src')||t.getAttribute('href')||'';
+    if(/spark-lazy\/|favicon|apple-touch-icon|manifest/i.test(u+raw)) return;
+    if(u.indexOf(location.origin)===0||/^\//.test(raw)) showError('load');
+    return;
+  }
   if(exp.on&&Date.now()-exp.t0<5000&&/render|offline|wav|audio/i.test(String(e.message||''))) exportFail();
 },true);
-window.addEventListener('unhandledrejection',function(e){ var r=e&&e.reason; if(exp.on&&/render|offline|wav|encode|audio/i.test(String(r&&(r.message||r)||''))) exportFail(); });
-/* load failure: the engine and the shell must be present; a missing later rung shows the same card */
-setTimeout(function(){ if(!window.galaSparkLab||!SD.built) showError('load'); },2500);
+window.addEventListener('unhandledrejection',function(e){ var r=e&&e.reason; if(exp.on&&Date.now()-exp.t0<5000&&/render|offline|wav|encode|audio/i.test(String(r&&(r.message||r)||''))) exportFail(); });
+/* load failure: wait until window load + grace period so cold loads never flash a false banner, and auto-clear once ready */
+(function watchBootReady(){
+  function ready(){ return !!(window.galaSparkLab && SD && SD.built); }
+  function check(){
+    if(ready()){ clearError('load'); return true; }
+    return false;
+  }
+  var poll=setInterval(function(){ if(check()) clearInterval(poll); },250);
+  setTimeout(function(){ clearInterval(poll); },20000);
+  function scheduleFailCheck(ms){
+    setTimeout(function(){ if(!check()) showError('load'); }, ms);
+  }
+  if(document.readyState==='complete') scheduleFailCheck(4000);
+  else {
+    window.addEventListener('load',function(){ scheduleFailCheck(4000); },{once:true});
+    scheduleFailCheck(12000);
+  }
+})();
 /* offline */
 if(navigator.onLine===false) showError('offline');
 window.addEventListener('offline',function(){ showError('offline'); });

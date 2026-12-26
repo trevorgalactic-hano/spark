@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <!-- HB-113: Audio Buffer mode. Must run before the audio engine creates its AudioContext (during page load), so the saved buffer preference can set latencyHint. Balanced = browser default; Smooth / Safe Buffer = larger output buffer for glitch-free playback on Windows. -->
-<script id="spark-audio-buffer-boot">(function(){try{var m='balanced';try{m=localStorage.getItem('sparkAudioBufferModeV1')||'balanced';}catch(e){}window.__sparkAudioBufferMode=m;if(m!=='safe')return;['AudioContext','webkitAudioContext'].forEach(function(n){var O=window[n];if(!O)return;var W=new Proxy(O,{construct:function(t,a,nt){var o=a&&a[0]&&typeof a[0]==='object'?Object.assign({},a[0]):{};if(!o.latencyHint)o.latencyHint='playback';return Reflect.construct(t,[o].concat(Array.prototype.slice.call(a||[],1)),nt);}});try{window[n]=W;}catch(e){}});}catch(e){}})();</script>
+<script id="spark-audio-buffer-boot">(function(){try{var m='safe';try{var s=localStorage.getItem('sparkAudioBufferModeV1');if(s==='balanced'||s==='safe')m=s;}catch(e){}window.__sparkAudioBufferMode=m;if(m!=='safe')return;['AudioContext','webkitAudioContext'].forEach(function(n){var O=window[n];if(!O)return;var W=new Proxy(O,{construct:function(t,a,nt){var o=a&&a[0]&&typeof a[0]==='object'?Object.assign({},a[0]):{};if(!o.latencyHint)o.latencyHint='playback';return Reflect.construct(t,[o].concat(Array.prototype.slice.call(a||[],1)),nt);}});try{window[n]=W;}catch(e){}});}catch(e){}})();</script>
 <!-- SPARK AUDIO GESTURE GATE v1.0.0 · Dec 26, 2026 · HB-116: no AudioContext resume/start before the first user gesture (stops "AudioContext was not allowed to start" warnings on load) -->
 <script id="sparkAudioGestureGate">
 (function(){
@@ -1249,18 +1249,19 @@ function playTone(instName,midi,t,durSteps,stepDur,vol){
 }
 /* ============ MUSIC THEORY ============ */
 var KEYS=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-var SCALES={'Major':[0,2,4,5,7,9,11],'Natural Minor':[0,2,3,5,7,8,10],'Dorian':[0,2,3,5,7,9,10],'Phrygian':[0,1,3,5,7,8,10],'Lydian':[0,2,4,6,7,9,11],'Mixolydian':[0,2,4,5,7,9,10],'Locrian':[0,1,3,5,6,8,10],'Major Pentatonic':[0,2,4,7,9],'Minor Pentatonic':[0,3,5,7,10]};
+var SCALES={'Major':[0,2,4,5,7,9,11],'Minor':[0,2,3,5,7,8,10],'Natural Minor':[0,2,3,5,7,8,10],'Harmonic Minor':[0,2,3,5,7,8,11],'Melodic Minor':[0,2,3,5,7,9,11],'Dorian':[0,2,3,5,7,9,10],'Phrygian':[0,1,3,5,7,8,10],'Lydian':[0,2,4,6,7,9,11],'Mixolydian':[0,2,4,5,7,9,10],'Locrian':[0,1,3,5,6,8,10],'Major Pentatonic':[0,2,4,7,9],'Minor Pentatonic':[0,3,5,7,10]};
 var PROGS={'I–V–vi–IV (pop)':[0,4,5,3],'i–VI–III–VII (epic minor)':[0,5,2,6],'I–IV–V–IV (classic)':[0,3,4,3],'vi–IV–I–V (anthem)':[5,3,0,4],'I–vi–IV–V (50s)':[0,5,3,4]};
-function scaleNotes(keyIdx,scaleName,baseOct){ var iv=SCALES[scaleName]; var out=[]; for(var o=0;o<2;o++) for(var i=0;i<iv.length;i++) out.push(baseOct+keyIdx+iv[i]+o*12); return out; }
-function degToMidi(deg,keyIdx,scaleName,oct){ var iv=SCALES[scaleName]; var n=iv.length; var o=Math.floor(deg/n); var d=((deg%n)+n)%n; return oct+keyIdx+iv[d]+o*12; }
-function chordDegrees(rootDeg,scaleName){ var n=SCALES[scaleName].length; var out=[]; [0,2,4].forEach(function(off){ out.push(rootDeg+off); }); if(n>=7 && Math.random()<0.4) out.push(rootDeg+6); return out; }
+function resolveScale(scaleName){ return SCALES[scaleName] || (/minor/i.test(String(scaleName||'')) ? SCALES['Natural Minor'] : SCALES['Major']); }
+function scaleNotes(keyIdx,scaleName,baseOct){ var iv=resolveScale(scaleName); var out=[]; for(var o=0;o<2;o++) for(var i=0;i<iv.length;i++) out.push(baseOct+keyIdx+iv[i]+o*12); return out; }
+function degToMidi(deg,keyIdx,scaleName,oct){ var iv=resolveScale(scaleName); var n=iv.length; var o=Math.floor(deg/n); var d=((deg%n)+n)%n; return oct+keyIdx+iv[d]+o*12; }
+function chordDegrees(rootDeg,scaleName){ var n=resolveScale(scaleName).length; var out=[]; [0,2,4].forEach(function(off){ out.push(rootDeg+off); }); if(n>=7 && Math.random()<0.4) out.push(rootDeg+6); return out; }
 function rnd(a){ return a[Math.floor(Math.random()*a.length)]; }
 function genDrums(){ var g={kick:Array(16).fill(0),snare:Array(16).fill(0),hat:Array(16).fill(0),clap:Array(16).fill(0)};
   [0,8].forEach(function(s){g.kick[s]=1;}); [3,6,10,11,14].forEach(function(s){ if(Math.random()<0.45) g.kick[s]=1; });
   g.snare[4]=1; g.snare[12]=1; for(var i=0;i<16;i+=2) g.hat[i]=1; for(var j=1;j<16;j+=2) if(Math.random()<0.35) g.hat[j]=1;
   if(Math.random()<0.4){ g.clap[4]=1; g.clap[12]=1; } return g; }
 function genEvents(role,P){
-  var ev=[]; var prog=PROGS[P.prog];
+  var ev=[]; var prog=PROGS[P.prog]||PROGS['I–V–vi–IV (pop)'];
   function chordAt(step){ return prog[Math.floor(step/4)]; }
   if(role==='bass'){ var pat=[0,-1,0,-1,0,-1,4,-1,0,-1,0,-1,2,-1,4,-1];
     for(var s=0;s<16;s++){ if(pat[s]>=0){ var cd=chordDegrees(chordAt(s),P.scale); var deg=cd[0]+pat[s]%3; ev.push({step:s,midi:degToMidi(cd[0],P.key,P.scale,36)+(pat[s]===4?7:0),len:1}); } } }

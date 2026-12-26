@@ -600,30 +600,38 @@
     var core = createAutoTuneCore(ctx.sampleRate || 44100);
     var telemetry = core.telemetry;
     var workletNode = null;
+    var workletPending = false;
     var spNode = null;
+    var directConnected = false;
     var lastParams = null;
 
-    // Synchronous ScriptProcessorNode (runs in OfflineAudioContext & pre-worklet live startup)
-    if (typeof ctx.createScriptProcessor === 'function') {
-      try {
-        spNode = ctx.createScriptProcessor(1024, 1, 1);
-        spNode.onaudioprocess = function (ev) {
-          var inp = ev.inputBuffer.getChannelData(0);
-          var out = ev.outputBuffer.getChannelData(0);
-          processAutoTuneBlock(core, inp, out);
-        };
-        inNode.connect(spNode);
-        spNode.connect(formant.inNode);
-      } catch (e) {
-        inNode.connect(formant.inNode);
+    function ensureActiveProcessor() {
+      if (workletNode || spNode) return;
+      if (isOfflineCtx(ctx)) {
+        // OfflineAudioContext only (24-bit WAV bounce when Auto-Tune is enabled)
+        if (typeof ctx.createScriptProcessor === 'function') {
+          try {
+            spNode = ctx.createScriptProcessor(1024, 1, 1);
+            spNode.onaudioprocess = function (ev) {
+              var inp = ev.inputBuffer.getChannelData(0);
+              var out = ev.outputBuffer.getChannelData(0);
+              processAutoTuneBlock(core, inp, out);
+            };
+            inNode.connect(spNode);
+            spNode.connect(formant.inNode);
+            return;
+          } catch (e) {}
+        }
+        if (!directConnected) { directConnected = true; inNode.connect(formant.inNode); }
+        return;
       }
-    } else {
-      inNode.connect(formant.inNode);
-    }
-
-    // Upgrade to AudioWorkletNode on live AudioContext once loaded
-    if (!isOfflineCtx(ctx)) {
+      // Live AudioContext: NEVER use ScriptProcessorNode (causes Windows main-thread audio crackling).
+      // Lazily attach AudioWorkletNode only when Auto-Tune is switched ON.
+      if (workletPending) return;
+      workletPending = true;
+      if (!directConnected) { directConnected = true; inNode.connect(formant.inNode); }
       ensureWorklet(ctx).then(function (ok) {
+        workletPending = false;
         if (!ok) return;
         try {
           var wn = new AudioWorkletNode(ctx, 'spark-autotune-proc', {
@@ -634,12 +642,12 @@
               for (var k in ev.data) telemetry[k] = ev.data[k];
             }
           };
+          if (directConnected) {
+            try { inNode.disconnect(formant.inNode); } catch (e) {}
+            directConnected = false;
+          }
           inNode.connect(wn);
           wn.connect(formant.inNode);
-          if (spNode) {
-            try { inNode.disconnect(spNode); spNode.disconnect(); } catch (e) {}
-            spNode = null;
-          }
           workletNode = wn;
           if (lastParams) wn.port.postMessage(lastParams);
         } catch (e) {}
@@ -658,6 +666,7 @@
         var mix = on ? clamp(+atCfg.mix, 0, 1) : 0;
         dry.gain.value = 1 - mix;
         wet.gain.value = mix;
+        if (on && mix > 0.001) ensureActiveProcessor();
         formant.set(on ? (+atCfg.formant || 0) : 0);
         flavor.set(on, atCfg ? atCfg.air : 0, atCfg ? (atCfg.character || 'clean') : 'clean');
 
@@ -713,39 +722,47 @@
 
     var core = createPitchShiftCore(ctx.sampleRate || 44100);
     var workletNode = null;
+    var workletPending = false;
     var spNode = null;
+    var directConnected = false;
     var lastParams = null;
 
-    if (typeof ctx.createScriptProcessor === 'function') {
-      try {
-        spNode = ctx.createScriptProcessor(1024, 1, 1);
-        spNode.onaudioprocess = function (ev) {
-          var inp = ev.inputBuffer.getChannelData(0);
-          var out = ev.outputBuffer.getChannelData(0);
-          processPitchShiftBlock(core, inp, out);
-        };
-        inNode.connect(spNode);
-        spNode.connect(formant.inNode);
-      } catch (e) {
-        inNode.connect(formant.inNode);
+    function ensureActiveProcessor() {
+      if (workletNode || spNode) return;
+      if (isOfflineCtx(ctx)) {
+        if (typeof ctx.createScriptProcessor === 'function') {
+          try {
+            spNode = ctx.createScriptProcessor(1024, 1, 1);
+            spNode.onaudioprocess = function (ev) {
+              var inp = ev.inputBuffer.getChannelData(0);
+              var out = ev.outputBuffer.getChannelData(0);
+              processPitchShiftBlock(core, inp, out);
+            };
+            inNode.connect(spNode);
+            spNode.connect(formant.inNode);
+            return;
+          } catch (e) {}
+        }
+        if (!directConnected) { directConnected = true; inNode.connect(formant.inNode); }
+        return;
       }
-    } else {
-      inNode.connect(formant.inNode);
-    }
-
-    if (!isOfflineCtx(ctx)) {
+      // Live AudioContext: NEVER use ScriptProcessorNode; lazily attach AudioWorkletNode only when enabled.
+      if (workletPending) return;
+      workletPending = true;
+      if (!directConnected) { directConnected = true; inNode.connect(formant.inNode); }
       ensureWorklet(ctx).then(function (ok) {
+        workletPending = false;
         if (!ok) return;
         try {
           var wn = new AudioWorkletNode(ctx, 'spark-pitchshift-proc', {
             numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1]
           });
+          if (directConnected) {
+            try { inNode.disconnect(formant.inNode); } catch (e) {}
+            directConnected = false;
+          }
           inNode.connect(wn);
           wn.connect(formant.inNode);
-          if (spNode) {
-            try { inNode.disconnect(spNode); spNode.disconnect(); } catch (e) {}
-            spNode = null;
-          }
           workletNode = wn;
           if (lastParams) wn.port.postMessage(lastParams);
         } catch (e) {}
@@ -763,6 +780,7 @@
         var mix = on ? clamp(+psCfg.mix, 0, 1) : 0;
         dry.gain.value = 1 - mix;
         wet.gain.value = mix;
+        if (on && mix > 0.001) ensureActiveProcessor();
         formant.set(on ? (+psCfg.formant || 0) : 0);
 
         var msg = {

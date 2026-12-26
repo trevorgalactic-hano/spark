@@ -75,8 +75,6 @@
     t.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { t.classList.remove('show'); }, ms || 2800);
-    var sd = SD();
-    if (sd && typeof sd.toast === 'function') { try { sd.toast(msg, ms || 2800); } catch (e) {} }
   }
 
   /* ---------------- playhead ---------------- */

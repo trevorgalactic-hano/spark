@@ -1746,9 +1746,13 @@ function chainDest(owner){
   var ctx=CUR?CUR.ctx:AC; if(!ctx) return null;
   var out=CUR?CUR.dest:(masterIn||masterGain); if(!out) return null;
   var c=CHAINCACHE.get(owner);
-  if(c && c.ctx===ctx) return c.input;
-  c=buildLayerChain(ctx, out, eqOf(owner), fxOf(owner));
-  CHAINCACHE.set(owner, c);
+  if(!c || c.ctx!==ctx){
+    c=buildLayerChain(ctx, out, eqOf(owner), fxOf(owner));
+    CHAINCACHE.set(owner, c);
+  }
+  if(typeof window.__sparkTrackFxDest==='function'){
+    try{ var _fxIn=window.__sparkTrackFxDest(ctx, c.input, owner, false); if(_fxIn) return _fxIn; }catch(e){}
+  }
   return c.input;
 }
 function songSettingsFor(tr){
@@ -1760,10 +1764,14 @@ function songDest(tr){
   var ctx=CUR?CUR.ctx:AC; if(!ctx) return null;
   var out=CUR?CUR.dest:(masterIn||masterGain); if(!out) return null;
   var c=CHAINCACHE.get(tr);
-  if(c && c.ctx===ctx) return c.input;
-  var s=songSettingsFor(tr);
-  c=buildLayerChain(ctx, out, s.eq, s.fx);
-  CHAINCACHE.set(tr, c);
+  if(!c || c.ctx!==ctx){
+    var s=songSettingsFor(tr);
+    c=buildLayerChain(ctx, out, s.eq, s.fx);
+    CHAINCACHE.set(tr, c);
+  }
+  if(typeof window.__sparkTrackFxDest==='function'){
+    try{ var _fxIn=window.__sparkTrackFxDest(ctx, c.input, tr, true); if(_fxIn) return _fxIn; }catch(e){}
+  }
   return c.input;
 }
 function refreshChain(owner){
@@ -1929,7 +1937,7 @@ function perfKey(mRaw, instOverride){
   var m=mRaw;
   if(melodic && stayInKey) m=snapToKey(mRaw);
   var inst = melodic ? armed.inst : (instOverride || playVoice());
-  playTone(inst, m, AC.currentTime, 1, 0.25, 0.9);
+  var _pkTr=armed||(typeof window.__sparkActiveTrack==='function'?window.__sparkActiveTrack():null); var _pkPrev=VOICE_DEST; if(_pkTr){ try{ VOICE_DEST=chainDest(_pkTr); }catch(e){} } try{ playTone(inst, m, AC.currentTime, 1, 0.25, 0.9); } finally { VOICE_DEST=_pkPrev; }
   showPlayed(m, mRaw);
   if(melodic && playing){
     var step=curPlayStep(); if(step<0) return;
@@ -1940,7 +1948,7 @@ function perfKey(mRaw, instOverride){
 }
 function perfDrum(name){
   if(!AC) return;
-  playDrum(name, AC.currentTime, 1);
+  var _pdTr=armTrack()||(typeof window.__sparkActiveTrack==='function'?window.__sparkActiveTrack():null); var _pdPrev=VOICE_DEST; if(_pdTr){ try{ VOICE_DEST=chainDest(_pdTr); }catch(e){} } try{ playDrum(name, AC.currentTime, 1); } finally { VOICE_DEST=_pdPrev; }
   var el=document.getElementById('nowPlayed'); if(el) el.textContent='🥁 You played: '+name.toUpperCase()+' — straight from the Spark Kit.';
   var armed=armTrack();
   if(armed && armed.role==='drums' && playing && DRUMROWS.indexOf(name)>=0){
@@ -22880,5 +22888,7 @@ html body #sp2RegionBar:not([hidden]), html body.sd-on #sp2RegionBar:not([hidden
 <script src="/spark-arp-randomizer-v1.js"></script>
 <!-- SPARK ARRANGER TIMELINE v1.0.0 · Dec 25, 2026 · auto-expanding timeline, loop drag, clip trim without moving MIDI, clip options bar dismiss -->
 <script src="/spark-arranger-timeline-v1.js"></script>
+<!-- SPARK PER-TRACK MIXER FX RACK & FILTER BANK v1.0.0 · Dec 25, 2026 · closable floating FX rack window, 13 filters, live frequency-response curve, EQ, Comp, Reverb, BPM Delay, Color -->
+<script src="/spark-mixer-fx-v1.js"></script>
 </body>
 </html>

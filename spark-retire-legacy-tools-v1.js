@@ -281,7 +281,9 @@
 
   function tick() { injectCss(); hideLegacy(); mountMenuItem(); if (state.open) { makeLinesEditable(); layout(); } }
   var pending = false;
-  function schedule() { if (pending) return; pending = true; setTimeout(function () { pending = false; try { tick(); } catch (e) {} }, 80); }
+  var deferredTick = false;
+  setInterval(function () { if (deferredTick && !window.galaSparkPlaying) { deferredTick = false; schedule(); } }, 1000);
+  function schedule() { if (window.galaSparkPlaying) { deferredTick = true; return; } if (pending) return; pending = true; setTimeout(function () { pending = false; try { tick(); } catch (e) {} }, 80); }
 
   function init() {
     tick();

@@ -762,7 +762,31 @@
     var L = lab();
     if (L && typeof L.saveProj === 'function' && !L.saveProj.__sprojWrapped) {
       var orig = L.saveProj;
+      /* HB-122: while the song plays, coalesce repeated whole-project saves (e.g. every fader
+         input event) into one write shortly after the last change, and flush on stop/close. */
+      var spPending = false, spTimer = null, spLab = L;
+      function spFlush() {
+        if (spTimer) { clearTimeout(spTimer); spTimer = null; }
+        if (!spPending) return;
+        spPending = false;
+        try { orig.call(spLab); } catch (e) {}
+        scheduleAutoSave();
+      }
+      function spArm() {
+        if (spTimer) clearTimeout(spTimer);
+        spTimer = setTimeout(function () {
+          spTimer = null;
+          if (!spPending) return;
+          if (window.galaSparkPlaying) { spArm(); return; }
+          spFlush();
+        }, 600);
+      }
+      window.addEventListener('pagehide', spFlush);
+      window.addEventListener('beforeunload', spFlush);
+      document.addEventListener('visibilitychange', function () { if (document.hidden) spFlush(); });
       var wrapped = function () {
+        if (window.galaSparkPlaying) { spPending = true; spArm(); return; }
+        if (spPending) { spPending = false; if (spTimer) { clearTimeout(spTimer); spTimer = null; } }
         var r = orig.apply(this, arguments);
         scheduleAutoSave();
         return r;

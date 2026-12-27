@@ -955,9 +955,9 @@ function tagHooks(){
     document.documentElement.setAttribute('data-spark-guide',(G.exported?'exported':G.arranged?'arranged':G.recorded?'recorded':G.played?'played':G.started?'started':'new'));
   }catch(e){}
 }
-var hookQ=0; try{ new MutationObserver(function(){ if(hookQ) return; hookQ=requestAnimationFrame(function(){ hookQ=0; tagHooks(); }); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+var hookQ=0, hookDeferred=false; try{ new MutationObserver(function(){ if(window.galaSparkPlaying){ hookDeferred=true; return; } if(hookQ) return; hookQ=requestAnimationFrame(function(){ hookQ=0; tagHooks(); }); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
 
-setInterval(function(){ if(window.galaSparkPlaying) return; try{ transportWords(); }catch(e){} },250);
+setInterval(function(){ if(window.galaSparkPlaying) return; if(hookDeferred){ hookDeferred=false; try{ tagHooks(); }catch(e){} } try{ transportWords(); }catch(e){} },250);
 mount();
 try{ placeMagic(); labelLoop(); fixNames(); }catch(e){}
 tagHooks();

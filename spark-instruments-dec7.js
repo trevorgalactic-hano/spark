@@ -85,7 +85,8 @@ function fixNames(){
 }
 var nameTimer=null;
 var lastNames=0;
-function queueNames(){ if(nameTimer) return; var wait=Math.max(80,500-(Date.now()-lastNames)); nameTimer=setTimeout(function(){ nameTimer=null; lastNames=Date.now(); try{ fixNames(); }catch(e){} },wait); }
+var namesDeferred=false; setInterval(function(){ if(namesDeferred && !window.galaSparkPlaying){ namesDeferred=false; queueNames(); } },1000);
+function queueNames(){ if(window.galaSparkPlaying){ namesDeferred=true; return; } if(nameTimer) return; var wait=Math.max(80,500-(Date.now()-lastNames)); nameTimer=setTimeout(function(){ nameTimer=null; lastNames=Date.now(); try{ fixNames(); }catch(e){} },wait); }
 API.fixNames=fixNames;
 
 /* =====================================================================================================

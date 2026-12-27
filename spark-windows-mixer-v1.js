@@ -434,7 +434,7 @@
     } catch (e) {}
   }
   window.addEventListener('resize', function () { if (mixerOpen()) setH(parseInt(getComputedStyle(document.documentElement).getPropertyValue('--swm-mixer-h'), 10) || storedH(), false); placePadsWin(); if (isPhone()) placePhoneMix(); });
-  function boot() { style(); tick(); setInterval(tick, 300); }
+  function boot() { style(); tick(); setInterval(function () { if (window.galaSparkPlaying) return; tick(); }, 300); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
   M.openPads = openPads; M.closePads = closePads; M.openMixer = openMixer; M.closeMixer = closeMixer; M.setMixerHeight = function (h) { return setH(h, true); };

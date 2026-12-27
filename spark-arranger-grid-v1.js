@@ -2495,7 +2495,101 @@
       }
     };
 
+
+    /* HB-122: identical or state-only re-renders (selection, arm, mute, solo, layer play, volume)
+       update the existing Arranger DOM in place instead of rebuilding every head, lane and clip canvas. */
+    var __sigStruct = null, __sigFull = null;
+    function __sigs() {
+      try {
+        var sd0 = SD();
+        var st = [isPhone() ? 1 : 0, sd0 && sd0.ppb, computeTotalBars(), STATE.meterKey, sd0 && sd0.viewKind && sd0.viewKind(), window.innerWidth, window.innerHeight];
+        var dyn = [STATE.selectedRowKey, STATE.selectedClipId, sd0 && sd0.layerSoloKey, sd0 && sd0.sel ? JSON.stringify(sd0.sel) : ''];
+        var armedTr = null;
+        try { var L = LAB(); armedTr = L && L.armTrack ? L.armTrack() : null; } catch (e) {}
+        rows().forEach(function (r) {
+          var t = r.tr || {};
+          st.push(rowKey(r), r.name, r.type, r.color, t.inst, t.label, t.role, t.buffer ? t.buffer.length + '/' + t.buffer.duration : '');
+          dyn.push(t.mute ? 1 : 0, t.solo ? 1 : 0, t.vol, armedTr === t ? 'A' : '');
+          ensureClips(r).forEach(function (c) {
+            st.push(c.id, c.name, c.startBeat, c.durationBeats, c.looped ? 1 : 0, c.loopLenBeats, c.offsetBeat, c.kind);
+            var ns = c.notes || c.events;
+            if (ns && ns.length) { st.push(ns.length); for (var i = 0; i < ns.length; i++) { var n = ns[i]; st.push(n.beat, n.midi, n.len, n.row, n.dur); } }
+          });
+        });
+        var a = st.join('|');
+        return { struct: a, full: a + '#' + dyn.join('|') };
+      } catch (e) { return null; }
+    }
+    function __setBtn(btn, on) {
+      if (!btn) return;
+      btn.classList.toggle('on', !!on);
+      var v = on ? 'true' : 'false';
+      if (btn.getAttribute('aria-pressed') !== v) btn.setAttribute('aria-pressed', v);
+    }
+    function __patchState() {
+      var sd0 = SD();
+      var phone = isPhone();
+      var selRow = getSelectedRow();
+      var selKey = selRow ? rowKey(selRow) : null;
+      var rs = rows();
+      var host = phone ? $('sdArrInner') : $('sdHeads');
+      if (!host) return false;
+      for (var i = 0; i < rs.length; i++) {
+        var r = rs[i], rk = rowKey(r), t = r.tr || {};
+        var isSel = rk === selKey;
+        var soloing = sd0 && sd0.layerSoloKey === rk;
+        var head = phone ? host.querySelector('.card[data-row="' + rk + '"]') : host.querySelector('.head[data-row="' + rk + '"]');
+        var lane = phone ? (head && head.querySelector('.lane')) : document.querySelector('#sdLanes .lane[data-row="' + rk + '"]');
+        if (!head || !lane) return false;
+        if (phone) head.classList.toggle('sdg-selected', isSel);
+        else { head.classList.toggle('sel', isSel); head.classList.toggle('sdg-selected', isSel); }
+        head.classList.toggle('soloing', !!soloing);
+        lane.classList.toggle('muted', !!t.mute);
+        lane.classList.toggle('sdg-selected', isSel);
+        if (!phone) lane.classList.toggle('soloing', !!soloing);
+        /* REC badge / type label */
+        if (phone) {
+          var sub = head.querySelector('.chead .nm span');
+          if (sub) { var txt = (isSel ? '\u25cf REC \u00b7 ' : '') + (r.type === 'AUDIO' ? 'Audio' : (t.role === 'drums' ? 'Drums' : 'MIDI')); if (sub.textContent !== txt) sub.textContent = txt; }
+        } else {
+          var r1 = head.querySelector('.r1');
+          var badge = r1 && r1.querySelector('.sdg-rec-badge, .ty');
+          if (r1 && badge) {
+            if (isSel && !badge.classList.contains('sdg-rec-badge')) { var nb = document.createElement('span'); nb.className = 'sdg-rec-badge'; nb.setAttribute('aria-label', 'Selected recording layer'); nb.textContent = '\u25cf REC'; r1.replaceChild(nb, badge); }
+            else if (!isSel && !badge.classList.contains('ty')) { var nt = document.createElement('span'); nt.className = 'ty'; nt.textContent = r.type; r1.replaceChild(nt, badge); }
+          }
+        }
+        __setBtn(head.querySelector('button[data-act="mute"]'), !!t.mute);
+        __setBtn(head.querySelector('button[data-act="solo"]'), !!t.solo);
+        var arm = head.querySelector('button[data-act="arm"]');
+        if (arm) { var armed = false; try { armed = r.kind === 'jam' && LAB() && LAB().armTrack && LAB().armTrack() === t; } catch (e) {} __setBtn(arm, armed); }
+        var lp = head.querySelector('button[data-act="lplay"]');
+        if (lp) { __setBtn(lp, !!soloing); var lt = soloing ? '\u25a0' : '\u25b6'; if (lp.textContent !== lt) lp.textContent = lt; }
+        var vi = head.querySelector('input[data-act="vol"]');
+        if (vi && document.activeElement !== vi) { var vv = String(Math.round(clamp(typeof t.vol === 'number' ? t.vol : 0.8, 0, 1) * 100)); if (vi.value !== vv) vi.value = vv; }
+        var clips = ensureClips(r);
+        var els = lane.querySelectorAll('.clip[data-clip-id]');
+        if (els.length !== clips.length) return false;
+        for (var k = 0; k < clips.length; k++) {
+          var c = clips[k];
+          var el = lane.querySelector('.clip[data-clip-id="' + String(c.id).replace(/"/g, '\\"') + '"]');
+          if (!el) return false;
+          el.classList.toggle('sel', STATE.selectedClipId === c.id && STATE.selectedRowKey === rk);
+        }
+      }
+      return true;
+    }
     sd.renderArrange = function () {
+      var __s = __sigs();
+      var __host0 = isPhone() ? $('sdArrInner') : $('sdLanes');
+      var __hasDom = !!(__host0 && __host0.querySelector('.clip, .lane, .card'));
+      if (__s && __hasDom && __s.full === __sigFull) { window.__sparkRenderSkips = (window.__sparkRenderSkips || 0) + 1; try { syncToolbarUI(); } catch (e) {} return; }
+      if (__s && __hasDom && __s.struct === __sigStruct) {
+        var __ok = false;
+        try { __ok = __patchState(); } catch (e) { __ok = false; }
+        if (__ok) { __sigFull = __s.full; window.__sparkRenderPatches = (window.__sparkRenderPatches || 0) + 1; try { syncToolbarUI(); } catch (e) {} return; }
+      }
+      if (__s) { __sigStruct = __s.struct; __sigFull = __s.full; }
       var rs = rows();
       var phone = isPhone();
       var m = getMeter();

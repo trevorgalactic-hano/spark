@@ -370,7 +370,7 @@ function tick(){
   try { ensureArrangeOnOpen(); } catch(e){ oops('arrange', e); }
   try { sync(); } catch(e){ oops('sync', e); }
 }
-function boot(){ style(); tick(); setInterval(tick, 600); }
+function boot(){ style(); tick(); setInterval(function(){ if (window.galaSparkPlaying) return; tick(); }, 600); }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 W.open = openTool; W.close = closeCurrent; W.toggle = toggle; W.current = function(){ return current; }; W.arrangeIsMain = arrangeIsMain;
 })();

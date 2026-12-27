@@ -743,7 +743,18 @@
     ensureClipBar();
     window.addEventListener('pointerdown', onPointerDown, true);
     window.addEventListener('keydown', onKey, true);
-    var tick = function () { mountToolbars(); upgradeLegacySplit(); paintMulti(); updateClipBar(); };
+    var tickN = 0;
+    var tick = function () {
+      if (window.galaSparkPlaying) {
+        /* HB-122: clip-bar positioning forces layout; while playing, refresh it about every 1.6 s
+           (selection, edits, scroll and resize still update it immediately). */
+        if (++tickN % 4) return;
+        if (multi.length) paintMulti();
+        updateClipBar();
+        return;
+      }
+      mountToolbars(); upgradeLegacySplit(); paintMulti(); updateClipBar();
+    };
     setInterval(tick, 400);
     window.addEventListener('resize', function () { updateClipBar(); });
     document.addEventListener('scroll', function () { updateClipBar(); }, true);

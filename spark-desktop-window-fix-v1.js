@@ -547,6 +547,7 @@
     observeMain();
     enforce();
     setInterval(function () {
+      if (window.galaSparkPlaying) return;
       try { observeMain(); enforce(); } catch (e) { oops('tick', e); }
     }, 350);
   }

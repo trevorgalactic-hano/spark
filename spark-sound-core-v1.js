@@ -451,7 +451,7 @@ function syncGates(){
     gateState.set(r.o,{node:out,target:target});
   });
 }
-setInterval(syncGates,30);
+setInterval(syncGates,60);
 function findLayer(ref){
   var list=layers();
   if(typeof ref==='number') return list[ref]||null;

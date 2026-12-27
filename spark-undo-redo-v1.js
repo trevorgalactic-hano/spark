@@ -605,7 +605,7 @@
     booted = true;
     injectCSS();
     placeButtons();
-    setInterval(function () { placeButtons(); tick(); syncButtons(); }, POLL_MS);
+    setInterval(function () { if (window.galaSparkPlaying) return; placeButtons(); tick(); syncButtons(); }, POLL_MS);
     setTimeout(function () { committed = capture(); lastSeenJson = committed && committed.json; activeProject = projectId(); syncButtons(); }, 1200);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

@@ -200,6 +200,9 @@
           oldest.node.stop(t + 0.015);
           state.voicesStolen++;
         } catch (e) {}
+        (function (nd) {
+          setTimeout(function () { try { nd.disconnect(); } catch (e) {} }, 60);
+        })(oldest.node);
       }
     }
   }
@@ -242,7 +245,10 @@
               };
             }
             if (typeof node.addEventListener === 'function') {
-              node.addEventListener('ended', function () { rec.ended = true; }, { once: true });
+              node.addEventListener('ended', function () {
+                rec.ended = true;
+                try { node.disconnect(); } catch (e) {}
+              }, { once: true });
             }
           } catch (e) {}
           return node;

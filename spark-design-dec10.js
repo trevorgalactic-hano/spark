@@ -957,11 +957,12 @@ function tagHooks(){
 }
 var hookQ=0; try{ new MutationObserver(function(){ if(hookQ) return; hookQ=requestAnimationFrame(function(){ hookQ=0; tagHooks(); }); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
 
-setInterval(function(){ try{ transportWords(); }catch(e){} },250);
+setInterval(function(){ if(window.galaSparkPlaying) return; try{ transportWords(); }catch(e){} },250);
 mount();
 try{ placeMagic(); labelLoop(); fixNames(); }catch(e){}
 tagHooks();
 setInterval(function(){
+  if(window.galaSparkPlaying) return;
   tagHooks();
   try{ flushHistory(); }catch(e){}
   try{ placeMagic(); labelLoop(); fixNames(); redoBtns(); syncUndo(); transportWords(); syncNav(); placeStepBar(); deskChords(); }catch(e){}

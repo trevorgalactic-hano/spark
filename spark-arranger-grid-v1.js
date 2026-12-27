@@ -1585,10 +1585,18 @@
       var loopEnd = loopOn ? Math.max(loopStart + m.beatsPerBar, (tp.loopB || 4) * m.beatsPerBar) : computeTotalBars() * m.beatsPerBar;
       cachedLoopOn = loopOn; cachedLoopStart = loopStart; cachedLoopEnd = loopEnd;
 
-      var lookAheadSec = 0.22;
+      var lookAheadSec = 0.20;
       var chunkBeats = 0.25;
+      if (STATE.playNextAudioT < now - 0.06) {
+        var skippedSec = now + 0.02 - STATE.playNextAudioT;
+        STATE.playNextAudioT = now + 0.02;
+        STATE.playNextBeat += skippedSec / bSec;
+        if (loopOn && STATE.playNextBeat >= loopEnd) {
+          STATE.playNextBeat = loopStart + ((STATE.playNextBeat - loopStart) % Math.max(0.25, loopEnd - loopStart));
+        }
+      }
       var guard = 0;
-      while (STATE.playNextAudioT < now + lookAheadSec && guard++ < 48) {
+      while (STATE.playNextAudioT < now + lookAheadSec && guard++ < 16) {
         var b0 = STATE.playNextBeat;
         var b1 = b0 + chunkBeats;
         if (loopOn && b1 > loopEnd) {
@@ -1630,8 +1638,26 @@
       // Throttle HUD text writes to ~15fps to avoid layout/DOM churn while keeping playhead silky 60fps
       if (!lastHudMs || (rafTs - lastHudMs) >= 64) {
         lastHudMs = rafTs;
-        var posHtml = formatPosBBT(liveBeat);
-        ['sdPosBig', 'sdPosBigP'].forEach(function (id) { var e = $(id); if (e && e.innerHTML !== posHtml) e.innerHTML = posHtml; });
+        var bVal = Math.max(0, liveBeat || 0);
+        var mNow = getMeter();
+        var barN = Math.floor(bVal / mNow.beatsPerBar + 1e-6) + 1;
+        var inBarN = bVal - (barN - 1) * mNow.beatsPerBar;
+        var beatN = Math.min(mNow.ticksPerBar, Math.floor(inBarN / mNow.unit + 1e-6) + 1);
+        var fracN = Math.max(0, inBarN - (beatN - 1) * mNow.unit);
+        var tickN = Math.min(4, Math.floor((fracN / mNow.unit) * 4 + 1e-6) + 1);
+        var barS = String(barN).padStart(3, '0'), beatS = String(beatN), tickS = String(tickN);
+        ['sdPosBig', 'sdPosBigP'].forEach(function (id) {
+          var e = $(id); if (!e) return;
+          if (!e.__bbtNodes) {
+            e.innerHTML = '<span></span><i>·</i><span></span><i>·</i><span></span>';
+            var sp = e.querySelectorAll('span');
+            e.__bbtNodes = [sp[0].appendChild(document.createTextNode('')), sp[1].appendChild(document.createTextNode('')), sp[2].appendChild(document.createTextNode(''))];
+          }
+          var bn = e.__bbtNodes;
+          if (bn[0].nodeValue !== barS) bn[0].nodeValue = barS;
+          if (bn[1].nodeValue !== beatS) bn[1].nodeValue = beatS;
+          if (bn[2].nodeValue !== tickS) bn[2].nodeValue = tickS;
+        });
         var secs = liveBeat * bSec;
         var mins = Math.floor(secs / 60);
         var remS = (secs % 60).toFixed(3).padStart(6, '0');

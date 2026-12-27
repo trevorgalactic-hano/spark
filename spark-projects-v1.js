@@ -714,8 +714,9 @@
     if (state.dirtySaveTimer) clearTimeout(state.dirtySaveTimer);
     state.dirtySaveTimer = setTimeout(function () {
       state.dirtySaveTimer = null;
+      if (window.galaSparkPlaying) { scheduleAutoSave(); return; }
       saveActiveNow();
-    }, 500);
+    }, window.galaSparkPlaying ? 1500 : 500);
   }
 
   function scheduleCloudPush() {

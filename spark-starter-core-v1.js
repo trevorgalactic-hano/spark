@@ -114,7 +114,7 @@ setInterval(function(){
   var step=window.galaSparkStep|0, c=chain.track.gclClips; if(!c) return;
   if(step>=8&&step<14&&chain.queuedFor!==c.playing){ var next=((c.playing|0)+1)%chain.bars; chain.queuedFor=c.playing; try{ d7.clips.queue(chain.track,next); }catch(e){} }
   if(step<8) chain.queuedFor=-1;
-},20);
+},60);
 
 /* =====================================================================================================
    KEY + SCALE (through the key changer) and SNAP (Spark's STAY IN KEY + Sound Lab keys + MIDI)

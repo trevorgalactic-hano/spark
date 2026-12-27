@@ -371,6 +371,7 @@
       g.gain.setValueAtTime(Math.max(0.0001, gainVal), t);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       src.connect(flt); flt.connect(g); g.connect(dest);
+      src.onended = function () { try { src.disconnect(); } catch (e) {} try { flt.disconnect(); } catch (e) {} try { g.disconnect(); } catch (e) {} };
       src.start(t);
       src.stop(t + dur + 0.01);
       return src;
@@ -378,8 +379,67 @@
   }
 
   var activeVoices = [];
+  function disconnectVoiceNodes(v) {
+    if (!v || v._disconnected) return;
+    v._disconnected = true;
+    if (v._nodes) {
+      for (var i = 0; i < v._nodes.length; i++) {
+        try { v._nodes[i].disconnect(); } catch (e) {}
+      }
+      v._nodes = null;
+    } else {
+      if (v.oscs) v.oscs.forEach(function (o) { try { o.disconnect(); } catch (e) {} });
+      if (v.amp) { try { v.amp.disconnect(); } catch (e) {} }
+    }
+  }
   function stopVoiceNodes(v, at) {
-    v.oscs.forEach(function (o) { try { o.stop(at); } catch (e) {} });
+    var oscs = v.oscs || [];
+    var remaining = oscs.length;
+    if (remaining === 0) {
+      disconnectVoiceNodes(v);
+      return;
+    }
+    oscs.forEach(function (o) {
+      try {
+        o.addEventListener('ended', function () {
+          try { o.disconnect(); } catch (e) {}
+          if (--remaining <= 0) disconnectVoiceNodes(v);
+        }, { once: true });
+      } catch (e) {}
+      try { o.stop(at); } catch (e) {}
+    });
+    if (v.c && typeof v.c.currentTime === 'number' && typeof OfflineAudioContext === 'undefined' || (v.c && !(v.c instanceof OfflineAudioContext))) {
+      var delayMs = Math.max(80, Math.min(8000, Math.round((at - (v.c ? v.c.currentTime : 0) + 0.18) * 1000)));
+      setTimeout(function () { disconnectVoiceNodes(v); }, delayMs);
+    }
+  }
+  function runSynthCollecting(c, fn) {
+    var nodes = [];
+    var fns = ['createGain', 'createBiquadFilter', 'createOscillator', 'createBufferSource', 'createWaveShaper', 'createDelay', 'createStereoPanner'];
+    var saved = {};
+    for (var i = 0; i < fns.length; i++) {
+      var k = fns[i];
+      if (typeof c[k] === 'function') {
+        saved[k] = c[k];
+        (function (key, orig) {
+          c[key] = function () {
+            var nd = orig.apply(this, arguments);
+            nodes.push(nd);
+            return nd;
+          };
+        })(k, c[k]);
+      }
+    }
+    try {
+      var v = fn();
+      if (v) v._nodes = nodes;
+      return v;
+    } finally {
+      for (var j = 0; j < fns.length; j++) {
+        var rk = fns[j];
+        if (saved[rk]) c[rk] = saved[rk];
+      }
+    }
   }
   function pruneVoices(now) {
     activeVoices = activeVoices.filter(function (v) { return !v.endAt || v.endAt > now; });
@@ -424,10 +484,8 @@
         pruneVoices(now);
         var m = Math.round(clamp(midi, 12, 118));
         var vel = clamp((vol == null ? 0.9 : vol) / 0.9, 0.08, 1.25);
-        var st = '';
-        try { st = String(new Error().stack || ''); } catch (e) {}
-        var isSched = /scheduleStep|songScheduleStep|scheduleTakesAt|scheduleWindow/.test(st) || (t > now + 0.018);
-        var v = ci.synth(c, dest, m, Math.max(now, t || now), vel, !isSched);
+        var isSched = (t > now + 0.018) || !!window.galaSparkPlaying || (typeof OfflineAudioContext !== 'undefined' && c instanceof OfflineAudioContext);
+        var v = runSynthCollecting(c, function () { return ci.synth(c, dest, m, Math.max(now, t || now), vel, !isSched); });
         v.c = c; v.midi = m; v.live = !isSched; v.released = false;
         activeVoices.push(v);
 

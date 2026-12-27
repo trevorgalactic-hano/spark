@@ -901,45 +901,63 @@
     for (var i = 0; i < n; i++) { var x = (i * 2) / n - 1; curve[i] = Math.tanh(k * x) / norm; }
     return curve;
   }
+  var IR_CACHE = (typeof WeakMap === 'function') ? new WeakMap() : null;
   function makeIR(ctx) {
+    if (IR_CACHE && ctx) {
+      var cached = IR_CACHE.get(ctx);
+      if (cached) return cached;
+    }
     var sr = ctx.sampleRate || 44100, dur = 2.4, len = Math.floor(sr * dur);
     var buf = ctx.createBuffer(2, len, sr);
     for (var ch = 0; ch < 2; ch++) {
       var d = buf.getChannelData(ch);
       for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6) * 0.6;
     }
+    if (IR_CACHE && ctx) IR_CACHE.set(ctx, buf);
     return buf;
   }
   function buildInsert(ctx, dest) {
     var ins = { ctx: ctx, dest: dest, input: ctx.createGain(), output: ctx.createGain(), offline: false };
     try { ins.offline = typeof OfflineAudioContext !== 'undefined' && ctx instanceof OfflineAudioContext; } catch (e) {}
-    var drive = ctx.createWaveShaper();
-    drive.curve = makeDriveCurve(0.7);
-    try { drive.oversample = '2x'; } catch (e) {}
     var driveDry = ctx.createGain(), driveWet = ctx.createGain();
     driveDry.gain.value = 1; driveWet.gain.value = 0;
     var filt = ctx.createBiquadFilter();
     filt.type = 'lowpass'; filt.frequency.value = 20000; filt.Q.value = 0.9;
-    var dly = ctx.createDelay(2.0);
-    dly.delayTime.value = 60 / 96 * 0.75;
-    var dlyFb = ctx.createGain(); dlyFb.gain.value = 0.35;
     var dlyWet = ctx.createGain(); dlyWet.gain.value = 0;
-    var rev = ctx.createConvolver();
-    try { rev.buffer = makeIR(ctx); } catch (e) {}
     var revWet = ctx.createGain(); revWet.gain.value = 0;
     var pan = typeof ctx.createStereoPanner === 'function' ? ctx.createStereoPanner() : null;
     var vol = ctx.createGain();
+    var sum = ctx.createGain();
 
     ins.input.connect(driveDry); driveDry.connect(filt);
-    ins.input.connect(drive); drive.connect(driveWet); driveWet.connect(filt);
-    filt.connect(dly); dly.connect(dlyFb); dlyFb.connect(dly); dly.connect(dlyWet);
-    filt.connect(rev); rev.connect(revWet);
-    var sum = ctx.createGain();
-    filt.connect(sum); dlyWet.connect(sum); revWet.connect(sum);
+    filt.connect(sum);
     if (pan) { sum.connect(pan); pan.connect(vol); } else { sum.connect(vol); }
     vol.connect(ins.output);
     ins.output.connect(dest);
-    ins.n = { driveDry: driveDry, driveWet: driveWet, filt: filt, dly: dly, dlyWet: dlyWet, revWet: revWet, pan: pan, vol: vol };
+    ins.n = { drive: null, driveDry: driveDry, driveWet: driveWet, filt: filt, dly: null, dlyFb: null, dlyWet: dlyWet, rev: null, revWet: revWet, sum: sum, pan: pan, vol: vol };
+    ins.ensureDrive = function () {
+      if (ins.n.drive) return;
+      var drive = ctx.createWaveShaper();
+      drive.curve = makeDriveCurve(0.7);
+      try { drive.oversample = '2x'; } catch (e) {}
+      ins.input.connect(drive); drive.connect(driveWet); driveWet.connect(filt);
+      ins.n.drive = drive;
+    };
+    ins.ensureDelay = function () {
+      if (ins.n.dly) return;
+      var dly = ctx.createDelay(2.0);
+      dly.delayTime.value = 60 / 96 * 0.75;
+      var dlyFb = ctx.createGain(); dlyFb.gain.value = 0.35;
+      filt.connect(dly); dly.connect(dlyFb); dlyFb.connect(dly); dly.connect(dlyWet); dlyWet.connect(sum);
+      ins.n.dly = dly; ins.n.dlyFb = dlyFb;
+    };
+    ins.ensureReverb = function () {
+      if (ins.n.rev) return;
+      var rev = ctx.createConvolver();
+      try { rev.buffer = makeIR(ctx); } catch (e) {}
+      filt.connect(rev); rev.connect(revWet); revWet.connect(sum);
+      ins.n.rev = rev;
+    };
     ins.last = {};
     return ins;
   }
@@ -1054,11 +1072,14 @@
     var hz = vals.filter == null ? 20000 : filterHz(vals.filter);
     set(n.filt.frequency, hz, 'filt');
     var rv = vals.reverb == null ? 0 : clamp(vals.reverb, 0, 1) * 0.9;
+    if (rv > 0.0005 && ins.ensureReverb) ins.ensureReverb();
     set(n.revWet.gain, rv, 'rev');
     var dv = vals.delay == null ? 0 : clamp(vals.delay, 0, 1) * 0.8;
+    if (dv > 0.0005 && ins.ensureDelay) ins.ensureDelay();
     set(n.dlyWet.gain, dv, 'dly');
-    if (vals.delay != null) { try { n.dly.delayTime.setTargetAtTime(clamp(beatSec() * 0.75, 0.02, 1.9), now, 0.05); } catch (e) {} }
+    if (vals.delay != null && n.dly) { try { n.dly.delayTime.setTargetAtTime(clamp(beatSec() * 0.75, 0.02, 1.9), now, 0.05); } catch (e) {} }
     var dr = vals.drive == null ? 0 : clamp(vals.drive, 0, 1);
+    if (dr > 0.0005 && ins.ensureDrive) ins.ensureDrive();
     set(n.driveWet.gain, dr, 'drw');
     set(n.driveDry.gain, 1 - dr * 0.6, 'drd');
   }

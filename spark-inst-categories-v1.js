@@ -813,15 +813,15 @@
   }
 
   var pending = null;
-  function schedule() { if (pending) return; pending = setTimeout(function () { pending = null; apply(); }, 80); }
+  function schedule() { if (pending || window.galaSparkPlaying) return; pending = setTimeout(function () { pending = null; if (!window.galaSparkPlaying) apply(); }, 80); }
 
   function boot() {
     apply();
-    var mo = new MutationObserver(function () { schedule(); });
+    var mo = new MutationObserver(function () { if (!window.galaSparkPlaying) schedule(); });
     mo.observe(document.body, { childList: true, subtree: true });
     document.addEventListener('change', function (e) { if (e.target && e.target.matches && e.target.matches(SELECTORS)) schedule(); }, true);
     document.addEventListener('click', function () { setTimeout(syncClones, 30); }, false);
-    var n = 0, iv = setInterval(function () { apply(); if (++n > 40) clearInterval(iv); }, 250);
+    var n = 0, iv = setInterval(function () { if (!window.galaSparkPlaying) apply(); if (++n > 40) clearInterval(iv); }, 250);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 

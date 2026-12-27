@@ -248,7 +248,7 @@ setInterval(function(){
   var s=window.galaSparkStep;
   if(pend.size){ if(!jamPlaying()) commitDue(); else if(s===0) commitDue(); else if(lastStep>s && lastStep!==-1 && s>0){ /* downbeat passed without a read (muted track): commit now */ commitDue_force(); } }
   lastStep=jamPlaying()?s:-1;
-},10);
+},40);
 function commitDue_force(){ commitAll(); }
 function queue(tr,q){
   initClips(tr); instrument(tr);
@@ -425,7 +425,7 @@ function loadGroups(){ return dbDo('readonly',function(st){ return st.getAll(); 
 /* recording timing: when did the recorder really start, and where was the bar? */
 var rec={jamT0:null, pending:null};
 var wasJam=false;
-setInterval(function(){ var p=jamPlaying(); if(p&&!wasJam&&rec.jamT0==null){ var C=ctx(); if(C) rec.jamT0=C.currentTime+0.06-0.005; } if(!p) rec.jamT0=null; wasJam=p; },5);
+setInterval(function(){ var p=jamPlaying(); if(p&&!wasJam&&rec.jamT0==null){ var C=ctx(); if(C) rec.jamT0=C.currentTime+0.06-0.005; } if(!p) rec.jamT0=null; wasJam=p; },50);
 document.addEventListener('click',function(e){
   var b=e.target&&e.target.closest&&e.target.closest('#tpPlay,#stPlay,#sdPlay,#sdPlayP,#firstJamBtn'); if(!b||jamPlaying()) return;
   var C=ctx(); if(!C) return; var t=C.currentTime;

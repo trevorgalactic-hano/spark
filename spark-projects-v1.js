@@ -59,6 +59,8 @@
     switchGuard: false,
     switchGuardTimer: null,
     memSnapshots: {},
+    pendingActiveRestore: null,
+    openSeq: 0,
     initialized: false
   };
 
@@ -195,6 +197,22 @@
   }
 
   /* Detect whether a snapshot contains real composed/edited musical content vs an empty default shell */
+  /* HB-121: notes/clips/extra tracks only (ignores timelineBars, which survives in its own key after reload). */
+  function rawBodyMissing(id) {
+    try { return localStorage.getItem(DATA_PREFIX + id) == null; } catch (e) { return false; }
+  }
+
+  /* A stored body with zero tracks while the song's metadata says it has tracks is a blank shell. */
+  function isBlankShell(snap, meta) {
+    return !!snap && (!Array.isArray(snap.tracks) || snap.tracks.length === 0) && !!meta && (meta.trackCount || 0) > 0;
+  }
+
+  function hasNoteContent(snap) {
+    if (!snap) return false;
+    var probe = { tracks: snap.tracks, prod: snap.prod, timelineBars: 0 };
+    return hasMusicalContent(probe);
+  }
+
   function hasMusicalContent(snap) {
     if (!snap) return false;
     var lists = [];
@@ -664,6 +682,19 @@
     if (!meta) return null;
     var snap = captureLiveSnapshot(meta);
     snap.id = meta.id;
+    /* HB-121: active song body missing locally but safely in Spark Cloud, and the live engine
+       holds nothing musical (blank shell). Do not save/mark dirty; restore from cloud instead. */
+    if ((meta.cloudSynced || meta.syncedAt) && !hasNoteContent(snap)) {
+      var memOrLocal = loadProjectData(meta.id);
+      if (rawBodyMissing(meta.id) || isBlankShell(memOrLocal, meta)) {
+        if (memOrLocal && hasNoteContent(memOrLocal) && !isBlankShell(memOrLocal, meta)) {
+          saveProjectData(meta.id, memOrLocal); // keep the in-memory copy instead of a blank shell
+          return memOrLocal;
+        }
+        restoreActiveFromCloud(meta.id);
+        return null;
+      }
+    }
     /* HB-116 polish: opening My Songs / switching songs saves the live song first. When nothing
        actually changed since the stored copy, keep its Synced / Local state instead of
        downgrading a synced song to Local. Real edits change the content and still mark it dirty. */
@@ -769,10 +800,27 @@
       }
       state.activeId = activeId;
       // Ensure active project has data stored
-      if (!loadProjectData(activeId)) {
-        var am = findMeta(activeId);
+      var am0 = findMeta(activeId);
+      var storedActive = loadProjectData(activeId);
+      if (!storedActive || isBlankShell(storedActive, am0)) {
+        var am = am0;
         var snap = captureLiveSnapshot(am);
-        saveProjectData(activeId, snap);
+        /* HB-121: the active song body was evicted from localStorage (quota) and it lives in
+           Spark Cloud. Never replace it with a blank/live shell; restore it from the cloud. */
+        if (am && (am.cloudSynced || am.syncedAt) && !hasNoteContent(snap)) {
+          state.pendingActiveRestore = activeId;
+          if (storedActive) removeProjectData(activeId);
+        } else {
+          saveProjectData(activeId, snap);
+        }
+      } else if (!state.pendingActiveRestore) {
+        /* HB-121: the engine boots from galaSparkDJV1. If that copy is gone (quota eviction) while the
+           active song body is intact, load the stored body instead of leaving a blank live shell
+           that a later autosave would write back over the song. */
+        var liveNow = captureLiveSnapshot(am0);
+        if (!hasNoteContent(liveNow) && hasNoteContent(storedActive)) {
+          state.bootApplyStored = storedActive;
+        }
       }
     }
   }
@@ -902,6 +950,72 @@
     });
   }
 
+  /* HB-121: follow Firestore nextPageToken so every page of songs is pulled (large libraries
+     of full-length songs are split across pages by the per-response payload limit). */
+  function listAllCloudDocs(session) {
+    var base = FS_BASE + '/users/' + encodeURIComponent(session.localId) + '/projects?pageSize=100';
+    var all = [];
+    var pages = 0;
+    var MAX_PAGES = 50; // safety cap: 5,000 songs
+    function next(pageToken) {
+      var url = base + (pageToken ? '&pageToken=' + encodeURIComponent(pageToken) : '');
+      return fsFetch(url, session).then(function (res) {
+        if (!res.ok) throw new Error('FS_LIST_' + res.status);
+        return res.json();
+      }).then(function (body) {
+        pages++;
+        if (body && Array.isArray(body.documents)) {
+          for (var i = 0; i < body.documents.length; i++) all.push(body.documents[i]);
+        }
+        var tok = body && body.nextPageToken;
+        if (tok && pages < MAX_PAGES && tok !== pageToken) return next(tok);
+        return all;
+      });
+    }
+    return next(null);
+  }
+
+  /* HB-121: fetch a single song body from Spark Cloud (used when its localStorage copy was evicted). */
+  function fetchOneProject(session, id) {
+    if (!session || !id) return Promise.resolve(null);
+    var url = FS_BASE + '/users/' + encodeURIComponent(session.localId) + '/projects/' + encodeURIComponent(id);
+    return fsFetch(url, session).then(function (res) {
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error('FS_GET_' + res.status);
+      return res.json();
+    }).then(function (doc) {
+      return doc ? fromFirestoreDoc(doc) : null;
+    });
+  }
+
+  var restoringActive = {};
+  function restoreActiveFromCloud(id) {
+    if (!id || restoringActive[id]) return Promise.resolve(false);
+    restoringActive[id] = true;
+    return getValidSession().then(function (session) {
+      if (!session) return false;
+      return fetchOneProject(session, id).then(function (snap) {
+        if (!snap) return false;
+        var m = findMeta(id);
+        if (!m) return false;
+        var cur = loadProjectData(id);
+        if (cur && !isBlankShell(cur, m)) return true;
+        saveProjectData(id, snap);
+        m.dirty = false;
+        m.cloudSynced = true;
+        m.syncedAt = Date.now();
+        saveIndex();
+        if (state.pendingActiveRestore === id) state.pendingActiveRestore = null;
+        if (id === state.activeId) applySnapshotToLive(snap);
+        if (state.open) renderModalBody();
+        return true;
+      });
+    }).catch(function () { return false; }).then(function (ok) {
+      delete restoringActive[id];
+      return ok;
+    });
+  }
+
   function syncNow(opts) {
     opts = opts || {};
     if (state.syncing) return Promise.resolve({ status: 'busy' });
@@ -924,12 +1038,7 @@
       // Flush active project locally first
       saveActiveNow({ skipCloud: true });
 
-      var listUrl = FS_BASE + '/users/' + encodeURIComponent(session.localId) + '/projects?pageSize=100';
-      return fsFetch(listUrl, session).then(function (res) {
-        if (!res.ok) throw new Error('FS_LIST_' + res.status);
-        return res.json();
-      }).then(function (body) {
-        var cloudDocs = (body && Array.isArray(body.documents)) ? body.documents : [];
+      return listAllCloudDocs(session).then(function (cloudDocs) {
         var cloudMap = {};
         var deletedSet = loadDeletedSet();
         var activeNeedsReload = false;
@@ -974,7 +1083,10 @@
             return;
           }
 
-          if ((snap.updatedAt || 0) > (local.updatedAt || 0) && !local.dirty) {
+          /* HB-121: local body evicted from localStorage -> restore it from cloud even when the
+             cloud copy is not newer. (A dirty body that still exists locally keeps overwrite protection.) */
+          var localBodyMissing = !localSnap || (isBlankShell(localSnap, local) && hasMusicalContent(snap));
+          if (localBodyMissing || ((snap.updatedAt || 0) > (local.updatedAt || 0) && !local.dirty)) {
             saveProjectData(snap.id, snap);
             var um = metaFromSnapshot(snap, { syncedAt: Date.now(), cloudSynced: true, dirty: false });
             var idx = state.projects.indexOf(local);
@@ -1015,7 +1127,11 @@
 
         return Promise.all(pushes).then(function () {
           saveIndex();
+          if (state.pendingActiveRestore && loadProjectData(state.pendingActiveRestore)) state.pendingActiveRestore = null;
           if (activeNeedsReload) applySnapshotToLive(activeNeedsReload);
+          else if (state.pendingActiveRestore && state.pendingActiveRestore === state.activeId) {
+            restoreActiveFromCloud(state.pendingActiveRestore);
+          }
           state.syncing = false;
           state.syncStatus = 'synced';
           state.lastSyncAt = Date.now();
@@ -1036,15 +1152,7 @@
   }
 
   /* ==================== PROJECT CRUD ==================== */
-  function openProject(id, opts) {
-    opts = opts || {};
-    var meta = findMeta(id);
-    if (!meta) return false;
-    if (state.activeId && state.activeId !== id) {
-      saveActiveNow({ skipCloud: true });
-    }
-    var snap = loadProjectData(id);
-    if (!snap) return false;
+  function finishOpenProject(id, snap, opts) {
     pauseAutoSave();
     state.switchGuard = true;
     state.activeId = id;
@@ -1054,6 +1162,54 @@
     if (!opts.keepOpen) closeModal();
     else renderModalBody();
     return true;
+  }
+
+  function openProject(id, opts) {
+    opts = opts || {};
+    var meta = findMeta(id);
+    if (!meta) return false;
+    var seq = ++state.openSeq;
+    if (state.activeId && state.activeId !== id) {
+      saveActiveNow({ skipCloud: true });
+    }
+    var snap = loadProjectData(id);
+    if (snap) return finishOpenProject(id, snap, opts);
+
+    /* HB-121: body was evicted from localStorage after a reload -> fetch it from Spark Cloud. */
+    var title = meta.title || 'song';
+    if (!meta.cloudSynced && !readAuthSession()) return false;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      showNotice("You're offline · '" + title + "' is saved in Spark Cloud. Reconnect and tap Open again.");
+      return Promise.resolve(false);
+    }
+    showNotice("Loading '" + title + "' from Spark Cloud…");
+    return getValidSession().then(function (session) {
+      if (!session) {
+        showNotice("Sign in to load '" + title + "' from Spark Cloud.");
+        return false;
+      }
+      return fetchOneProject(session, id).then(function (cloudSnap) {
+        if (!cloudSnap) {
+          showNotice("Couldn't find '" + title + "' in Spark Cloud.");
+          return false;
+        }
+        saveProjectData(id, cloudSnap);
+        var m = findMeta(id);
+        if (m && !m.dirty) {
+          m.cloudSynced = true;
+          m.dirty = false;
+          m.bars = reportedBars(cloudSnap);
+          if (Array.isArray(cloudSnap.tracks)) m.trackCount = cloudSnap.tracks.length;
+          saveIndex();
+        }
+        if (seq !== state.openSeq) return false; // user opened another song meanwhile
+        noticeText = '';
+        return finishOpenProject(id, cloudSnap, opts);
+      });
+    }).catch(function () {
+      showNotice("Couldn't load '" + title + "' from Spark Cloud · check your connection and try again.");
+      return false;
+    });
   }
 
   function createProject(opts) {
@@ -1105,7 +1261,23 @@
     if (id === state.activeId) saveActiveNow({ skipCloud: true });
     var origMeta = findMeta(id);
     var origSnap = loadProjectData(id);
-    if (!origMeta || !origSnap) return null;
+    if (!origMeta) return null;
+    if (!origSnap) {
+      /* HB-121: source body evicted from localStorage -> fetch from Spark Cloud, then duplicate. */
+      if (!readAuthSession()) return null;
+      showNotice("Loading '" + (origMeta.title || 'song') + "' from Spark Cloud…");
+      return getValidSession().then(function (session) {
+        if (!session) return null;
+        return fetchOneProject(session, id).then(function (cloudSnap) {
+          if (!cloudSnap) return null;
+          saveProjectData(id, cloudSnap);
+          return duplicateProject(id);
+        });
+      }).catch(function () {
+        showNotice("Couldn't load '" + (origMeta.title || 'song') + "' from Spark Cloud · check your connection and try again.");
+        return null;
+      });
+    }
     var copy = clone(origSnap);
     var now = Date.now();
     copy.id = uidNow();
@@ -1657,7 +1829,9 @@
         else if (act === 'cancelRename') { state.renamingId = null; renderModalBody(); }
         else if (act === 'duplicate') {
           var dup = duplicateProject(id);
-          if (dup) showNotice('✅ Duplicated as "' + dup.title + '".');
+          if (dup && typeof dup.then === 'function') {
+            dup.then(function (d) { if (d) showNotice('✅ Duplicated as "' + d.title + '".'); });
+          } else if (dup) showNotice('✅ Duplicated as "' + dup.title + '".');
         }
         else if (act === 'export') {
           if (downloadSparkFile(id)) showNotice('💾 Exported .spark project file.');
@@ -1717,6 +1891,11 @@
     state.initialized = true;
     injectStyles();
     ensureMigrated();
+    if (state.bootApplyStored) {
+      var bootSnap = state.bootApplyStored;
+      state.bootApplyStored = null;
+      try { applySnapshotToLive(bootSnap); } catch (e) {}
+    }
     hookSaveProj();
     wireTopBar();
 

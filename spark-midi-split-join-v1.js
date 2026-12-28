@@ -729,8 +729,8 @@
     if (isTyping(e.target) || isTyping(document.activeElement)) return;
     var k = (e.key || '').toLowerCase();
     var mod = e.metaKey || e.ctrlKey;
-    if (mod && !e.shiftKey && (k === 'e' || k === 't')) {
-      if (k === 't') {
+    if (mod && !e.shiftKey && (k === 'e' || k === 't' || k === 's')) {
+      if (k === 't' || k === 's') {
         var sme = $('smeRoot');
         if (sme && !sme.hidden && getComputedStyle(sme).display !== 'none' && sme.getClientRects().length) return;
         if (document.body.classList.contains('sp2-modal-open')) return;
@@ -759,7 +759,7 @@
         e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
         splitAtPlayhead();
       }, true);
-      b.title = 'Split MIDI or audio clip at playhead (Cmd+T / Ctrl+T)';
+      b.title = 'Split MIDI or audio clip at playhead (Ctrl+S / Cmd+S, or Ctrl+T / Cmd+T)';
     });
   }
 

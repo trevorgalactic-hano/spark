@@ -767,8 +767,10 @@
         const preset = PRESET_MAP[tr.presetId] || PRESETS[0];
         (tr.clips || []).forEach(cl => {
           (cl.notes || []).forEach(nt => {
-            const when = Math.max(0, ((cl.startBeat || 0) + (nt.start || 0)) * secPerBeat);
-            const dur = Math.max(0.05, (nt.dur || 0.5) * secPerBeat);
+            const win = mobileNoteWindow(cl, nt);
+            if (!win) return;
+            const when = Math.max(0, win.start * secPerBeat);
+            const dur = Math.max(0.05, win.dur * secPerBeat);
             const vel = nt.vel ?? 0.85;
             if (preset.type === 'drums' || nt.isDrum) {
               this._triggerDrum(offline, masterIn, revSend, null, tr, preset.kitStyle || 'trap', nt.pitch, vel, when, noiseBuf, false);
@@ -1040,13 +1042,15 @@
       (tr.clips || []).forEach(cl => {
         if (cl === activeRecClip) return; // don't echo live recording
         (cl.notes || []).forEach((nt, idx) => {
-          const absBeat = (cl.startBeat || 0) + (nt.start || 0);
+          const win = mobileNoteWindow(cl, nt);
+          if (!win) return;
+          const absBeat = win.start;
           if (absBeat >= prevBeat && absBeat < playheadBeat + 0.05) {
             const key = cl.id + ':' + idx + ':' + Math.floor(absBeat * 100);
             if (!scheduledNoteKeys.has(key)) {
               scheduledNoteKeys.add(key);
               const offsetSec = Math.max(0, (absBeat - playheadBeat) * spb);
-              engine.triggerNote(tr, nt.pitch, nt.vel ?? 0.85, Math.max(0.06, (nt.dur || 0.5) * spb), ctxNow + offsetSec);
+              engine.triggerNote(tr, nt.pitch, nt.vel ?? 0.85, Math.max(0.06, win.dur * spb), ctxNow + offsetSec);
             }
           }
         });
@@ -1290,6 +1294,36 @@
       clipActions.hidden = true;
     }
 
+    const rulerScroll = document.createElement('div');
+    rulerScroll.className = 'sm-lane-timeline-scroll sm-ruler-scroll';
+    rulerScroll.id = 'sm-ruler-scroll';
+    const ruler = document.createElement('div');
+    ruler.className = 'sm-ruler';
+    ruler.id = 'sm-ruler';
+    ruler.style.width = totalWidth + 'px';
+    ruler.setAttribute('role', 'slider');
+    ruler.setAttribute('aria-label', 'Playhead position');
+    ruler.setAttribute('aria-valuemin', '0');
+    ruler.setAttribute('aria-valuemax', String(project.bars * 4));
+    ruler.setAttribute('aria-valuenow', String(playheadBeat));
+    ruler.tabIndex = 0;
+    ruler.title = 'Tap or drag to move the playhead. Alt/Option: no snap.';
+    for (let b = 0; b < project.bars; b++) {
+      const mark = document.createElement('span');
+      mark.className = 'sm-ruler-bar';
+      mark.style.left = (b * pxPerBar) + 'px';
+      mark.textContent = String(b + 1);
+      ruler.appendChild(mark);
+    }
+    const rulerPh = document.createElement('div');
+    rulerPh.className = 'sm-playhead';
+    rulerPh.style.left = ((playheadBeat / 4) * pxPerBar) + 'px';
+    ruler.appendChild(rulerPh);
+    bindMobileRuler(ruler);
+    rulerScroll.appendChild(ruler);
+    list.appendChild(rulerScroll);
+    rulerScroll.addEventListener('scroll', () => syncMobileScroll(rulerScroll), { passive: true });
+
     project.tracks.forEach((tr, idx) => {
       const preset = PRESET_MAP[tr.presetId] || PRESETS[0];
       const lane = document.createElement('div');
@@ -1382,9 +1416,13 @@
         clipEl.style.left = ((cl.startBeat / 4) * pxPerBar) + 'px';
         clipEl.style.width = Math.max(32, (cl.lengthBeats / 4) * pxPerBar - 2) + 'px';
         clipEl.style.background = tr.color;
-        clipEl.textContent = (cl.name || preset.name) + ' (' + (cl.notes ? cl.notes.length : 0) + ')';
+        const visibleCount = (cl.notes || []).filter(n => !cl.trimmed || ((n.start || 0) >= 0 && (n.start || 0) < cl.lengthBeats)).length;
+        clipEl.textContent = (cl.name || preset.name) + ' (' + visibleCount + ')';
+        clipEl.dataset.clipId = cl.id;
+        bindMobileClipDrag(clipEl, tr, cl);
         clipEl.addEventListener('click', (e) => {
           e.stopPropagation();
+          if (suppressMobileClipClick) { suppressMobileClipClick = false; return; }
           selectedClipRef = { trackId: tr.id, clipId: cl.id };
           $('sm-clip-sel-label').textContent = tr.name + ' · Bar ' + (Math.floor(cl.startBeat / 4) + 1);
           renderArrangeLanes();
@@ -1393,9 +1431,205 @@
       });
 
       scroll.appendChild(tl);
+      scroll.addEventListener('scroll', () => syncMobileScroll(scroll), { passive: true });
       lane.append(head, scroll);
       list.appendChild(lane);
     });
+    list.querySelectorAll('.sm-lane-timeline-scroll').forEach(sc => { sc.scrollLeft = mobileTimelineScroll; });
+  }
+
+  let mobileTimelineScroll = 0;
+  let suppressMobileClipClick = false;
+  const mround = v => Math.round(v * 1000) / 1000;
+  function syncMobileScroll(source) {
+    const x = source.scrollLeft;
+    if (!source.isConnected) return;
+    mobileTimelineScroll = x;
+    document.querySelectorAll('#sm-lanes-list .sm-lane-timeline-scroll').forEach(sc => {
+      if (sc !== source && Math.abs(sc.scrollLeft - x) > 0.5) sc.scrollLeft = x;
+    });
+  }
+  function mobileSeek(beat) {
+    if (isRecording) return;
+    playheadBeat = Math.max(0, Math.min(project.bars * 4 - 0.001, mround(beat)));
+    scheduledNoteKeys.clear();
+    nextMetroBeat = Math.ceil(playheadBeat - 1e-6);
+    if (isPlaying && performance.now() >= lastTickMs) lastTickMs = performance.now();
+    mobileSeekPending = isPlaying;
+    updatePlayheadVisuals();
+  }
+  let mobileSeekPending = false;
+
+  function bindMobileRuler(ruler) {
+    let dragId = null;
+    let tip = null;
+    function apply(e) {
+      const rect = ruler.getBoundingClientRect();
+      let b = Math.max(0, (e.clientX - rect.left) / 16);
+      const grid = quantizeStep > 0 ? quantizeStep : 0;
+      if (!e.altKey && grid) b = Math.round(b / grid) * grid;
+      b = Math.min(b, project.bars * 4 - 0.001);
+      mobileSeek(b);
+      if (!tip) {
+        document.querySelectorAll('.sm-ruler-tip').forEach(old => old.remove());
+        tip = document.createElement('div');
+        tip.className = 'sm-ruler-tip';
+        document.body.appendChild(tip);
+      }
+      tip.textContent = (Math.floor(playheadBeat / 4 + 1e-6) + 1) + '.' + (Math.floor((playheadBeat % 4) + 1e-6) + 1);
+      tip.style.left = Math.max(4, Math.min(innerWidth - 64, e.clientX - 24)) + 'px';
+      tip.style.top = (rect.bottom + 4) + 'px';
+    }
+    function end(e) {
+      if (dragId === null || (e && e.pointerId !== dragId)) return;
+      dragId = null;
+      const old = tip; tip = null;
+      if (old) setTimeout(() => old.remove(), 700);
+    }
+    ruler.addEventListener('pointerdown', e => {
+      if (e.button != null && e.button !== 0) return;
+      e.preventDefault();
+      dragId = e.pointerId;
+      try { ruler.setPointerCapture(e.pointerId); } catch (err) {}
+      apply(e);
+    });
+    ruler.addEventListener('pointermove', e => { if (e.pointerId === dragId) { e.preventDefault(); apply(e); } });
+    ruler.addEventListener('pointerup', end);
+    ruler.addEventListener('pointercancel', end);
+    ruler.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        mobileSeek(playheadBeat + (e.key === 'ArrowRight' ? 1 : -1) * (quantizeStep || 0.25));
+      }
+    });
+  }
+
+  function mobileNoteWindow(cl, nt) {
+    const start = nt.start || 0;
+    const dur = nt.dur || 0.5;
+    if (!cl.trimmed && !cl.splitClip) return { start: (cl.startBeat || 0) + start, dur: dur };
+    const end = Math.min(cl.lengthBeats, start + dur);
+    const visible = Math.max(0, start);
+    if (end <= visible || start >= cl.lengthBeats) return null;
+    return { start: (cl.startBeat || 0) + visible, dur: end - visible };
+  }
+
+  function splitMobileAtPlayhead() {
+    const at = mround(playheadBeat);
+    let targets = [];
+    if (selectedClipRef) {
+      const tr = project.tracks.find(t => t.id === selectedClipRef.trackId);
+      const cl = tr && (tr.clips || []).find(c => c.id === selectedClipRef.clipId);
+      if (cl) targets.push({ tr, cl });
+    } else {
+      const tr = currentTrack();
+      targets = (tr.clips || []).map(cl => ({ tr, cl }));
+    }
+    targets = targets.filter(({ cl }) => cl !== activeRecClip && at > cl.startBeat + 0.0625 - 1e-6 && at < cl.startBeat + cl.lengthBeats - 0.0625 + 1e-6);
+    if (!targets.length) {
+      $('sm-playhead-readout').textContent = 'Place playhead inside a clip to split';
+      setTimeout(updatePlayheadVisuals, 1600);
+      return false;
+    }
+    pushUndo();
+    targets.forEach(({ tr, cl }) => {
+      const cut = mround(at - cl.startBeat);
+      const right = JSON.parse(JSON.stringify(cl));
+      right.id = 'cl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      right.startBeat = at;
+      right.lengthBeats = mround(cl.lengthBeats - cut);
+      right.name = (cl.name || 'Clip') + ' (B)';
+      right.notes = [];
+      const left = [];
+      (cl.notes || []).forEach(nt => {
+        const st = nt.start || 0;
+        if (st < cut - 1e-6) {
+          const cp = Object.assign({}, nt);
+          if (st + (nt.dur || 0.5) > cut) cp.dur = mround(cut - st);
+          left.push(cp);
+        } else {
+          right.notes.push(Object.assign({}, nt, { start: mround(st - cut) }));
+        }
+      });
+      cl.notes = left;
+      cl.lengthBeats = cut;
+      cl.splitClip = true;
+      right.splitClip = true;
+      tr.clips.splice(tr.clips.indexOf(cl) + 1, 0, right);
+    });
+    if (targets.length === 1) {
+      const { tr, cl } = targets[0];
+      const right = tr.clips[tr.clips.indexOf(cl) + 1];
+      selectedClipRef = { trackId: tr.id, clipId: right.id };
+    } else selectedClipRef = null;
+    renderArrangeLanes();
+    return true;
+  }
+
+  function bindMobileClipDrag(el, tr, cl) {
+    ['l', 'r'].forEach(edge => {
+      const h = document.createElement('span');
+      h.className = 'sm-clip-trim sm-clip-trim-' + edge;
+      h.dataset.edge = edge;
+      h.setAttribute('aria-label', edge === 'l' ? 'Trim clip start' : 'Trim clip end');
+      h.title = edge === 'l' ? 'Drag to trim start' : 'Drag to trim end';
+      el.appendChild(h);
+    });
+    let d = null;
+    el.addEventListener('pointerdown', e => {
+      if (e.button != null && e.button !== 0) return;
+      suppressMobileClipClick = false;
+      const h = e.target.closest('.sm-clip-trim');
+      const selected = selectedClipRef && selectedClipRef.clipId === cl.id && selectedClipRef.trackId === tr.id;
+      if (!h && !selected) return;
+      d = {
+        id: e.pointerId, edge: h ? h.dataset.edge : null, x: e.clientX, moved: false,
+        start: cl.startBeat || 0, len: cl.lengthBeats || 4,
+        notes: JSON.parse(JSON.stringify(cl.notes || [])),
+        scroll: el.parentElement.parentElement.scrollLeft
+      };
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      if (h) { e.preventDefault(); e.stopPropagation(); }
+    });
+    el.addEventListener('pointermove', e => {
+      if (!d || e.pointerId !== d.id) return;
+      const sc = el.parentElement.parentElement;
+      const dx = e.clientX - d.x + (sc.scrollLeft - d.scroll);
+      if (!d.moved && Math.abs(dx) < 4) return;
+      if (!d.moved) { d.moved = true; pushUndo(); }
+      e.preventDefault();
+      const grid = !e.altKey && quantizeStep > 0 ? quantizeStep : 0;
+      const snap = v => mround(grid ? Math.round(v / grid) * grid : v);
+      const delta = dx / 16;
+      const end = d.start + d.len;
+      if (d.edge === 'l') {
+        const st = Math.max(0, Math.min(end - 0.25, snap(d.start + delta)));
+        cl.startBeat = mround(st);
+        cl.lengthBeats = mround(end - st);
+        cl.notes = d.notes.map(n => Object.assign({}, n, { start: mround((n.start || 0) - (st - d.start)) }));
+        cl.trimmed = true;
+      } else if (d.edge === 'r') {
+        cl.lengthBeats = mround(Math.max(0.25, Math.min(project.bars * 4, snap(end + delta)) - d.start));
+        cl.trimmed = true;
+      } else {
+        cl.startBeat = Math.max(0, Math.min(Math.max(0, project.bars * 4 - d.len), snap(d.start + delta)));
+      }
+      el.style.left = (cl.startBeat * 16) + 'px';
+      el.style.width = Math.max(32, cl.lengthBeats * 16 - 2) + 'px';
+    });
+    function finish(e) {
+      if (!d || e.pointerId !== d.id) return;
+      const moved = d.moved;
+      d = null;
+      if (moved) {
+        suppressMobileClipClick = true;
+        setTimeout(() => { suppressMobileClipClick = false; }, 400);
+        renderArrangeLanes();
+      }
+    }
+    el.addEventListener('pointerup', finish);
+    el.addEventListener('pointercancel', finish);
+    if (selectedClipRef && selectedClipRef.clipId === cl.id && selectedClipRef.trackId === tr.id) el.classList.add('sm-clip-movable');
   }
 
   function updatePlayheadVisuals() {
@@ -1404,6 +1638,8 @@
     $('sm-playhead-readout').textContent = 'Bar ' + bar + '.' + beat;
     const leftPx = ((playheadBeat / 4) * 64) + 'px';
     document.querySelectorAll('.sm-playhead').forEach(el => { el.style.left = leftPx; });
+    const ruler = $('sm-ruler');
+    if (ruler) ruler.setAttribute('aria-valuenow', String(mround(playheadBeat)));
   }
 
   // --- Mix Tab ---
@@ -1810,6 +2046,17 @@
     $('sm-redo-btn').addEventListener('click', redo);
 
     // Selected Clip Actions
+    $('sm-clip-split').addEventListener('click', splitMobileAtPlayhead);
+    $('sm-arr-split').addEventListener('click', splitMobileAtPlayhead);
+    document.addEventListener('keydown', e => {
+      if (activeTab !== 'arrange' || e.repeat || e.altKey || e.shiftKey) return;
+      const t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if ((e.metaKey || e.ctrlKey) && (e.key || '').toLowerCase() === 't') {
+        e.preventDefault();
+        splitMobileAtPlayhead();
+      }
+    });
     $('sm-clip-dup').addEventListener('click', () => {
       if (!selectedClipRef) return;
       const tr = project.tracks.find(t => t.id === selectedClipRef.trackId);
@@ -1948,6 +2195,8 @@
   window.SparkMobileEngine = {
     engine,
     getProject: () => project,
+    getPlayhead: () => playheadBeat,
+    refresh: () => renderAll(),
     getStats: () => engine.getStats(),
     getPeak: () => engine.getPeak(),
     getNanCount: () => engine.getNanCount(),

@@ -534,7 +534,7 @@ var KEYS_LIST=[
   ['Play / pause','Space'],['Record (counts you in)','R'],['Stop and go back to the start','B'],['Click track (metronome) on/off','M'],['Repeat (loop) on/off','C'],
   ['Add a track','I'],['New song guide','N'],['Simple / Pro','V'],['Undo','Ctrl/⌘ + Z'],['Redo','Ctrl/⌘ + Shift + Z  or  Ctrl + Y'],
   ['Play notes in the song key (musical typing)','A W S E D F T G Y H U J K'],['Octave down / up (musical typing)','Z / X'],['Drum pads 1–8 / 9–16','1–8 / Shift + 1–8'],
-  ['Duplicate the selected region in Arrange','Ctrl/⌘ + D'],['Loop the selected region (add one more repeat)','L'],
+  ['Duplicate the selected region in Arrange','Ctrl/⌘ + D'],['Split MIDI or audio clips at the playhead','Ctrl/⌘ + T  or  Ctrl/⌘ + E'],['Move the playhead in Arrange','Click or drag the bar ruler (Alt/Option: no snap)'],['Edit the song loop on the ruler','Drag the gold top strip or Shift-drag while Loop is on'],['Loop the selected region (add one more repeat)','L'],
   ['Chord Player grid: middle octave row (while the Chord Player is showing)','1–7'],['Chord Player grid: one octave above the middle row','Shift + 1–7'],['Chord Player grid: one octave below the middle row','Alt + 1–7'],['Octave Player (from a circle wedge): close','Esc'],['Chord Player: move the octave window down / up','Z / X'],
   ['This list','?'],['Close a window or card','Esc']
 ];

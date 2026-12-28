@@ -1375,3 +1375,24 @@ button, select, input {
     animation-duration: 0.01ms !important;
   }
 }
+
+
+/* Arrange ruler seeking, splitting and trimming */
+.sm-ruler-scroll { overflow-x: hidden; padding-top: 0; padding-bottom: 0; position: relative; z-index: 2; background: #070c18; }
+.sm-status-bar { flex-wrap: wrap; }
+#sm-arr-split, #sm-clip-split { min-width: 44px; min-height: 44px; }
+.sm-clip { overflow: hidden; }
+.sm-clip .sm-clip-trim { color: #fff; }
+.sm-ruler { position: relative; height: 44px; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; background: #0d1528; touch-action: none; user-select: none; -webkit-user-select: none; cursor: text; }
+.sm-ruler-bar { position: absolute; top: 0; bottom: 0; width: 64px; box-sizing: border-box; border-left: 1px solid rgba(255,255,255,.18); padding: 13px 0 0 6px; color: #cbd5e1; font-size: 12px; font-weight: 700; pointer-events: none; }
+.sm-ruler-tip { position: fixed; z-index: 10000; pointer-events: none; padding: 4px 8px; border-radius: 6px; background: #07111f; border: 1px solid var(--cyan); color: #fff; font: 700 12px monospace; }
+.sm-lane-timeline { height: 66px; }
+.sm-clip { top: 14px; height: 48px; box-sizing: border-box; padding-left: 18px; padding-right: 18px; }
+.sm-clip.sm-clip-movable { touch-action: none; }
+.sm-clip-trim { position: absolute; top: 0; bottom: 0; width: 18px; cursor: ew-resize; touch-action: none; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.18); }
+.sm-clip-trim::after { content: ""; width: 3px; height: 26px; border-radius: 2px; background: rgba(255,255,255,.9); }
+.sm-clip-trim-l { left: 0; }
+.sm-clip-trim-r { right: 0; }
+.sm-clip-actions { flex-wrap: wrap; }
+.sm-clip-btn-group { flex-wrap: wrap; }
+@media (prefers-reduced-motion: reduce) { .sm-ruler-tip, .sm-clip { transition: none !important; animation: none !important; } }

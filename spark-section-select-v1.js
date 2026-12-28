@@ -938,6 +938,10 @@
       /* 1. Ruler click: move playhead cleanly to clicked bar */
       var ruScroll = target.closest('#sdRulerScroll');
       if (ruScroll) {
+        if (AG() && typeof AG().seekTo === 'function') {
+          requestAnimationFrame(updateUI);
+          return;
+        }
         if (target.closest('.loop')) return;
         var ru = $('sdRuler');
         if (ru) {

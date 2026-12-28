@@ -56,18 +56,19 @@
       '#sdRuler > #sdLoopBar, #sdRuler > #sdLoopBg{display:none!important}',
       '#sdRuler.ssl-on{touch-action:none!important}',
       '#sdRulerScroll.ssl-on{touch-action:none!important}',
-      '#sslCycle{position:absolute;top:1px;bottom:1px;z-index:5;box-sizing:border-box;border-radius:6px;',
+      '#sslCycle{position:absolute;top:0;height:14px;bottom:auto;z-index:5;box-sizing:border-box;border-radius:6px;',
       '  background:linear-gradient(180deg,rgba(255,220,120,.55),rgba(212,175,55,.34) 55%,rgba(170,128,24,.42));',
       '  border:1.5px solid #f1cf6a;box-shadow:0 0 12px rgba(241,207,106,.55),inset 0 0 8px rgba(255,226,140,.25);',
       '  cursor:grab;touch-action:none!important;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:visible}',
+      '@media (pointer:coarse){#sslCycle{height:18px}#sdRuler .bar b{top:21px}}',
       '#sslCycle.drag{cursor:grabbing;box-shadow:0 0 18px rgba(255,226,140,.85),inset 0 0 8px rgba(255,226,140,.35)}',
-      '#sslCycle .ssl-h{position:absolute;top:-2px;bottom:-2px;width:44px;touch-action:none!important;cursor:ew-resize;z-index:3;display:flex;align-items:center}',
+      '#sslCycle .ssl-h{position:absolute;top:0;bottom:0;width:44px;touch-action:none!important;cursor:ew-resize;z-index:3;display:flex;align-items:center}',
       '#sslCycle .ssl-h.a{left:0;justify-content:flex-start;padding-left:2px}',
       '#sslCycle .ssl-h.b{right:0;justify-content:flex-end;padding-right:2px}',
       '#sslCycle .ssl-h i{display:block;width:9px;height:100%;border-radius:4px;background:linear-gradient(180deg,#fff1bf,#e2b93f 50%,#a67f1c);',
       '  box-shadow:0 0 8px rgba(255,220,120,.8);border:1px solid #fff3c4;box-sizing:border-box;position:relative}',
       '#sslCycle .ssl-h i:after{content:"";position:absolute;left:3px;top:20%;bottom:20%;width:1px;background:rgba(40,28,4,.7);box-shadow:2px 0 0 rgba(40,28,4,.7)}',
-      '#sslCycle .ssl-lab{position:absolute;left:46px;top:50%;transform:translateY(-50%);z-index:2;white-space:nowrap;pointer-events:none;',
+      '#sslCycle .ssl-lab{display:none;position:absolute;left:46px;top:50%;transform:translateY(-50%);z-index:2;white-space:nowrap;pointer-events:none;',
       '  font:700 11px/1 var(--font-brand,system-ui),system-ui,sans-serif;letter-spacing:.03em;color:#1a1204;background:linear-gradient(180deg,#ffe9a3,#e6bd4a);',
       '  padding:3px 7px;border-radius:8px;border:1px solid #fff0b8;box-shadow:0 1px 6px rgba(0,0,0,.55);max-width:none}',
       '#sslCycle.narrow .ssl-lab{font-size:10px;padding:2px 5px}',
@@ -206,7 +207,7 @@
       b.classList.toggle('ssl-loop-on', !!S.on);
       if (b.getAttribute('data-sp-off') === 'true') b.setAttribute('data-sp-off', 'false');
       if (b.style.opacity === '0.6') b.style.opacity = '';
-      var t = S.on ? ('Song loop ON — ' + label().replace('\u21bb ', '') + '. Drag the gold cycle bar on the ruler to choose the looped section.') : 'Song loop — repeat a section of the song. Drag on the ruler to choose the section.';
+      var t = S.on ? ('Song loop ON — ' + label().replace('\u21bb ', '') + '. Drag the gold top strip of the ruler or Shift-drag to choose the looped section.') : 'Song loop — repeat a section of the song. Drag the top strip of the ruler or Shift-drag to choose the section.';
       if (b.title !== t) b.title = t;
     });
   }
@@ -356,6 +357,9 @@
     if (e.button != null && e.button !== 0) return;
     var rs = e.target && e.target.closest && e.target.closest('#sdRulerScroll');
     if (!rs) return;
+    /* The top strip (or Shift-drag) edits the cycle. The rest of the ruler moves the playhead. */
+    var topStrip = (e.clientY - rs.getBoundingClientRect().top) < (window.matchMedia('(pointer:coarse)').matches ? 18 : 14);
+    if (!topStrip && !e.shiftKey) return;
     var h = e.target.closest('[data-ssl]');
     var body = e.target.closest('#sslCycle');
     var beat = beatAt(e.clientX);

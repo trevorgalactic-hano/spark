@@ -83,9 +83,9 @@
     try {
       var st = ag && ag.getState && ag.getState();
       if (st && st.playing && isFinite(+st.playBeat)) return Math.max(0, +st.playBeat);
+      if (st && isFinite(+st.cursorBeat)) return Math.max(0, +st.cursorBeat);
     } catch (e) {}
     if (sd && isFinite(+sd.cursor) && +sd.cursor >= 0) return +sd.cursor / 4;
-    try { var s2 = ag && ag.getState && ag.getState(); if (s2 && isFinite(+s2.cursorBeat)) return Math.max(0, +s2.cursorBeat); } catch (e) {}
     return 0;
   }
   function barLabel(beat) {
@@ -182,37 +182,49 @@
 
   /* ======================= SPLIT ======================= */
   function splitOne(r, clip, at) {
-    if (!isMidiClip(clip)) return null;
+    if (!clip) return null;
+    var audio = clip.kind === 'audio';
     var start = clip.startBeat || 0, end = clipEnd(clip);
     at = round3(at);
     if (at <= start + MIN_PART - EPS || at >= end - MIN_PART + EPS) return null;
-    materialize(clip);
+    if (!audio) materialize(clip);
     var cut = round3(at - start);
-    var leftNotes = [], rightNotes = [];
-    (clip.notes || []).forEach(function (n) {
-      var nb = +n.beat || 0;
-      var len = n.len != null ? +n.len : 0.25;
-      if (nb < cut - EPS) {
-        var l = Object.assign({}, n);
-        if (nb + len > cut + EPS) l.len = round3(cut - nb);
-        leftNotes.push(l);
-      } else {
-        var rr = Object.assign({}, n);
-        rr.beat = round3(nb - cut);
-        rightNotes.push(rr);
-      }
-    });
     var right = clone(clip);
-    right.id = uid('mid');
-    right.name = (clip.name || 'MIDI') + ' (B)';
+    right.id = uid(audio ? 'aud' : 'mid');
+    right.name = (clip.name || (audio ? 'Audio' : 'MIDI')) + ' (B)';
     right.startBeat = at;
     right.durationBeats = round3(end - at);
     right.offsetBeat = round3((clip.offsetBeat || 0) + cut);
-    right.notes = rightNotes;
-    clearLoopFlags(right);
-    clip.notes = leftNotes;
+
+    if (audio) {
+      if (clip.looped && clip.loopLenBeats > 0 && clip.durationBeats > clip.loopLenBeats + EPS) {
+        var LL = Math.max(0.25, +clip.loopLenBeats);
+        var phase0 = +clip.audioLoopPhase || 0;
+        right.audioLoopPhase = round3((phase0 + cut) % LL);
+      }
+      clip.splitFadeOut = 0.005;
+      right.splitFadeIn = 0.005;
+    } else {
+      var leftNotes = [], rightNotes = [];
+      (clip.notes || []).forEach(function (n) {
+        var nb = +n.beat || 0;
+        var len = n.len != null ? +n.len : 0.25;
+        if (nb < cut - EPS) {
+          var l = Object.assign({}, n);
+          if (nb + len > cut + EPS) l.len = round3(cut - nb);
+          leftNotes.push(l);
+        } else {
+          var rr = Object.assign({}, n);
+          rr.beat = round3(nb - cut);
+          rightNotes.push(rr);
+        }
+      });
+      right.notes = rightNotes;
+      clip.notes = leftNotes;
+      clearLoopFlags(right);
+      clearLoopFlags(clip);
+    }
     clip.durationBeats = cut;
-    clearLoopFlags(clip);
     var list = clipsOf(r);
     list.push(right);
     list.sort(function (a, b) { return a.startBeat - b.startBeat; });
@@ -233,31 +245,42 @@
     var ag = AG();
     var sel = null;
     try { sel = ag && ag.getSelectedClip && ag.getSelectedClip(); } catch (e) {}
-
+    function canSplit(c) {
+      return c && at > (c.startBeat || 0) + MIN_PART - EPS && at < clipEnd(c) - MIN_PART + EPS;
+    }
     function crossing(r) {
-      if (!r || r.kind === 'audio') return;
-      clipsOf(r).forEach(function (c) {
-        if (isMidiClip(c) && at > (c.startBeat || 0) + MIN_PART - EPS && at < clipEnd(c) - MIN_PART + EPS) targets.push({ r: r, clip: c });
-      });
+      if (!r) return;
+      clipsOf(r).forEach(function (c) { if (canSplit(c)) targets.push({ r: r, clip: c }); });
     }
 
-    if (sec) {
+    multiByRow();
+    var hasSelection = false;
+    if (multi.length) {
+      hasSelection = true;
+      multi.forEach(function (m) {
+        var r = findRow(m.rowKey);
+        var c = r && clipsOf(r).filter(function (x) { return x.id === m.clipId; })[0];
+        if (canSplit(c)) targets.push({ r: r, clip: c });
+      });
+    } else if (sec && SS() && SS().isActive && SS().isActive()) {
       sec.trackKeys.forEach(function (k) { crossing(findRow(k)); });
-    } else if (sel && sel.clip && isMidiClip(sel.clip) && at > (sel.clip.startBeat || 0) + MIN_PART - EPS && at < clipEnd(sel.clip) - MIN_PART + EPS) {
-      targets.push({ r: sel.row, clip: sel.clip });
+    } else if (sel && sel.clip) {
+      hasSelection = true;
+      if (canSplit(sel.clip)) targets.push({ r: sel.row, clip: sel.clip });
+    } else if (sec) {
+      sec.trackKeys.forEach(function (k) { crossing(findRow(k)); });
     } else {
       var row = null;
-      if (sel && sel.row) row = sel.row;
-      else { try { row = ag && ag.getSelectedRow && ag.getSelectedRow(); } catch (e) {} }
-      if (!row) row = rows().filter(function (r) { return r.kind !== 'audio'; })[0];
+      try { row = ag && ag.getSelectedRow && ag.getSelectedRow(); } catch (e) {}
+      if (!row) row = rows()[0];
       crossing(row);
-      if (!targets.length && sel && sel.clip) {
+    }
+    if (!targets.length) {
+      if (hasSelection) {
         toast('Move the playhead inside the selected clip to split it (playhead is at ' + barLabel(at) + ').');
         return { ok: false, split: 0, reason: 'playhead-outside' };
       }
-    }
-    if (!targets.length) {
-      toast('No MIDI clip crosses the playhead at ' + barLabel(at) + '.');
+      toast('No clip on the selected track crosses the playhead at ' + barLabel(at) + '.');
       return { ok: false, split: 0, reason: 'no-clip' };
     }
     var done = 0, lastRight = null, lastRow = null, names = {};
@@ -270,7 +293,7 @@
     if (lastRow && lastRight) selectClip(lastRow, lastRight);
     commitRows(Object.keys(names).map(function (k) { return names[k]; }));
     var tn = Object.keys(names).length;
-    toast('Split ' + done + ' MIDI clip' + (done === 1 ? '' : 's') + ' at ' + barLabel(at) + (tn > 1 ? ' on ' + tn + ' tracks' : ' on Track ' + trackNumber(lastRow)) + '.');
+    toast('Split ' + done + ' clip' + (done === 1 ? '' : 's') + ' at ' + barLabel(at) + (tn > 1 ? ' on ' + tn + ' tracks' : ' on Track ' + trackNumber(lastRow)) + '.');
     return { ok: true, split: done, beat: at, tracks: tn };
   }
 
@@ -287,7 +310,7 @@
     multi = [];
     selectClip(r, res.right);
     commitRows([r]);
-    toast('Split MIDI clip on Track ' + trackNumber(r) + ' at ' + barLabel(at) + '.');
+    toast('Split clip on Track ' + trackNumber(r) + ' at ' + barLabel(at) + '.');
     return { ok: true, split: 1, beat: at, leftId: res.left.id, rightId: res.right.id };
   }
 
@@ -301,8 +324,8 @@
     multi = [];
     selectClip(r, res.right);
     commitRows([r]);
-    toast('Split MIDI clip on Track ' + trackNumber(r) + ' at ' + barLabel(beat) + '.');
-    return { ok: true, split: 1 };
+    toast('Split clip on Track ' + trackNumber(r) + ' at ' + barLabel(beat) + '.');
+    return { ok: true, split: 1, leftId: res.left.id, rightId: res.right.id };
   }
 
   /* ======================= JOIN ======================= */
@@ -493,15 +516,15 @@
     var desk = $('sdgDeskGroup');
     if (desk && !$('smsjSplit')) {
       var anchor = $('sdgSplitClip');
-      var sp = mkBtn('smsjSplit', 'smsj-btn sdg-btn', '\u2702\uFE0F Split', 'Split MIDI clip at playhead (Cmd+E / Ctrl+E)', function () { splitAtPlayhead(); });
+      var sp = mkBtn('smsjSplit', 'smsj-btn sdg-btn', '\u2702\uFE0F Split', 'Split MIDI or audio clip at playhead (Cmd+T / Ctrl+T)', function () { splitAtPlayhead(); });
       var jn = mkBtn('smsjJoin', 'smsj-btn smsj-join sdg-btn', '\uD83D\uDD17 Join', 'Join MIDI clips (Cmd+J / Ctrl+J)', function () { joinSelected(); });
-      var sc = mkBtn('smsjScissors', 'smsj-btn sdg-btn', '\u2702 Scissors', 'Scissors mode: click a clip to split it at that grid line', function () { toggleScissors(); });
+      var sc = mkBtn('smsjScissors', 'smsj-btn sdg-btn', '\u2702 Scissors', 'Scissors mode: click a MIDI or audio clip to split it at that grid line (Alt/Option: no snap)', function () { toggleScissors(); });
       sc.setAttribute('aria-pressed', 'false');
       /* Place at the front of the Arranger toolbar so Split & Join are visible without scrolling. */
       var tools = $('sdTools');
       var secBtn = $('sssSecBtn');
       if (tools && secBtn && secBtn.parentNode === tools) {
-        secBtn.insertAdjacentElement('afterend', sp);
+        secBtn.insertAdjacentElement('beforebegin', sp);
         sp.insertAdjacentElement('afterend', jn);
         jn.insertAdjacentElement('afterend', sc);
       } else {
@@ -513,7 +536,7 @@
     var phone = $('sdgPhoneBar');
     if (phone && !$('smsjSplitP')) {
       var anchorP = $('sdgSplitClipP');
-      var sp2 = mkBtn('smsjSplitP', 'smsj-btn sdg-btn', '\u2702\uFE0F Split', 'Split MIDI clip at playhead', function () { splitAtPlayhead(); });
+      var sp2 = mkBtn('smsjSplitP', 'smsj-btn sdg-btn', '\u2702\uFE0F Split', 'Split MIDI or audio clip at playhead', function () { splitAtPlayhead(); });
       var jn2 = mkBtn('smsjJoinP', 'smsj-btn smsj-join sdg-btn', '\uD83D\uDD17 Join', 'Join MIDI clips', function () { joinSelected(); });
       var sc2 = mkBtn('smsjScissorsP', 'smsj-btn sdg-btn', '\u2702', 'Scissors mode: tap a clip to split it', function () { toggleScissors(); });
       sc2.setAttribute('aria-pressed', 'false');
@@ -659,7 +682,7 @@
     if (!t || !t.closest) return;
     var clipEl = t.closest('#sdArr .clip:not(.ghost)');
     if (!clipEl) {
-      if (!t.closest('#smsjClipBar, #sdTools, #sdgPhoneBar, #sssActionBar, button')) { if (multi.length && !e.shiftKey) { multi = []; paintMulti(); } }
+      if (!t.closest('#smsjClipBar, #smsjContextMenu, #sdRulerScroll, #sdTools, #sdgPhoneBar, #sssActionBar, button')) { if (multi.length && !e.shiftKey) { multi = []; paintMulti(); } }
       return;
     }
     if (e.button != null && e.button !== 0) return;
@@ -669,14 +692,14 @@
     if (scissors) {
       var ss = SS();
       if (ss && ss.isActive && ss.isActive()) return;
-      if (clipEl.classList.contains('audio-clip')) return;
       var lane = clipEl.closest('.lane');
       if (!lane) return;
       e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
       var rect = lane.getBoundingClientRect();
       var ag = AG();
       var ppb = (ag && ag.pxPerBeat) ? ag.pxPerBeat() : 18;
-      var beat = snapForScissors(Math.max(0, (e.clientX - rect.left) / ppb));
+      var rawBeat = Math.max(0, (e.clientX - rect.left) / ppb);
+      var beat = e.altKey ? round3(rawBeat) : snapForScissors(rawBeat);
       splitClipAtBeat(rk, cid, beat);
       return;
     }
@@ -706,7 +729,14 @@
     if (isTyping(e.target) || isTyping(document.activeElement)) return;
     var k = (e.key || '').toLowerCase();
     var mod = e.metaKey || e.ctrlKey;
-    if (mod && !e.shiftKey && k === 'e') {
+    if (mod && !e.shiftKey && (k === 'e' || k === 't')) {
+      if (k === 't') {
+        var sme = $('smeRoot');
+        if (sme && !sme.hidden && getComputedStyle(sme).display !== 'none' && sme.getClientRects().length) return;
+        if (document.body.classList.contains('sp2-modal-open')) return;
+        var arr = $('sdArr');
+        if (!arr || !arr.getClientRects().length) return;
+      }
       e.preventDefault(); e.stopImmediatePropagation();
       splitAtPlayhead();
     } else if (mod && !e.shiftKey && k === 'j') {
@@ -729,8 +759,102 @@
         e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
         splitAtPlayhead();
       }, true);
-      b.title = 'Split MIDI clip at playhead (Cmd+E / Ctrl+E)';
+      b.title = 'Split MIDI or audio clip at playhead (Cmd+T / Ctrl+T)';
     });
+  }
+
+  /* ---------------- right-click / long-press clip menu ---------------- */
+  var longPress = null;
+  function closeContextMenu() {
+    var m = $('smsjContextMenu');
+    if (m) m.remove();
+  }
+  function openContextMenu(el, x, y) {
+    var ag = AG();
+    if (!ag || !el) return;
+    var rk = el.getAttribute('data-row'), cid = el.getAttribute('data-clip-id');
+    var r = findRow(rk);
+    var c = r && clipsOf(r).filter(function (q) { return q.id === cid; })[0];
+    if (!c) return;
+    closeContextMenu();
+    var inMulti = multi.some(function (m) { return m.clipId === cid && m.rowKey === rk; });
+    if (!inMulti) { multi = []; paintMulti(); }
+    if (!inMulti) selectClip(r, c);
+    var m = document.createElement('div');
+    m.id = 'smsjContextMenu';
+    m.setAttribute('role', 'menu');
+    m.setAttribute('aria-label', 'Clip actions');
+    var at = playheadBeat();
+    var split = document.createElement('button');
+    split.type = 'button';
+    split.id = 'smsjMenuSplit';
+    split.setAttribute('role', 'menuitem');
+    split.textContent = '✂ Split at Playhead';
+    split.disabled = !inMulti && !(at > c.startBeat + MIN_PART - EPS && at < clipEnd(c) - MIN_PART + EPS);
+    if (split.disabled) split.title = 'Move the playhead inside this clip to split it.';
+    split.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      closeContextMenu();
+      if (inMulti) splitAtPlayhead();
+      else splitClipAtBeat(rk, cid, playheadBeat());
+    });
+    m.appendChild(split);
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.setAttribute('role', 'menuitem');
+    close.textContent = 'Close';
+    close.addEventListener('click', function (e) { e.stopPropagation(); closeContextMenu(); });
+    m.appendChild(close);
+    m.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    document.body.appendChild(m);
+    var w = m.offsetWidth, h = m.offsetHeight;
+    m.style.left = Math.max(8, Math.min(x, innerWidth - w - 8)) + 'px';
+    m.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + 'px';
+    try { (split.disabled ? close : split).focus({ preventScroll: true }); } catch (e) {}
+  }
+  function cancelLongPress() {
+    if (longPress && longPress.timer) clearTimeout(longPress.timer);
+    longPress = null;
+  }
+  function installContextMenu() {
+    window.addEventListener('contextmenu', function (e) {
+      var t = e.target;
+      var el = t && t.closest && t.closest('#sdArr .clip[data-clip-id]');
+      if (!el) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (longPress) cancelLongPress();
+      if ($('smsjContextMenu')) return;
+      openContextMenu(el, e.clientX, e.clientY);
+    }, true);
+    window.addEventListener('pointerdown', function (e) {
+      var t = e.target;
+      if ($('smsjContextMenu') && !(t && t.closest && t.closest('#smsjContextMenu'))) closeContextMenu();
+      cancelLongPress();
+      if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
+      var el = t && t.closest && t.closest('#sdArr .clip[data-clip-id]');
+      if (!el || (t.closest && t.closest('.sdg-h')) || scissors) return;
+      var x = e.clientX, y = e.clientY, id = e.pointerId;
+      longPress = { x: x, y: y, id: id, timer: setTimeout(function () {
+        longPress = null;
+        if (!el.isConnected) return;
+        var ag = AG();
+        if (ag && ag.cancelClipDrag) ag.cancelClipDrag();
+        openContextMenu(el, x, y);
+      }, 550) };
+    }, true);
+    window.addEventListener('pointermove', function (e) {
+      if (longPress && e.pointerId === longPress.id && (Math.abs(e.clientX - longPress.x) > 8 || Math.abs(e.clientY - longPress.y) > 8)) cancelLongPress();
+    }, true);
+    window.addEventListener('pointerup', cancelLongPress, true);
+    window.addEventListener('pointercancel', cancelLongPress, true);
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && $('smsjContextMenu')) {
+        closeContextMenu();
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    }, true);
   }
 
   function boot() {
@@ -741,6 +865,7 @@
     mountToolbars();
     upgradeLegacySplit();
     ensureClipBar();
+    installContextMenu();
     window.addEventListener('pointerdown', onPointerDown, true);
     window.addEventListener('keydown', onKey, true);
     var tickN = 0;

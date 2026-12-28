@@ -404,8 +404,17 @@
     var now = Date.now();
     var bars = readTimelineBars();
     var meter = readMeter();
+    var audioArrangements = null;
+    try {
+      var audioNow = L && typeof L.getAudioLayers === 'function' ? (L.getAudioLayers() || []) : [];
+      if (audioNow.some(function (A) { return A && Array.isArray(A.sdClips); })) {
+        audioArrangements = audioNow.map(function (A, i) {
+          return { index: i, name: A.name, sdClips: Array.isArray(A.sdClips) ? clone(A.sdClips) : null, startBeat: A.startBeat || 0 };
+        });
+      }
+    } catch (e) {}
 
-    return {
+    var captured = {
       version: 1,
       id: meta ? meta.id : uidNow(),
       title: meta ? meta.title : 'Untitled Song',
@@ -420,6 +429,8 @@
       timelineBars: bars,
       meter: meter
     };
+    if (audioArrangements) captured.audioArrangements = audioArrangements;
+    return captured;
   }
 
   function metaFromSnapshot(snap, prev) {
@@ -633,6 +644,20 @@
       setTxt('sdKey', kl);
       setTxt('sdKeyP', kl);
 
+      if (Array.isArray(snap.audioArrangements) && L && typeof L.getAudioLayers === 'function') {
+        var liveAudio = L.getAudioLayers() || [];
+        snap.audioArrangements.forEach(function (entry) {
+          if (!entry || !Array.isArray(entry.sdClips)) return;
+          var A = liveAudio[entry.index];
+          if (!A || A.name !== entry.name) A = liveAudio.filter(function (x) { return x && x.name === entry.name; })[0];
+          if (A) { A.sdClips = clone(entry.sdClips); A.startBeat = entry.startBeat || 0; }
+        });
+      }
+
+      if (Array.isArray(snap.audioArrangements) && L && typeof L.saveAudioClipMetadata === 'function') {
+        try { L.saveAudioClipMetadata(); } catch (e) {}
+      }
+
       // 9. Re-render Spark UI
       try { if (L && typeof L.renderTracks === 'function') L.renderTracks(); } catch (e) {}
       try { if (sd && typeof sd.renderArrange === 'function') sd.renderArrange(); } catch (e) {}
@@ -702,6 +727,11 @@
     var stored = null;
     try {
       stored = loadProjectData(meta.id);
+      /* Audio decodes asynchronously at startup. Keep the saved arrangement until it is available. */
+      if (!snap.audioArrangements && stored && Array.isArray(stored.audioArrangements)) {
+        var currentAudio = lab() && typeof lab().getAudioLayers === 'function' ? (lab().getAudioLayers() || []) : [];
+        if (!currentAudio.length) snap.audioArrangements = clone(stored.audioArrangements);
+      }
       if (stored) {
         var a = clone(stored), b = clone(snap);
         if (a && b) {

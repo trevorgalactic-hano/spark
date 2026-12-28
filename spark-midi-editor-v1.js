@@ -260,7 +260,19 @@
   function redo() { if (!S.redo.length) return false; S.undo.push(snapshot()); restore(S.redo.pop()); status('↪ Redo'); return true; }
 
   function loadNotes(c) {
-    S.notes = (c.notes || []).map(function (n) {
+    S.trimmedHiddenNotes = [];
+    var sourceNotes = c.notes || [];
+    if (!c.looped && c.trimmed) {
+      sourceNotes = sourceNotes.filter(function (n) {
+        var b = +n.beat || 0;
+        if (b < -0.0001 || b >= c.durationBeats - 0.0001) {
+          S.trimmedHiddenNotes.push(Object.assign({}, n));
+          return false;
+        }
+        return true;
+      });
+    }
+    S.notes = sourceNotes.map(function (n) {
       var o = { id: 'n' + (S.uid++), beat: r4(+n.beat || 0), len: Math.max(MIN_FREE, +(n.len != null ? n.len : 0.25)), vel: n.vel != null ? n.vel : 100 };
       if (S.drums) o.row = n.row || 'kick'; else o.midi = n.midi != null ? +n.midi : 60;
       if (n.src) o.src = n.src;
@@ -277,6 +289,9 @@
     c.notes = out;
     var end = 0; out.forEach(function (n) { if (n.beat + n.len > end) end = n.beat + n.len; });
     if (end > c.durationBeats + EPS) c.durationBeats = r4(end);
+    if (S.trimmedHiddenNotes && S.trimmedHiddenNotes.length) {
+      c.notes = out.concat(cloneNotes(S.trimmedHiddenNotes));
+    }
     var a = AG();
     try { if (a && a.syncTrackFromClips) a.syncTrackFromClips(S.row); } catch (e) {}
     var sd = SD();

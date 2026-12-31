@@ -1,0 +1,7517 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "trap",
+  "version": "1.0.0",
+  "release": 1,
+  "releaseName": "Release 1 — Essentials & Galactic",
+  "title": "Trap",
+  "name": "Trap",
+  "category": "Hip-Hop & Trap",
+  "description": "Hard-hitting 808s, dark bells, leads, pads, 5 studio trap drum kits, and 28 royalty-free MIDI loops & progressions.",
+  "defaultKey": "Cm",
+  "defaultTempo": 140,
+  "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+  "sounds": [
+    {
+      "id": "trap-sub-808",
+      "name": "Trap Sub 808",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bass",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.004,
+        "release": 0.48
+      },
+      "recipe": {
+        "fam": "bass",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.9
+          ],
+          [
+            "triangle",
+            -1200,
+            0.25
+          ]
+        ],
+        "a": 0.004,
+        "d": 0.45,
+        "s": 0.65,
+        "r": 0.48,
+        "fc": 280,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-punch-808",
+      "name": "Trap Punch 808",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bass",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.002,
+        "release": 0.34
+      },
+      "recipe": {
+        "fam": "bass",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.85
+          ],
+          [
+            "sawtooth",
+            0,
+            0.22
+          ]
+        ],
+        "a": 0.002,
+        "d": 0.26,
+        "s": 0.55,
+        "r": 0.34,
+        "fc": 420,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-distorted-808",
+      "name": "Trap Distorted 808",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bass",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.003,
+        "release": 0.36
+      },
+      "recipe": {
+        "fam": "bass",
+        "waves": [
+          [
+            "sawtooth",
+            0,
+            0.52
+          ],
+          [
+            "square",
+            -1200,
+            0.38
+          ],
+          [
+            "sine",
+            0,
+            0.5
+          ]
+        ],
+        "a": 0.003,
+        "d": 0.32,
+        "s": 0.6,
+        "r": 0.36,
+        "fc": 760,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-drill-glide-808",
+      "name": "Trap Drill Glide 808",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bass",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.008,
+        "release": 0.45
+      },
+      "recipe": {
+        "fam": "bass",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.82
+          ],
+          [
+            "triangle",
+            700,
+            0.26
+          ],
+          [
+            "sawtooth",
+            0,
+            0.18
+          ]
+        ],
+        "a": 0.008,
+        "d": 0.38,
+        "s": 0.72,
+        "r": 0.45,
+        "fc": 520,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-dark-piano",
+      "name": "Trap Dark Piano",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "keys",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.006,
+        "release": 0.65
+      },
+      "recipe": {
+        "fam": "keys",
+        "waves": [
+          [
+            "triangle",
+            0,
+            0.65
+          ],
+          [
+            "sawtooth",
+            4,
+            0.22
+          ],
+          [
+            "sine",
+            1200,
+            0.18
+          ]
+        ],
+        "a": 0.006,
+        "d": 0.52,
+        "s": 0.22,
+        "r": 0.65,
+        "fc": 1650,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-haunted-bell",
+      "name": "Trap Haunted Bell",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bells",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.004,
+        "release": 0.95
+      },
+      "recipe": {
+        "fam": "bells",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.6
+          ],
+          [
+            "triangle",
+            1200,
+            0.42
+          ],
+          [
+            "sine",
+            2400,
+            0.24
+          ]
+        ],
+        "a": 0.004,
+        "d": 0.78,
+        "s": 0.14,
+        "r": 0.95,
+        "fc": 4200,
+        "vib": 0.08
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-ice-pluck",
+      "name": "Trap Ice Pluck",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "guitar",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.003,
+        "release": 0.28
+      },
+      "recipe": {
+        "fam": "guitar",
+        "waves": [
+          [
+            "sawtooth",
+            -5,
+            0.45
+          ],
+          [
+            "triangle",
+            1200,
+            0.35
+          ]
+        ],
+        "a": 0.003,
+        "d": 0.24,
+        "s": 0.08,
+        "r": 0.28,
+        "fc": 2900,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-flute-lead",
+      "name": "Trap Flute Lead",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "winds",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.045,
+        "release": 0.24
+      },
+      "recipe": {
+        "fam": "winds",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.68
+          ],
+          [
+            "triangle",
+            1200,
+            0.22
+          ]
+        ],
+        "a": 0.045,
+        "d": 0.18,
+        "s": 0.72,
+        "r": 0.24,
+        "fc": 2400,
+        "vib": 0.22
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-brass-hit",
+      "name": "Trap Brass Hit",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "winds",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.018,
+        "release": 0.26
+      },
+      "recipe": {
+        "fam": "winds",
+        "waves": [
+          [
+            "sawtooth",
+            -7,
+            0.48
+          ],
+          [
+            "sawtooth",
+            7,
+            0.48
+          ],
+          [
+            "square",
+            -1200,
+            0.25
+          ]
+        ],
+        "a": 0.018,
+        "d": 0.28,
+        "s": 0.58,
+        "r": 0.26,
+        "fc": 2100,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-night-pad",
+      "name": "Trap Night Pad",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.32,
+        "release": 0.85
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "sawtooth",
+            -9,
+            0.38
+          ],
+          [
+            "triangle",
+            9,
+            0.42
+          ],
+          [
+            "sine",
+            -1200,
+            0.35
+          ]
+        ],
+        "a": 0.32,
+        "d": 0.55,
+        "s": 0.76,
+        "r": 0.85,
+        "fc": 1150,
+        "vib": 0.12
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-choir-atmo",
+      "name": "Trap Choir Atmosphere",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.28,
+        "release": 0.92
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "sine",
+            -6,
+            0.46
+          ],
+          [
+            "triangle",
+            6,
+            0.42
+          ],
+          [
+            "sine",
+            1200,
+            0.22
+          ]
+        ],
+        "a": 0.28,
+        "d": 0.48,
+        "s": 0.78,
+        "r": 0.92,
+        "fc": 1450,
+        "vib": 0.18
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-acid-lead",
+      "name": "Trap Acid Lead",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.008,
+        "release": 0.22
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "sawtooth",
+            0,
+            0.55
+          ],
+          [
+            "square",
+            5,
+            0.32
+          ]
+        ],
+        "a": 0.008,
+        "d": 0.22,
+        "s": 0.52,
+        "r": 0.22,
+        "fc": 3200,
+        "vib": 0.1
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-harp-pluck",
+      "name": "Trap Harp Pluck",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "guitar",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.004,
+        "release": 0.54
+      },
+      "recipe": {
+        "fam": "guitar",
+        "waves": [
+          [
+            "triangle",
+            0,
+            0.68
+          ],
+          [
+            "sine",
+            1200,
+            0.3
+          ]
+        ],
+        "a": 0.004,
+        "d": 0.46,
+        "s": 0.1,
+        "r": 0.54,
+        "fc": 3400,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-string-stacc",
+      "name": "Trap String Staccato",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "strings",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.014,
+        "release": 0.24
+      },
+      "recipe": {
+        "fam": "strings",
+        "waves": [
+          [
+            "sawtooth",
+            -8,
+            0.42
+          ],
+          [
+            "sawtooth",
+            8,
+            0.42
+          ]
+        ],
+        "a": 0.014,
+        "d": 0.22,
+        "s": 0.28,
+        "r": 0.24,
+        "fc": 2600,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-velvet-keys",
+      "name": "Trap Velvet Keys",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "keys",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.012,
+        "release": 0.52
+      },
+      "recipe": {
+        "fam": "keys",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.66
+          ],
+          [
+            "triangle",
+            3,
+            0.34
+          ]
+        ],
+        "a": 0.012,
+        "d": 0.42,
+        "s": 0.48,
+        "r": 0.52,
+        "fc": 1950,
+        "vib": 0.06
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-atl-midnight-kick",
+      "name": "Trap: ATL Midnight — kick",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-atl-midnight",
+      "drumKitName": "Trap: ATL Midnight",
+      "pad": "kick",
+      "note": 36,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 160,
+          "f1": 40,
+          "d": 0.28,
+          "p": 0.92
+        },
+        {
+          "k": "n",
+          "d": 0.014,
+          "p": 0.25,
+          "f": "highpass",
+          "ff": 2200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-atl-midnight-snare",
+      "name": "Trap: ATL Midnight — snare",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-atl-midnight",
+      "drumKitName": "Trap: ATL Midnight",
+      "pad": "snare",
+      "note": 38,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 240,
+          "f1": 145,
+          "d": 0.1,
+          "p": 0.52
+        },
+        {
+          "k": "n",
+          "d": 0.15,
+          "p": 0.72,
+          "f": "bandpass",
+          "ff": 2900,
+          "q": 1.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-atl-midnight-clap",
+      "name": "Trap: ATL Midnight — clap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-atl-midnight",
+      "drumKitName": "Trap: ATL Midnight",
+      "pad": "clap",
+      "note": 39,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.025,
+          "p": 0.55,
+          "f": "bandpass",
+          "ff": 1600,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.028,
+          "p": 0.5,
+          "f": "bandpass",
+          "ff": 1750,
+          "delay": 0.011,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.14,
+          "p": 0.45,
+          "f": "bandpass",
+          "ff": 1500,
+          "delay": 0.022,
+          "q": 1.1
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-atl-midnight-hat",
+      "name": "Trap: ATL Midnight — hat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-atl-midnight",
+      "drumKitName": "Trap: ATL Midnight",
+      "pad": "hat",
+      "note": 42,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 360,
+          "d": 0.042,
+          "p": 0.34,
+          "ff": 9200
+        },
+        {
+          "k": "n",
+          "d": 0.038,
+          "p": 0.38,
+          "f": "highpass",
+          "ff": 9600
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-atl-midnight-ohat",
+      "name": "Trap: ATL Midnight — ohat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-atl-midnight",
+      "drumKitName": "Trap: ATL Midnight",
+      "pad": "ohat",
+      "note": 46,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.34,
+          "p": 0.34,
+          "ff": 7400
+        },
+        {
+          "k": "n",
+          "d": 0.32,
+          "p": 0.32,
+          "f": "highpass",
+          "ff": 7600
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-atl-midnight-tom",
+      "name": "Trap: ATL Midnight — tom",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-atl-midnight",
+      "drumKitName": "Trap: ATL Midnight",
+      "pad": "tom",
+      "note": 45,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 195,
+          "f1": 92,
+          "d": 0.28,
+          "p": 0.72
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 145,
+          "f1": 78,
+          "d": 0.14,
+          "p": 0.25
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-atl-midnight-crash",
+      "name": "Trap: ATL Midnight — crash",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-atl-midnight",
+      "drumKitName": "Trap: ATL Midnight",
+      "pad": "crash",
+      "note": 49,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 410,
+          "d": 0.85,
+          "p": 0.32,
+          "ff": 5800
+        },
+        {
+          "k": "n",
+          "d": 0.9,
+          "p": 0.38,
+          "f": "highpass",
+          "ff": 5200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-atl-midnight-ride",
+      "name": "Trap: ATL Midnight — ride",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-atl-midnight",
+      "drumKitName": "Trap: ATL Midnight",
+      "pad": "ride",
+      "note": 51,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 520,
+          "d": 0.55,
+          "p": 0.28,
+          "ff": 6800
+        },
+        {
+          "k": "n",
+          "d": 0.45,
+          "p": 0.2,
+          "f": "bandpass",
+          "ff": 7800,
+          "q": 2.2
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-atl-midnight-rim",
+      "name": "Trap: ATL Midnight — rim",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-atl-midnight",
+      "drumKitName": "Trap: ATL Midnight",
+      "pad": "rim",
+      "note": 37,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 840,
+          "f1": 420,
+          "d": 0.032,
+          "p": 0.58
+        },
+        {
+          "k": "n",
+          "d": 0.024,
+          "p": 0.35,
+          "f": "bandpass",
+          "ff": 3200,
+          "q": 2.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-atl-midnight-shaker",
+      "name": "Trap: ATL Midnight — shaker",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-atl-midnight",
+      "drumKitName": "Trap: ATL Midnight",
+      "pad": "shaker",
+      "note": 70,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.075,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 6500,
+          "q": 2,
+          "att": 0.012
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-atl-midnight-cowbell",
+      "name": "Trap: ATL Midnight — cowbell",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-atl-midnight",
+      "drumKitName": "Trap: ATL Midnight",
+      "pad": "cowbell",
+      "note": 56,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 540,
+          "f1": 540,
+          "d": 0.16,
+          "p": 0.32,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        },
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 800,
+          "f1": 800,
+          "d": 0.14,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-atl-midnight-conga",
+      "name": "Trap: ATL Midnight — conga",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-atl-midnight",
+      "drumKitName": "Trap: ATL Midnight",
+      "pad": "conga",
+      "note": 63,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 310,
+          "f1": 195,
+          "d": 0.18,
+          "p": 0.65
+        },
+        {
+          "k": "n",
+          "d": 0.02,
+          "p": 0.22,
+          "f": "bandpass",
+          "ff": 1400,
+          "q": 1.8
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-atl-midnight-timpani",
+      "name": "Trap: ATL Midnight — timpani",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-atl-midnight",
+      "drumKitName": "Trap: ATL Midnight",
+      "pad": "timpani",
+      "note": 41,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 135,
+          "f1": 88,
+          "d": 0.58,
+          "p": 0.75
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 202,
+          "f1": 132,
+          "d": 0.32,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-atl-midnight-sub808",
+      "name": "Trap: ATL Midnight — sub808",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-atl-midnight",
+      "drumKitName": "Trap: ATL Midnight",
+      "pad": "sub808",
+      "note": 35,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 115,
+          "f1": 34,
+          "d": 0.85,
+          "p": 0.9
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 68,
+          "f1": 34,
+          "d": 0.42,
+          "p": 0.28
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-atl-midnight-zap",
+      "name": "Trap: ATL Midnight — zap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-atl-midnight",
+      "drumKitName": "Trap: ATL Midnight",
+      "pad": "zap",
+      "note": 81,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sawtooth",
+          "f0": 1600,
+          "f1": 110,
+          "d": 0.14,
+          "p": 0.42,
+          "f": "lowpass",
+          "ff": 3400
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-dark-drill-kick",
+      "name": "Trap: Dark Drill — kick",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-dark-drill",
+      "drumKitName": "Trap: Dark Drill",
+      "pad": "kick",
+      "note": 36,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 180,
+          "f1": 44,
+          "d": 0.22,
+          "p": 0.92
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 120,
+          "f1": 48,
+          "d": 0.09,
+          "p": 0.38
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-dark-drill-snare",
+      "name": "Trap: Dark Drill — snare",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-dark-drill",
+      "drumKitName": "Trap: Dark Drill",
+      "pad": "snare",
+      "note": 38,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 270,
+          "f1": 165,
+          "d": 0.09,
+          "p": 0.48
+        },
+        {
+          "k": "n",
+          "d": 0.14,
+          "p": 0.76,
+          "f": "highpass",
+          "ff": 3600
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-dark-drill-clap",
+      "name": "Trap: Dark Drill — clap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-dark-drill",
+      "drumKitName": "Trap: Dark Drill",
+      "pad": "clap",
+      "note": 39,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.025,
+          "p": 0.55,
+          "f": "bandpass",
+          "ff": 1600,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.028,
+          "p": 0.5,
+          "f": "bandpass",
+          "ff": 1750,
+          "delay": 0.011,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.14,
+          "p": 0.45,
+          "f": "bandpass",
+          "ff": 1500,
+          "delay": 0.022,
+          "q": 1.1
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-dark-drill-hat",
+      "name": "Trap: Dark Drill — hat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-dark-drill",
+      "drumKitName": "Trap: Dark Drill",
+      "pad": "hat",
+      "note": 42,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.055,
+          "p": 0.32,
+          "ff": 7800
+        },
+        {
+          "k": "n",
+          "d": 0.048,
+          "p": 0.34,
+          "f": "highpass",
+          "ff": 8200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-dark-drill-ohat",
+      "name": "Trap: Dark Drill — ohat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-dark-drill",
+      "drumKitName": "Trap: Dark Drill",
+      "pad": "ohat",
+      "note": 46,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.34,
+          "p": 0.34,
+          "ff": 7400
+        },
+        {
+          "k": "n",
+          "d": 0.32,
+          "p": 0.32,
+          "f": "highpass",
+          "ff": 7600
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-dark-drill-tom",
+      "name": "Trap: Dark Drill — tom",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-dark-drill",
+      "drumKitName": "Trap: Dark Drill",
+      "pad": "tom",
+      "note": 45,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 195,
+          "f1": 92,
+          "d": 0.28,
+          "p": 0.72
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 145,
+          "f1": 78,
+          "d": 0.14,
+          "p": 0.25
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-dark-drill-crash",
+      "name": "Trap: Dark Drill — crash",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-dark-drill",
+      "drumKitName": "Trap: Dark Drill",
+      "pad": "crash",
+      "note": 49,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 410,
+          "d": 0.85,
+          "p": 0.32,
+          "ff": 5800
+        },
+        {
+          "k": "n",
+          "d": 0.9,
+          "p": 0.38,
+          "f": "highpass",
+          "ff": 5200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-dark-drill-ride",
+      "name": "Trap: Dark Drill — ride",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-dark-drill",
+      "drumKitName": "Trap: Dark Drill",
+      "pad": "ride",
+      "note": 51,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 520,
+          "d": 0.55,
+          "p": 0.28,
+          "ff": 6800
+        },
+        {
+          "k": "n",
+          "d": 0.45,
+          "p": 0.2,
+          "f": "bandpass",
+          "ff": 7800,
+          "q": 2.2
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-dark-drill-rim",
+      "name": "Trap: Dark Drill — rim",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-dark-drill",
+      "drumKitName": "Trap: Dark Drill",
+      "pad": "rim",
+      "note": 37,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 980,
+          "f1": 490,
+          "d": 0.028,
+          "p": 0.68
+        },
+        {
+          "k": "n",
+          "d": 0.022,
+          "p": 0.42,
+          "f": "bandpass",
+          "ff": 3800,
+          "q": 2.8
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-dark-drill-shaker",
+      "name": "Trap: Dark Drill — shaker",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-dark-drill",
+      "drumKitName": "Trap: Dark Drill",
+      "pad": "shaker",
+      "note": 70,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.075,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 6500,
+          "q": 2,
+          "att": 0.012
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-dark-drill-cowbell",
+      "name": "Trap: Dark Drill — cowbell",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-dark-drill",
+      "drumKitName": "Trap: Dark Drill",
+      "pad": "cowbell",
+      "note": 56,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 540,
+          "f1": 540,
+          "d": 0.16,
+          "p": 0.32,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        },
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 800,
+          "f1": 800,
+          "d": 0.14,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-dark-drill-conga",
+      "name": "Trap: Dark Drill — conga",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-dark-drill",
+      "drumKitName": "Trap: Dark Drill",
+      "pad": "conga",
+      "note": 63,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 310,
+          "f1": 195,
+          "d": 0.18,
+          "p": 0.65
+        },
+        {
+          "k": "n",
+          "d": 0.02,
+          "p": 0.22,
+          "f": "bandpass",
+          "ff": 1400,
+          "q": 1.8
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-dark-drill-timpani",
+      "name": "Trap: Dark Drill — timpani",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-dark-drill",
+      "drumKitName": "Trap: Dark Drill",
+      "pad": "timpani",
+      "note": 41,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 135,
+          "f1": 88,
+          "d": 0.58,
+          "p": 0.75
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 202,
+          "f1": 132,
+          "d": 0.32,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-dark-drill-sub808",
+      "name": "Trap: Dark Drill — sub808",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-dark-drill",
+      "drumKitName": "Trap: Dark Drill",
+      "pad": "sub808",
+      "note": 35,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 130,
+          "f1": 38,
+          "d": 0.92,
+          "p": 0.92
+        },
+        {
+          "k": "o",
+          "w": "sawtooth",
+          "f0": 76,
+          "f1": 38,
+          "d": 0.38,
+          "p": 0.22,
+          "f": "lowpass",
+          "ff": 340
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-dark-drill-zap",
+      "name": "Trap: Dark Drill — zap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-dark-drill",
+      "drumKitName": "Trap: Dark Drill",
+      "pad": "zap",
+      "note": 81,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sawtooth",
+          "f0": 1600,
+          "f1": 110,
+          "d": 0.14,
+          "p": 0.42,
+          "f": "lowpass",
+          "ff": 3400
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-neon-808-kick",
+      "name": "Trap: Neon 808 — kick",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-neon-808",
+      "drumKitName": "Trap: Neon 808",
+      "pad": "kick",
+      "note": 36,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 148,
+          "f1": 36,
+          "d": 0.34,
+          "p": 0.9
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-neon-808-snare",
+      "name": "Trap: Neon 808 — snare",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-neon-808",
+      "drumKitName": "Trap: Neon 808",
+      "pad": "snare",
+      "note": 38,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 220,
+          "f1": 125,
+          "d": 0.12,
+          "p": 0.55
+        },
+        {
+          "k": "n",
+          "d": 0.18,
+          "p": 0.65,
+          "f": "bandpass",
+          "ff": 2400,
+          "q": 1.2
+        },
+        {
+          "k": "n",
+          "d": 0.09,
+          "p": 0.35,
+          "f": "highpass",
+          "ff": 4800
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-neon-808-clap",
+      "name": "Trap: Neon 808 — clap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-neon-808",
+      "drumKitName": "Trap: Neon 808",
+      "pad": "clap",
+      "note": 39,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.022,
+          "p": 0.62,
+          "f": "bandpass",
+          "ff": 1900,
+          "q": 1.8
+        },
+        {
+          "k": "n",
+          "d": 0.026,
+          "p": 0.54,
+          "f": "bandpass",
+          "ff": 2100,
+          "delay": 0.01,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.17,
+          "p": 0.48,
+          "f": "bandpass",
+          "ff": 1750,
+          "delay": 0.02,
+          "q": 1.2
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-neon-808-hat",
+      "name": "Trap: Neon 808 — hat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-neon-808",
+      "drumKitName": "Trap: Neon 808",
+      "pad": "hat",
+      "note": 42,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 390,
+          "d": 0.048,
+          "p": 0.3,
+          "ff": 8600
+        },
+        {
+          "k": "n",
+          "d": 0.045,
+          "p": 0.36,
+          "f": "highpass",
+          "ff": 8800
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-neon-808-ohat",
+      "name": "Trap: Neon 808 — ohat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-neon-808",
+      "drumKitName": "Trap: Neon 808",
+      "pad": "ohat",
+      "note": 46,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.34,
+          "p": 0.34,
+          "ff": 7400
+        },
+        {
+          "k": "n",
+          "d": 0.32,
+          "p": 0.32,
+          "f": "highpass",
+          "ff": 7600
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-neon-808-tom",
+      "name": "Trap: Neon 808 — tom",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-neon-808",
+      "drumKitName": "Trap: Neon 808",
+      "pad": "tom",
+      "note": 45,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 195,
+          "f1": 92,
+          "d": 0.28,
+          "p": 0.72
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 145,
+          "f1": 78,
+          "d": 0.14,
+          "p": 0.25
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-neon-808-crash",
+      "name": "Trap: Neon 808 — crash",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-neon-808",
+      "drumKitName": "Trap: Neon 808",
+      "pad": "crash",
+      "note": 49,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 410,
+          "d": 0.85,
+          "p": 0.32,
+          "ff": 5800
+        },
+        {
+          "k": "n",
+          "d": 0.9,
+          "p": 0.38,
+          "f": "highpass",
+          "ff": 5200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-neon-808-ride",
+      "name": "Trap: Neon 808 — ride",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-neon-808",
+      "drumKitName": "Trap: Neon 808",
+      "pad": "ride",
+      "note": 51,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 520,
+          "d": 0.55,
+          "p": 0.28,
+          "ff": 6800
+        },
+        {
+          "k": "n",
+          "d": 0.45,
+          "p": 0.2,
+          "f": "bandpass",
+          "ff": 7800,
+          "q": 2.2
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-neon-808-rim",
+      "name": "Trap: Neon 808 — rim",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-neon-808",
+      "drumKitName": "Trap: Neon 808",
+      "pad": "rim",
+      "note": 37,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 840,
+          "f1": 420,
+          "d": 0.032,
+          "p": 0.58
+        },
+        {
+          "k": "n",
+          "d": 0.024,
+          "p": 0.35,
+          "f": "bandpass",
+          "ff": 3200,
+          "q": 2.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-neon-808-shaker",
+      "name": "Trap: Neon 808 — shaker",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-neon-808",
+      "drumKitName": "Trap: Neon 808",
+      "pad": "shaker",
+      "note": 70,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.075,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 6500,
+          "q": 2,
+          "att": 0.012
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-neon-808-cowbell",
+      "name": "Trap: Neon 808 — cowbell",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-neon-808",
+      "drumKitName": "Trap: Neon 808",
+      "pad": "cowbell",
+      "note": 56,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 540,
+          "f1": 540,
+          "d": 0.16,
+          "p": 0.32,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        },
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 800,
+          "f1": 800,
+          "d": 0.14,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-neon-808-conga",
+      "name": "Trap: Neon 808 — conga",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-neon-808",
+      "drumKitName": "Trap: Neon 808",
+      "pad": "conga",
+      "note": 63,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 310,
+          "f1": 195,
+          "d": 0.18,
+          "p": 0.65
+        },
+        {
+          "k": "n",
+          "d": 0.02,
+          "p": 0.22,
+          "f": "bandpass",
+          "ff": 1400,
+          "q": 1.8
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-neon-808-timpani",
+      "name": "Trap: Neon 808 — timpani",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-neon-808",
+      "drumKitName": "Trap: Neon 808",
+      "pad": "timpani",
+      "note": 41,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 135,
+          "f1": 88,
+          "d": 0.58,
+          "p": 0.75
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 202,
+          "f1": 132,
+          "d": 0.32,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-neon-808-sub808",
+      "name": "Trap: Neon 808 — sub808",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-neon-808",
+      "drumKitName": "Trap: Neon 808",
+      "pad": "sub808",
+      "note": 35,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 110,
+          "f1": 36,
+          "d": 0.72,
+          "p": 0.85
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 74,
+          "f1": 36,
+          "d": 0.35,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-neon-808-zap",
+      "name": "Trap: Neon 808 — zap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-neon-808",
+      "drumKitName": "Trap: Neon 808",
+      "pad": "zap",
+      "note": 81,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sawtooth",
+          "f0": 1600,
+          "f1": 110,
+          "d": 0.14,
+          "p": 0.42,
+          "f": "lowpass",
+          "ff": 3400
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-phonk-grit-kick",
+      "name": "Trap: Phonk Grit — kick",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-phonk-grit",
+      "drumKitName": "Trap: Phonk Grit",
+      "pad": "kick",
+      "note": 36,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 170,
+          "f1": 42,
+          "d": 0.25,
+          "p": 0.92
+        },
+        {
+          "k": "o",
+          "w": "sawtooth",
+          "f0": 90,
+          "f1": 42,
+          "d": 0.12,
+          "p": 0.26,
+          "f": "lowpass",
+          "ff": 280
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-phonk-grit-snare",
+      "name": "Trap: Phonk Grit — snare",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-phonk-grit",
+      "drumKitName": "Trap: Phonk Grit",
+      "pad": "snare",
+      "note": 38,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 205,
+          "f1": 118,
+          "d": 0.13,
+          "p": 0.58
+        },
+        {
+          "k": "n",
+          "d": 0.17,
+          "p": 0.68,
+          "f": "bandpass",
+          "ff": 2100,
+          "q": 1.3
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-phonk-grit-clap",
+      "name": "Trap: Phonk Grit — clap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-phonk-grit",
+      "drumKitName": "Trap: Phonk Grit",
+      "pad": "clap",
+      "note": 39,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.025,
+          "p": 0.55,
+          "f": "bandpass",
+          "ff": 1600,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.028,
+          "p": 0.5,
+          "f": "bandpass",
+          "ff": 1750,
+          "delay": 0.011,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.14,
+          "p": 0.45,
+          "f": "bandpass",
+          "ff": 1500,
+          "delay": 0.022,
+          "q": 1.1
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-phonk-grit-hat",
+      "name": "Trap: Phonk Grit — hat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-phonk-grit",
+      "drumKitName": "Trap: Phonk Grit",
+      "pad": "hat",
+      "note": 42,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.055,
+          "p": 0.32,
+          "ff": 7800
+        },
+        {
+          "k": "n",
+          "d": 0.048,
+          "p": 0.34,
+          "f": "highpass",
+          "ff": 8200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-phonk-grit-ohat",
+      "name": "Trap: Phonk Grit — ohat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-phonk-grit",
+      "drumKitName": "Trap: Phonk Grit",
+      "pad": "ohat",
+      "note": 46,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.34,
+          "p": 0.34,
+          "ff": 7400
+        },
+        {
+          "k": "n",
+          "d": 0.32,
+          "p": 0.32,
+          "f": "highpass",
+          "ff": 7600
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-phonk-grit-tom",
+      "name": "Trap: Phonk Grit — tom",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-phonk-grit",
+      "drumKitName": "Trap: Phonk Grit",
+      "pad": "tom",
+      "note": 45,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 195,
+          "f1": 92,
+          "d": 0.28,
+          "p": 0.72
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 145,
+          "f1": 78,
+          "d": 0.14,
+          "p": 0.25
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-phonk-grit-crash",
+      "name": "Trap: Phonk Grit — crash",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-phonk-grit",
+      "drumKitName": "Trap: Phonk Grit",
+      "pad": "crash",
+      "note": 49,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 410,
+          "d": 0.85,
+          "p": 0.32,
+          "ff": 5800
+        },
+        {
+          "k": "n",
+          "d": 0.9,
+          "p": 0.38,
+          "f": "highpass",
+          "ff": 5200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-phonk-grit-ride",
+      "name": "Trap: Phonk Grit — ride",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-phonk-grit",
+      "drumKitName": "Trap: Phonk Grit",
+      "pad": "ride",
+      "note": 51,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 520,
+          "d": 0.55,
+          "p": 0.28,
+          "ff": 6800
+        },
+        {
+          "k": "n",
+          "d": 0.45,
+          "p": 0.2,
+          "f": "bandpass",
+          "ff": 7800,
+          "q": 2.2
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-phonk-grit-rim",
+      "name": "Trap: Phonk Grit — rim",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-phonk-grit",
+      "drumKitName": "Trap: Phonk Grit",
+      "pad": "rim",
+      "note": 37,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 840,
+          "f1": 420,
+          "d": 0.032,
+          "p": 0.58
+        },
+        {
+          "k": "n",
+          "d": 0.024,
+          "p": 0.35,
+          "f": "bandpass",
+          "ff": 3200,
+          "q": 2.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-phonk-grit-shaker",
+      "name": "Trap: Phonk Grit — shaker",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-phonk-grit",
+      "drumKitName": "Trap: Phonk Grit",
+      "pad": "shaker",
+      "note": 70,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.075,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 6500,
+          "q": 2,
+          "att": 0.012
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-phonk-grit-cowbell",
+      "name": "Trap: Phonk Grit — cowbell",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-phonk-grit",
+      "drumKitName": "Trap: Phonk Grit",
+      "pad": "cowbell",
+      "note": 56,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 560,
+          "f1": 560,
+          "d": 0.22,
+          "p": 0.46,
+          "f": "bandpass",
+          "ff": 880,
+          "q": 4
+        },
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 845,
+          "f1": 845,
+          "d": 0.19,
+          "p": 0.4,
+          "f": "bandpass",
+          "ff": 880,
+          "q": 4
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-phonk-grit-conga",
+      "name": "Trap: Phonk Grit — conga",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-phonk-grit",
+      "drumKitName": "Trap: Phonk Grit",
+      "pad": "conga",
+      "note": 63,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 310,
+          "f1": 195,
+          "d": 0.18,
+          "p": 0.65
+        },
+        {
+          "k": "n",
+          "d": 0.02,
+          "p": 0.22,
+          "f": "bandpass",
+          "ff": 1400,
+          "q": 1.8
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-phonk-grit-timpani",
+      "name": "Trap: Phonk Grit — timpani",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-phonk-grit",
+      "drumKitName": "Trap: Phonk Grit",
+      "pad": "timpani",
+      "note": 41,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 135,
+          "f1": 88,
+          "d": 0.58,
+          "p": 0.75
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 202,
+          "f1": 132,
+          "d": 0.32,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-phonk-grit-sub808",
+      "name": "Trap: Phonk Grit — sub808",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-phonk-grit",
+      "drumKitName": "Trap: Phonk Grit",
+      "pad": "sub808",
+      "note": 35,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 110,
+          "f1": 36,
+          "d": 0.72,
+          "p": 0.85
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 74,
+          "f1": 36,
+          "d": 0.35,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-phonk-grit-zap",
+      "name": "Trap: Phonk Grit — zap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-phonk-grit",
+      "drumKitName": "Trap: Phonk Grit",
+      "pad": "zap",
+      "note": 81,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sawtooth",
+          "f0": 1600,
+          "f1": 110,
+          "d": 0.14,
+          "p": 0.42,
+          "f": "lowpass",
+          "ff": 3400
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-melodic-bounce-kick",
+      "name": "Trap: Melodic Bounce — kick",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-melodic-bounce",
+      "drumKitName": "Trap: Melodic Bounce",
+      "pad": "kick",
+      "note": 36,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 150,
+          "f1": 43,
+          "d": 0.24,
+          "p": 0.88
+        },
+        {
+          "k": "n",
+          "d": 0.012,
+          "p": 0.18,
+          "f": "highpass",
+          "ff": 2400
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-melodic-bounce-snare",
+      "name": "Trap: Melodic Bounce — snare",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-melodic-bounce",
+      "drumKitName": "Trap: Melodic Bounce",
+      "pad": "snare",
+      "note": 38,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 250,
+          "f1": 150,
+          "d": 0.11,
+          "p": 0.5
+        },
+        {
+          "k": "n",
+          "d": 0.16,
+          "p": 0.65,
+          "f": "bandpass",
+          "ff": 3100,
+          "q": 1.4
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-melodic-bounce-clap",
+      "name": "Trap: Melodic Bounce — clap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-melodic-bounce",
+      "drumKitName": "Trap: Melodic Bounce",
+      "pad": "clap",
+      "note": 39,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.025,
+          "p": 0.55,
+          "f": "bandpass",
+          "ff": 1600,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.028,
+          "p": 0.5,
+          "f": "bandpass",
+          "ff": 1750,
+          "delay": 0.011,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.14,
+          "p": 0.45,
+          "f": "bandpass",
+          "ff": 1500,
+          "delay": 0.022,
+          "q": 1.1
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-melodic-bounce-hat",
+      "name": "Trap: Melodic Bounce — hat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-melodic-bounce",
+      "drumKitName": "Trap: Melodic Bounce",
+      "pad": "hat",
+      "note": 42,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.055,
+          "p": 0.32,
+          "ff": 7800
+        },
+        {
+          "k": "n",
+          "d": 0.048,
+          "p": 0.34,
+          "f": "highpass",
+          "ff": 8200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-melodic-bounce-ohat",
+      "name": "Trap: Melodic Bounce — ohat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-melodic-bounce",
+      "drumKitName": "Trap: Melodic Bounce",
+      "pad": "ohat",
+      "note": 46,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 350,
+          "d": 0.28,
+          "p": 0.32,
+          "ff": 8200
+        },
+        {
+          "k": "n",
+          "d": 0.26,
+          "p": 0.3,
+          "f": "highpass",
+          "ff": 8400
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-melodic-bounce-tom",
+      "name": "Trap: Melodic Bounce — tom",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-melodic-bounce",
+      "drumKitName": "Trap: Melodic Bounce",
+      "pad": "tom",
+      "note": 45,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 195,
+          "f1": 92,
+          "d": 0.28,
+          "p": 0.72
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 145,
+          "f1": 78,
+          "d": 0.14,
+          "p": 0.25
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-melodic-bounce-crash",
+      "name": "Trap: Melodic Bounce — crash",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-melodic-bounce",
+      "drumKitName": "Trap: Melodic Bounce",
+      "pad": "crash",
+      "note": 49,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 410,
+          "d": 0.85,
+          "p": 0.32,
+          "ff": 5800
+        },
+        {
+          "k": "n",
+          "d": 0.9,
+          "p": 0.38,
+          "f": "highpass",
+          "ff": 5200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-melodic-bounce-ride",
+      "name": "Trap: Melodic Bounce — ride",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-melodic-bounce",
+      "drumKitName": "Trap: Melodic Bounce",
+      "pad": "ride",
+      "note": 51,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 520,
+          "d": 0.55,
+          "p": 0.28,
+          "ff": 6800
+        },
+        {
+          "k": "n",
+          "d": 0.45,
+          "p": 0.2,
+          "f": "bandpass",
+          "ff": 7800,
+          "q": 2.2
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-melodic-bounce-rim",
+      "name": "Trap: Melodic Bounce — rim",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-melodic-bounce",
+      "drumKitName": "Trap: Melodic Bounce",
+      "pad": "rim",
+      "note": 37,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 840,
+          "f1": 420,
+          "d": 0.032,
+          "p": 0.58
+        },
+        {
+          "k": "n",
+          "d": 0.024,
+          "p": 0.35,
+          "f": "bandpass",
+          "ff": 3200,
+          "q": 2.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-melodic-bounce-shaker",
+      "name": "Trap: Melodic Bounce — shaker",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-melodic-bounce",
+      "drumKitName": "Trap: Melodic Bounce",
+      "pad": "shaker",
+      "note": 70,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.075,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 6500,
+          "q": 2,
+          "att": 0.012
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-melodic-bounce-cowbell",
+      "name": "Trap: Melodic Bounce — cowbell",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-melodic-bounce",
+      "drumKitName": "Trap: Melodic Bounce",
+      "pad": "cowbell",
+      "note": 56,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 540,
+          "f1": 540,
+          "d": 0.16,
+          "p": 0.32,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        },
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 800,
+          "f1": 800,
+          "d": 0.14,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-melodic-bounce-conga",
+      "name": "Trap: Melodic Bounce — conga",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-melodic-bounce",
+      "drumKitName": "Trap: Melodic Bounce",
+      "pad": "conga",
+      "note": 63,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 310,
+          "f1": 195,
+          "d": 0.18,
+          "p": 0.65
+        },
+        {
+          "k": "n",
+          "d": 0.02,
+          "p": 0.22,
+          "f": "bandpass",
+          "ff": 1400,
+          "q": 1.8
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-melodic-bounce-timpani",
+      "name": "Trap: Melodic Bounce — timpani",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-melodic-bounce",
+      "drumKitName": "Trap: Melodic Bounce",
+      "pad": "timpani",
+      "note": 41,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 135,
+          "f1": 88,
+          "d": 0.58,
+          "p": 0.75
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 202,
+          "f1": 132,
+          "d": 0.32,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-melodic-bounce-sub808",
+      "name": "Trap: Melodic Bounce — sub808",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-melodic-bounce",
+      "drumKitName": "Trap: Melodic Bounce",
+      "pad": "sub808",
+      "note": 35,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 110,
+          "f1": 36,
+          "d": 0.72,
+          "p": 0.85
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 74,
+          "f1": 36,
+          "d": 0.35,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-melodic-bounce-zap",
+      "name": "Trap: Melodic Bounce — zap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "trap-melodic-bounce",
+      "drumKitName": "Trap: Melodic Bounce",
+      "pad": "zap",
+      "note": 81,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sawtooth",
+          "f0": 1600,
+          "f1": 110,
+          "d": 0.14,
+          "p": 0.42,
+          "f": "lowpass",
+          "ff": 3400
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    }
+  ],
+  "instruments": [
+    {
+      "id": "trap-sub-808",
+      "name": "Trap Sub 808",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bass",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.004,
+        "release": 0.48
+      },
+      "recipe": {
+        "fam": "bass",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.9
+          ],
+          [
+            "triangle",
+            -1200,
+            0.25
+          ]
+        ],
+        "a": 0.004,
+        "d": 0.45,
+        "s": 0.65,
+        "r": 0.48,
+        "fc": 280,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-punch-808",
+      "name": "Trap Punch 808",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bass",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.002,
+        "release": 0.34
+      },
+      "recipe": {
+        "fam": "bass",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.85
+          ],
+          [
+            "sawtooth",
+            0,
+            0.22
+          ]
+        ],
+        "a": 0.002,
+        "d": 0.26,
+        "s": 0.55,
+        "r": 0.34,
+        "fc": 420,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-distorted-808",
+      "name": "Trap Distorted 808",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bass",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.003,
+        "release": 0.36
+      },
+      "recipe": {
+        "fam": "bass",
+        "waves": [
+          [
+            "sawtooth",
+            0,
+            0.52
+          ],
+          [
+            "square",
+            -1200,
+            0.38
+          ],
+          [
+            "sine",
+            0,
+            0.5
+          ]
+        ],
+        "a": 0.003,
+        "d": 0.32,
+        "s": 0.6,
+        "r": 0.36,
+        "fc": 760,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-drill-glide-808",
+      "name": "Trap Drill Glide 808",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bass",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.008,
+        "release": 0.45
+      },
+      "recipe": {
+        "fam": "bass",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.82
+          ],
+          [
+            "triangle",
+            700,
+            0.26
+          ],
+          [
+            "sawtooth",
+            0,
+            0.18
+          ]
+        ],
+        "a": 0.008,
+        "d": 0.38,
+        "s": 0.72,
+        "r": 0.45,
+        "fc": 520,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-dark-piano",
+      "name": "Trap Dark Piano",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "keys",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.006,
+        "release": 0.65
+      },
+      "recipe": {
+        "fam": "keys",
+        "waves": [
+          [
+            "triangle",
+            0,
+            0.65
+          ],
+          [
+            "sawtooth",
+            4,
+            0.22
+          ],
+          [
+            "sine",
+            1200,
+            0.18
+          ]
+        ],
+        "a": 0.006,
+        "d": 0.52,
+        "s": 0.22,
+        "r": 0.65,
+        "fc": 1650,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-haunted-bell",
+      "name": "Trap Haunted Bell",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bells",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.004,
+        "release": 0.95
+      },
+      "recipe": {
+        "fam": "bells",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.6
+          ],
+          [
+            "triangle",
+            1200,
+            0.42
+          ],
+          [
+            "sine",
+            2400,
+            0.24
+          ]
+        ],
+        "a": 0.004,
+        "d": 0.78,
+        "s": 0.14,
+        "r": 0.95,
+        "fc": 4200,
+        "vib": 0.08
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-ice-pluck",
+      "name": "Trap Ice Pluck",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "guitar",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.003,
+        "release": 0.28
+      },
+      "recipe": {
+        "fam": "guitar",
+        "waves": [
+          [
+            "sawtooth",
+            -5,
+            0.45
+          ],
+          [
+            "triangle",
+            1200,
+            0.35
+          ]
+        ],
+        "a": 0.003,
+        "d": 0.24,
+        "s": 0.08,
+        "r": 0.28,
+        "fc": 2900,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-flute-lead",
+      "name": "Trap Flute Lead",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "winds",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.045,
+        "release": 0.24
+      },
+      "recipe": {
+        "fam": "winds",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.68
+          ],
+          [
+            "triangle",
+            1200,
+            0.22
+          ]
+        ],
+        "a": 0.045,
+        "d": 0.18,
+        "s": 0.72,
+        "r": 0.24,
+        "fc": 2400,
+        "vib": 0.22
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-brass-hit",
+      "name": "Trap Brass Hit",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "winds",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.018,
+        "release": 0.26
+      },
+      "recipe": {
+        "fam": "winds",
+        "waves": [
+          [
+            "sawtooth",
+            -7,
+            0.48
+          ],
+          [
+            "sawtooth",
+            7,
+            0.48
+          ],
+          [
+            "square",
+            -1200,
+            0.25
+          ]
+        ],
+        "a": 0.018,
+        "d": 0.28,
+        "s": 0.58,
+        "r": 0.26,
+        "fc": 2100,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-night-pad",
+      "name": "Trap Night Pad",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.32,
+        "release": 0.85
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "sawtooth",
+            -9,
+            0.38
+          ],
+          [
+            "triangle",
+            9,
+            0.42
+          ],
+          [
+            "sine",
+            -1200,
+            0.35
+          ]
+        ],
+        "a": 0.32,
+        "d": 0.55,
+        "s": 0.76,
+        "r": 0.85,
+        "fc": 1150,
+        "vib": 0.12
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-choir-atmo",
+      "name": "Trap Choir Atmosphere",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.28,
+        "release": 0.92
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "sine",
+            -6,
+            0.46
+          ],
+          [
+            "triangle",
+            6,
+            0.42
+          ],
+          [
+            "sine",
+            1200,
+            0.22
+          ]
+        ],
+        "a": 0.28,
+        "d": 0.48,
+        "s": 0.78,
+        "r": 0.92,
+        "fc": 1450,
+        "vib": 0.18
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-acid-lead",
+      "name": "Trap Acid Lead",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.008,
+        "release": 0.22
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "sawtooth",
+            0,
+            0.55
+          ],
+          [
+            "square",
+            5,
+            0.32
+          ]
+        ],
+        "a": 0.008,
+        "d": 0.22,
+        "s": 0.52,
+        "r": 0.22,
+        "fc": 3200,
+        "vib": 0.1
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-harp-pluck",
+      "name": "Trap Harp Pluck",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "guitar",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.004,
+        "release": 0.54
+      },
+      "recipe": {
+        "fam": "guitar",
+        "waves": [
+          [
+            "triangle",
+            0,
+            0.68
+          ],
+          [
+            "sine",
+            1200,
+            0.3
+          ]
+        ],
+        "a": 0.004,
+        "d": 0.46,
+        "s": 0.1,
+        "r": 0.54,
+        "fc": 3400,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-string-stacc",
+      "name": "Trap String Staccato",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "strings",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.014,
+        "release": 0.24
+      },
+      "recipe": {
+        "fam": "strings",
+        "waves": [
+          [
+            "sawtooth",
+            -8,
+            0.42
+          ],
+          [
+            "sawtooth",
+            8,
+            0.42
+          ]
+        ],
+        "a": 0.014,
+        "d": 0.22,
+        "s": 0.28,
+        "r": 0.24,
+        "fc": 2600,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-velvet-keys",
+      "name": "Trap Velvet Keys",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "keys",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.012,
+        "release": 0.52
+      },
+      "recipe": {
+        "fam": "keys",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.66
+          ],
+          [
+            "triangle",
+            3,
+            0.34
+          ]
+        ],
+        "a": 0.012,
+        "d": 0.42,
+        "s": 0.48,
+        "r": 0.52,
+        "fc": 1950,
+        "vib": 0.06
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    }
+  ],
+  "drumKits": [
+    {
+      "id": "trap-atl-midnight",
+      "name": "Trap: ATL Midnight",
+      "category": "hiphop",
+      "genre": "Trap",
+      "bus": {
+        "eq": {
+          "low": 4,
+          "mid": -1,
+          "high": 2
+        },
+        "drive": 0.28,
+        "comp": 3.6,
+        "room": {
+          "type": "room",
+          "time": 0.32,
+          "mix": 0.08
+        }
+      },
+      "vinyl": false,
+      "chokeGroups": {
+        "hihat": [
+          "hat",
+          "ohat"
+        ]
+      },
+      "pieces": {
+        "kick": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 160,
+            "f1": 40,
+            "d": 0.28,
+            "p": 0.92
+          },
+          {
+            "k": "n",
+            "d": 0.014,
+            "p": 0.25,
+            "f": "highpass",
+            "ff": 2200
+          }
+        ],
+        "snare": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 240,
+            "f1": 145,
+            "d": 0.1,
+            "p": 0.52
+          },
+          {
+            "k": "n",
+            "d": 0.15,
+            "p": 0.72,
+            "f": "bandpass",
+            "ff": 2900,
+            "q": 1.5
+          }
+        ],
+        "clap": [
+          {
+            "k": "n",
+            "d": 0.025,
+            "p": 0.55,
+            "f": "bandpass",
+            "ff": 1600,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.028,
+            "p": 0.5,
+            "f": "bandpass",
+            "ff": 1750,
+            "delay": 0.011,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.14,
+            "p": 0.45,
+            "f": "bandpass",
+            "ff": 1500,
+            "delay": 0.022,
+            "q": 1.1
+          }
+        ],
+        "hat": [
+          {
+            "k": "m",
+            "f0": 360,
+            "d": 0.042,
+            "p": 0.34,
+            "ff": 9200
+          },
+          {
+            "k": "n",
+            "d": 0.038,
+            "p": 0.38,
+            "f": "highpass",
+            "ff": 9600
+          }
+        ],
+        "ohat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.34,
+            "p": 0.34,
+            "ff": 7400
+          },
+          {
+            "k": "n",
+            "d": 0.32,
+            "p": 0.32,
+            "f": "highpass",
+            "ff": 7600
+          }
+        ],
+        "tom": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 195,
+            "f1": 92,
+            "d": 0.28,
+            "p": 0.72
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 145,
+            "f1": 78,
+            "d": 0.14,
+            "p": 0.25
+          }
+        ],
+        "crash": [
+          {
+            "k": "m",
+            "f0": 410,
+            "d": 0.85,
+            "p": 0.32,
+            "ff": 5800
+          },
+          {
+            "k": "n",
+            "d": 0.9,
+            "p": 0.38,
+            "f": "highpass",
+            "ff": 5200
+          }
+        ],
+        "ride": [
+          {
+            "k": "m",
+            "f0": 520,
+            "d": 0.55,
+            "p": 0.28,
+            "ff": 6800
+          },
+          {
+            "k": "n",
+            "d": 0.45,
+            "p": 0.2,
+            "f": "bandpass",
+            "ff": 7800,
+            "q": 2.2
+          }
+        ],
+        "rim": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 840,
+            "f1": 420,
+            "d": 0.032,
+            "p": 0.58
+          },
+          {
+            "k": "n",
+            "d": 0.024,
+            "p": 0.35,
+            "f": "bandpass",
+            "ff": 3200,
+            "q": 2.5
+          }
+        ],
+        "shaker": [
+          {
+            "k": "n",
+            "d": 0.075,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 6500,
+            "q": 2,
+            "att": 0.012
+          }
+        ],
+        "cowbell": [
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 540,
+            "f1": 540,
+            "d": 0.16,
+            "p": 0.32,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          },
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 800,
+            "f1": 800,
+            "d": 0.14,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          }
+        ],
+        "conga": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 310,
+            "f1": 195,
+            "d": 0.18,
+            "p": 0.65
+          },
+          {
+            "k": "n",
+            "d": 0.02,
+            "p": 0.22,
+            "f": "bandpass",
+            "ff": 1400,
+            "q": 1.8
+          }
+        ],
+        "timpani": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 135,
+            "f1": 88,
+            "d": 0.58,
+            "p": 0.75
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 202,
+            "f1": 132,
+            "d": 0.32,
+            "p": 0.22
+          }
+        ],
+        "sub808": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 115,
+            "f1": 34,
+            "d": 0.85,
+            "p": 0.9
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 68,
+            "f1": 34,
+            "d": 0.42,
+            "p": 0.28
+          }
+        ],
+        "zap": [
+          {
+            "k": "o",
+            "w": "sawtooth",
+            "f0": 1600,
+            "f1": 110,
+            "d": 0.14,
+            "p": 0.42,
+            "f": "lowpass",
+            "ff": 3400
+          }
+        ]
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-dark-drill",
+      "name": "Trap: Dark Drill",
+      "category": "hiphop",
+      "genre": "Drill",
+      "bus": {
+        "eq": {
+          "low": 5,
+          "mid": 0,
+          "high": 3
+        },
+        "drive": 0.36,
+        "comp": 4
+      },
+      "vinyl": false,
+      "chokeGroups": {
+        "hihat": [
+          "hat",
+          "ohat"
+        ]
+      },
+      "pieces": {
+        "kick": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 180,
+            "f1": 44,
+            "d": 0.22,
+            "p": 0.92
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 120,
+            "f1": 48,
+            "d": 0.09,
+            "p": 0.38
+          }
+        ],
+        "snare": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 270,
+            "f1": 165,
+            "d": 0.09,
+            "p": 0.48
+          },
+          {
+            "k": "n",
+            "d": 0.14,
+            "p": 0.76,
+            "f": "highpass",
+            "ff": 3600
+          }
+        ],
+        "clap": [
+          {
+            "k": "n",
+            "d": 0.025,
+            "p": 0.55,
+            "f": "bandpass",
+            "ff": 1600,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.028,
+            "p": 0.5,
+            "f": "bandpass",
+            "ff": 1750,
+            "delay": 0.011,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.14,
+            "p": 0.45,
+            "f": "bandpass",
+            "ff": 1500,
+            "delay": 0.022,
+            "q": 1.1
+          }
+        ],
+        "hat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.055,
+            "p": 0.32,
+            "ff": 7800
+          },
+          {
+            "k": "n",
+            "d": 0.048,
+            "p": 0.34,
+            "f": "highpass",
+            "ff": 8200
+          }
+        ],
+        "ohat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.34,
+            "p": 0.34,
+            "ff": 7400
+          },
+          {
+            "k": "n",
+            "d": 0.32,
+            "p": 0.32,
+            "f": "highpass",
+            "ff": 7600
+          }
+        ],
+        "tom": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 195,
+            "f1": 92,
+            "d": 0.28,
+            "p": 0.72
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 145,
+            "f1": 78,
+            "d": 0.14,
+            "p": 0.25
+          }
+        ],
+        "crash": [
+          {
+            "k": "m",
+            "f0": 410,
+            "d": 0.85,
+            "p": 0.32,
+            "ff": 5800
+          },
+          {
+            "k": "n",
+            "d": 0.9,
+            "p": 0.38,
+            "f": "highpass",
+            "ff": 5200
+          }
+        ],
+        "ride": [
+          {
+            "k": "m",
+            "f0": 520,
+            "d": 0.55,
+            "p": 0.28,
+            "ff": 6800
+          },
+          {
+            "k": "n",
+            "d": 0.45,
+            "p": 0.2,
+            "f": "bandpass",
+            "ff": 7800,
+            "q": 2.2
+          }
+        ],
+        "rim": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 980,
+            "f1": 490,
+            "d": 0.028,
+            "p": 0.68
+          },
+          {
+            "k": "n",
+            "d": 0.022,
+            "p": 0.42,
+            "f": "bandpass",
+            "ff": 3800,
+            "q": 2.8
+          }
+        ],
+        "shaker": [
+          {
+            "k": "n",
+            "d": 0.075,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 6500,
+            "q": 2,
+            "att": 0.012
+          }
+        ],
+        "cowbell": [
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 540,
+            "f1": 540,
+            "d": 0.16,
+            "p": 0.32,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          },
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 800,
+            "f1": 800,
+            "d": 0.14,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          }
+        ],
+        "conga": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 310,
+            "f1": 195,
+            "d": 0.18,
+            "p": 0.65
+          },
+          {
+            "k": "n",
+            "d": 0.02,
+            "p": 0.22,
+            "f": "bandpass",
+            "ff": 1400,
+            "q": 1.8
+          }
+        ],
+        "timpani": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 135,
+            "f1": 88,
+            "d": 0.58,
+            "p": 0.75
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 202,
+            "f1": 132,
+            "d": 0.32,
+            "p": 0.22
+          }
+        ],
+        "sub808": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 130,
+            "f1": 38,
+            "d": 0.92,
+            "p": 0.92
+          },
+          {
+            "k": "o",
+            "w": "sawtooth",
+            "f0": 76,
+            "f1": 38,
+            "d": 0.38,
+            "p": 0.22,
+            "f": "lowpass",
+            "ff": 340
+          }
+        ],
+        "zap": [
+          {
+            "k": "o",
+            "w": "sawtooth",
+            "f0": 1600,
+            "f1": 110,
+            "d": 0.14,
+            "p": 0.42,
+            "f": "lowpass",
+            "ff": 3400
+          }
+        ]
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-neon-808",
+      "name": "Trap: Neon 808",
+      "category": "hiphop",
+      "genre": "Modern Trap",
+      "bus": {
+        "eq": {
+          "low": 3,
+          "mid": 1,
+          "high": 3
+        },
+        "drive": 0.22,
+        "comp": 3.2,
+        "room": {
+          "type": "plate",
+          "time": 0.45,
+          "mix": 0.1
+        }
+      },
+      "vinyl": false,
+      "chokeGroups": {
+        "hihat": [
+          "hat",
+          "ohat"
+        ]
+      },
+      "pieces": {
+        "kick": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 148,
+            "f1": 36,
+            "d": 0.34,
+            "p": 0.9
+          }
+        ],
+        "snare": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 220,
+            "f1": 125,
+            "d": 0.12,
+            "p": 0.55
+          },
+          {
+            "k": "n",
+            "d": 0.18,
+            "p": 0.65,
+            "f": "bandpass",
+            "ff": 2400,
+            "q": 1.2
+          },
+          {
+            "k": "n",
+            "d": 0.09,
+            "p": 0.35,
+            "f": "highpass",
+            "ff": 4800
+          }
+        ],
+        "clap": [
+          {
+            "k": "n",
+            "d": 0.022,
+            "p": 0.62,
+            "f": "bandpass",
+            "ff": 1900,
+            "q": 1.8
+          },
+          {
+            "k": "n",
+            "d": 0.026,
+            "p": 0.54,
+            "f": "bandpass",
+            "ff": 2100,
+            "delay": 0.01,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.17,
+            "p": 0.48,
+            "f": "bandpass",
+            "ff": 1750,
+            "delay": 0.02,
+            "q": 1.2
+          }
+        ],
+        "hat": [
+          {
+            "k": "m",
+            "f0": 390,
+            "d": 0.048,
+            "p": 0.3,
+            "ff": 8600
+          },
+          {
+            "k": "n",
+            "d": 0.045,
+            "p": 0.36,
+            "f": "highpass",
+            "ff": 8800
+          }
+        ],
+        "ohat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.34,
+            "p": 0.34,
+            "ff": 7400
+          },
+          {
+            "k": "n",
+            "d": 0.32,
+            "p": 0.32,
+            "f": "highpass",
+            "ff": 7600
+          }
+        ],
+        "tom": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 195,
+            "f1": 92,
+            "d": 0.28,
+            "p": 0.72
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 145,
+            "f1": 78,
+            "d": 0.14,
+            "p": 0.25
+          }
+        ],
+        "crash": [
+          {
+            "k": "m",
+            "f0": 410,
+            "d": 0.85,
+            "p": 0.32,
+            "ff": 5800
+          },
+          {
+            "k": "n",
+            "d": 0.9,
+            "p": 0.38,
+            "f": "highpass",
+            "ff": 5200
+          }
+        ],
+        "ride": [
+          {
+            "k": "m",
+            "f0": 520,
+            "d": 0.55,
+            "p": 0.28,
+            "ff": 6800
+          },
+          {
+            "k": "n",
+            "d": 0.45,
+            "p": 0.2,
+            "f": "bandpass",
+            "ff": 7800,
+            "q": 2.2
+          }
+        ],
+        "rim": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 840,
+            "f1": 420,
+            "d": 0.032,
+            "p": 0.58
+          },
+          {
+            "k": "n",
+            "d": 0.024,
+            "p": 0.35,
+            "f": "bandpass",
+            "ff": 3200,
+            "q": 2.5
+          }
+        ],
+        "shaker": [
+          {
+            "k": "n",
+            "d": 0.075,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 6500,
+            "q": 2,
+            "att": 0.012
+          }
+        ],
+        "cowbell": [
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 540,
+            "f1": 540,
+            "d": 0.16,
+            "p": 0.32,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          },
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 800,
+            "f1": 800,
+            "d": 0.14,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          }
+        ],
+        "conga": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 310,
+            "f1": 195,
+            "d": 0.18,
+            "p": 0.65
+          },
+          {
+            "k": "n",
+            "d": 0.02,
+            "p": 0.22,
+            "f": "bandpass",
+            "ff": 1400,
+            "q": 1.8
+          }
+        ],
+        "timpani": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 135,
+            "f1": 88,
+            "d": 0.58,
+            "p": 0.75
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 202,
+            "f1": 132,
+            "d": 0.32,
+            "p": 0.22
+          }
+        ],
+        "sub808": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 110,
+            "f1": 36,
+            "d": 0.72,
+            "p": 0.85
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 74,
+            "f1": 36,
+            "d": 0.35,
+            "p": 0.22
+          }
+        ],
+        "zap": [
+          {
+            "k": "o",
+            "w": "sawtooth",
+            "f0": 1600,
+            "f1": 110,
+            "d": 0.14,
+            "p": 0.42,
+            "f": "lowpass",
+            "ff": 3400
+          }
+        ]
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-phonk-grit",
+      "name": "Trap: Phonk Grit",
+      "category": "hiphop",
+      "genre": "Phonk Trap",
+      "bus": {
+        "eq": {
+          "low": 4,
+          "mid": 2,
+          "high": 1
+        },
+        "drive": 0.48,
+        "comp": 4.2
+      },
+      "vinyl": true,
+      "chokeGroups": {
+        "hihat": [
+          "hat",
+          "ohat"
+        ]
+      },
+      "pieces": {
+        "kick": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 170,
+            "f1": 42,
+            "d": 0.25,
+            "p": 0.92
+          },
+          {
+            "k": "o",
+            "w": "sawtooth",
+            "f0": 90,
+            "f1": 42,
+            "d": 0.12,
+            "p": 0.26,
+            "f": "lowpass",
+            "ff": 280
+          }
+        ],
+        "snare": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 205,
+            "f1": 118,
+            "d": 0.13,
+            "p": 0.58
+          },
+          {
+            "k": "n",
+            "d": 0.17,
+            "p": 0.68,
+            "f": "bandpass",
+            "ff": 2100,
+            "q": 1.3
+          }
+        ],
+        "clap": [
+          {
+            "k": "n",
+            "d": 0.025,
+            "p": 0.55,
+            "f": "bandpass",
+            "ff": 1600,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.028,
+            "p": 0.5,
+            "f": "bandpass",
+            "ff": 1750,
+            "delay": 0.011,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.14,
+            "p": 0.45,
+            "f": "bandpass",
+            "ff": 1500,
+            "delay": 0.022,
+            "q": 1.1
+          }
+        ],
+        "hat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.055,
+            "p": 0.32,
+            "ff": 7800
+          },
+          {
+            "k": "n",
+            "d": 0.048,
+            "p": 0.34,
+            "f": "highpass",
+            "ff": 8200
+          }
+        ],
+        "ohat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.34,
+            "p": 0.34,
+            "ff": 7400
+          },
+          {
+            "k": "n",
+            "d": 0.32,
+            "p": 0.32,
+            "f": "highpass",
+            "ff": 7600
+          }
+        ],
+        "tom": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 195,
+            "f1": 92,
+            "d": 0.28,
+            "p": 0.72
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 145,
+            "f1": 78,
+            "d": 0.14,
+            "p": 0.25
+          }
+        ],
+        "crash": [
+          {
+            "k": "m",
+            "f0": 410,
+            "d": 0.85,
+            "p": 0.32,
+            "ff": 5800
+          },
+          {
+            "k": "n",
+            "d": 0.9,
+            "p": 0.38,
+            "f": "highpass",
+            "ff": 5200
+          }
+        ],
+        "ride": [
+          {
+            "k": "m",
+            "f0": 520,
+            "d": 0.55,
+            "p": 0.28,
+            "ff": 6800
+          },
+          {
+            "k": "n",
+            "d": 0.45,
+            "p": 0.2,
+            "f": "bandpass",
+            "ff": 7800,
+            "q": 2.2
+          }
+        ],
+        "rim": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 840,
+            "f1": 420,
+            "d": 0.032,
+            "p": 0.58
+          },
+          {
+            "k": "n",
+            "d": 0.024,
+            "p": 0.35,
+            "f": "bandpass",
+            "ff": 3200,
+            "q": 2.5
+          }
+        ],
+        "shaker": [
+          {
+            "k": "n",
+            "d": 0.075,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 6500,
+            "q": 2,
+            "att": 0.012
+          }
+        ],
+        "cowbell": [
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 560,
+            "f1": 560,
+            "d": 0.22,
+            "p": 0.46,
+            "f": "bandpass",
+            "ff": 880,
+            "q": 4
+          },
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 845,
+            "f1": 845,
+            "d": 0.19,
+            "p": 0.4,
+            "f": "bandpass",
+            "ff": 880,
+            "q": 4
+          }
+        ],
+        "conga": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 310,
+            "f1": 195,
+            "d": 0.18,
+            "p": 0.65
+          },
+          {
+            "k": "n",
+            "d": 0.02,
+            "p": 0.22,
+            "f": "bandpass",
+            "ff": 1400,
+            "q": 1.8
+          }
+        ],
+        "timpani": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 135,
+            "f1": 88,
+            "d": 0.58,
+            "p": 0.75
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 202,
+            "f1": 132,
+            "d": 0.32,
+            "p": 0.22
+          }
+        ],
+        "sub808": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 110,
+            "f1": 36,
+            "d": 0.72,
+            "p": 0.85
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 74,
+            "f1": 36,
+            "d": 0.35,
+            "p": 0.22
+          }
+        ],
+        "zap": [
+          {
+            "k": "o",
+            "w": "sawtooth",
+            "f0": 1600,
+            "f1": 110,
+            "d": 0.14,
+            "p": 0.42,
+            "f": "lowpass",
+            "ff": 3400
+          }
+        ]
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "trap-melodic-bounce",
+      "name": "Trap: Melodic Bounce",
+      "category": "hiphop",
+      "genre": "Melodic Trap",
+      "bus": {
+        "eq": {
+          "low": 3,
+          "mid": 0,
+          "high": 2
+        },
+        "drive": 0.18,
+        "comp": 3,
+        "room": {
+          "type": "room",
+          "time": 0.4,
+          "mix": 0.11
+        }
+      },
+      "vinyl": false,
+      "chokeGroups": {
+        "hihat": [
+          "hat",
+          "ohat"
+        ]
+      },
+      "pieces": {
+        "kick": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 150,
+            "f1": 43,
+            "d": 0.24,
+            "p": 0.88
+          },
+          {
+            "k": "n",
+            "d": 0.012,
+            "p": 0.18,
+            "f": "highpass",
+            "ff": 2400
+          }
+        ],
+        "snare": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 250,
+            "f1": 150,
+            "d": 0.11,
+            "p": 0.5
+          },
+          {
+            "k": "n",
+            "d": 0.16,
+            "p": 0.65,
+            "f": "bandpass",
+            "ff": 3100,
+            "q": 1.4
+          }
+        ],
+        "clap": [
+          {
+            "k": "n",
+            "d": 0.025,
+            "p": 0.55,
+            "f": "bandpass",
+            "ff": 1600,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.028,
+            "p": 0.5,
+            "f": "bandpass",
+            "ff": 1750,
+            "delay": 0.011,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.14,
+            "p": 0.45,
+            "f": "bandpass",
+            "ff": 1500,
+            "delay": 0.022,
+            "q": 1.1
+          }
+        ],
+        "hat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.055,
+            "p": 0.32,
+            "ff": 7800
+          },
+          {
+            "k": "n",
+            "d": 0.048,
+            "p": 0.34,
+            "f": "highpass",
+            "ff": 8200
+          }
+        ],
+        "ohat": [
+          {
+            "k": "m",
+            "f0": 350,
+            "d": 0.28,
+            "p": 0.32,
+            "ff": 8200
+          },
+          {
+            "k": "n",
+            "d": 0.26,
+            "p": 0.3,
+            "f": "highpass",
+            "ff": 8400
+          }
+        ],
+        "tom": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 195,
+            "f1": 92,
+            "d": 0.28,
+            "p": 0.72
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 145,
+            "f1": 78,
+            "d": 0.14,
+            "p": 0.25
+          }
+        ],
+        "crash": [
+          {
+            "k": "m",
+            "f0": 410,
+            "d": 0.85,
+            "p": 0.32,
+            "ff": 5800
+          },
+          {
+            "k": "n",
+            "d": 0.9,
+            "p": 0.38,
+            "f": "highpass",
+            "ff": 5200
+          }
+        ],
+        "ride": [
+          {
+            "k": "m",
+            "f0": 520,
+            "d": 0.55,
+            "p": 0.28,
+            "ff": 6800
+          },
+          {
+            "k": "n",
+            "d": 0.45,
+            "p": 0.2,
+            "f": "bandpass",
+            "ff": 7800,
+            "q": 2.2
+          }
+        ],
+        "rim": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 840,
+            "f1": 420,
+            "d": 0.032,
+            "p": 0.58
+          },
+          {
+            "k": "n",
+            "d": 0.024,
+            "p": 0.35,
+            "f": "bandpass",
+            "ff": 3200,
+            "q": 2.5
+          }
+        ],
+        "shaker": [
+          {
+            "k": "n",
+            "d": 0.075,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 6500,
+            "q": 2,
+            "att": 0.012
+          }
+        ],
+        "cowbell": [
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 540,
+            "f1": 540,
+            "d": 0.16,
+            "p": 0.32,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          },
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 800,
+            "f1": 800,
+            "d": 0.14,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          }
+        ],
+        "conga": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 310,
+            "f1": 195,
+            "d": 0.18,
+            "p": 0.65
+          },
+          {
+            "k": "n",
+            "d": 0.02,
+            "p": 0.22,
+            "f": "bandpass",
+            "ff": 1400,
+            "q": 1.8
+          }
+        ],
+        "timpani": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 135,
+            "f1": 88,
+            "d": 0.58,
+            "p": 0.75
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 202,
+            "f1": 132,
+            "d": 0.32,
+            "p": 0.22
+          }
+        ],
+        "sub808": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 110,
+            "f1": 36,
+            "d": 0.72,
+            "p": 0.85
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 74,
+            "f1": 36,
+            "d": 0.35,
+            "p": 0.22
+          }
+        ],
+        "zap": [
+          {
+            "k": "o",
+            "w": "sawtooth",
+            "f0": 1600,
+            "f1": 110,
+            "d": 0.14,
+            "p": 0.42,
+            "f": "lowpass",
+            "ff": 3400
+          }
+        ]
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    }
+  ],
+  "clips": [
+    {
+      "id": "trap-drum-01",
+      "title": "Midnight Hi-Hat Roll",
+      "category": "drum-loop",
+      "bpm": 140,
+      "key": "C",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Trap: ATL Midnight",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 122,
+          "row": "kick"
+        },
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 95,
+          "row": "hat"
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 85,
+          "row": "hat"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 95,
+          "row": "hat"
+        },
+        {
+          "beat": 1.25,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 75,
+          "row": "hat"
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 90,
+          "row": "hat"
+        },
+        {
+          "beat": 1.75,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 80,
+          "row": "hat"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 118,
+          "row": "snare"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 39,
+          "vel": 105,
+          "row": "clap"
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 90,
+          "row": "hat"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 95,
+          "row": "hat"
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 115,
+          "row": "kick"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 95,
+          "row": "hat"
+        },
+        {
+          "beat": 4.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 85,
+          "row": "hat"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 120,
+          "row": "kick"
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 90,
+          "row": "hat"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 118,
+          "row": "snare"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 39,
+          "vel": 108,
+          "row": "clap"
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 92,
+          "row": "hat"
+        },
+        {
+          "beat": 6.75,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 78,
+          "row": "hat"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 96,
+          "row": "hat"
+        },
+        {
+          "beat": 7.25,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 82,
+          "row": "hat"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 46,
+          "vel": 100,
+          "row": "ohat"
+        }
+      ]
+    },
+    {
+      "id": "trap-drum-02",
+      "title": "Drill Slide Pocket",
+      "category": "drum-loop",
+      "bpm": 140,
+      "key": "C",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Trap: Dark Drill",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 124,
+          "row": "kick"
+        },
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 92,
+          "row": "hat"
+        },
+        {
+          "beat": 0.75,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 86,
+          "row": "hat"
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 95,
+          "row": "hat"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 116,
+          "row": "snare"
+        },
+        {
+          "beat": 2.25,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 82,
+          "row": "hat"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 120,
+          "row": "snare"
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 90,
+          "row": "hat"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 122,
+          "row": "kick"
+        },
+        {
+          "beat": 4.75,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 88,
+          "row": "hat"
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 114,
+          "row": "kick"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 94,
+          "row": "hat"
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.25,
+          "note": 37,
+          "vel": 108,
+          "row": "rim"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 120,
+          "row": "snare"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 46,
+          "vel": 98,
+          "row": "ohat"
+        }
+      ]
+    },
+    {
+      "id": "trap-drum-03",
+      "title": "Half-Time Heavy 808",
+      "category": "drum-loop",
+      "bpm": 140,
+      "key": "C",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Trap: Neon 808",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 125,
+          "row": "kick"
+        },
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 35,
+          "vel": 118,
+          "row": "sub808"
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 88,
+          "row": "hat"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 94,
+          "row": "hat"
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 84,
+          "row": "hat"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 39,
+          "vel": 118,
+          "row": "clap"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 92,
+          "row": "hat"
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 86,
+          "row": "hat"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 116,
+          "row": "kick"
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 90,
+          "row": "hat"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 92,
+          "row": "hat"
+        },
+        {
+          "beat": 4.5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 118,
+          "row": "kick"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 94,
+          "row": "hat"
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.25,
+          "note": 46,
+          "vel": 98,
+          "row": "ohat"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 39,
+          "vel": 120,
+          "row": "clap"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 112,
+          "row": "snare"
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 88,
+          "row": "hat"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 92,
+          "row": "hat"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 37,
+          "vel": 102,
+          "row": "rim"
+        }
+      ]
+    },
+    {
+      "id": "trap-drum-04",
+      "title": "Phonk Cowbell Bounce",
+      "category": "drum-loop",
+      "bpm": 140,
+      "key": "C",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Trap: Phonk Grit",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 124,
+          "row": "kick"
+        },
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 56,
+          "vel": 110,
+          "row": "cowbell"
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 86,
+          "row": "hat"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 56,
+          "vel": 105,
+          "row": "cowbell"
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 90,
+          "row": "hat"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 118,
+          "row": "snare"
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.25,
+          "note": 56,
+          "vel": 108,
+          "row": "cowbell"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 116,
+          "row": "kick"
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 88,
+          "row": "hat"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 122,
+          "row": "kick"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 56,
+          "vel": 112,
+          "row": "cowbell"
+        },
+        {
+          "beat": 4.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 86,
+          "row": "hat"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 56,
+          "vel": 104,
+          "row": "cowbell"
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 112,
+          "row": "kick"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 120,
+          "row": "snare"
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.25,
+          "note": 56,
+          "vel": 108,
+          "row": "cowbell"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 94,
+          "row": "hat"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 46,
+          "vel": 96,
+          "row": "ohat"
+        }
+      ]
+    },
+    {
+      "id": "trap-drum-05",
+      "title": "Triplet Hat Rush",
+      "category": "drum-loop",
+      "bpm": 140,
+      "key": "C",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Trap: ATL Midnight",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 122,
+          "row": "kick"
+        },
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 96,
+          "row": "hat"
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 86,
+          "row": "hat"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 92,
+          "row": "hat"
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 86,
+          "row": "hat"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 118,
+          "row": "snare"
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 92,
+          "row": "hat"
+        },
+        {
+          "beat": 2.75,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 82,
+          "row": "hat"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 95,
+          "row": "hat"
+        },
+        {
+          "beat": 3.25,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 80,
+          "row": "hat"
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 118,
+          "row": "kick"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 96,
+          "row": "hat"
+        },
+        {
+          "beat": 4.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 86,
+          "row": "hat"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 116,
+          "row": "kick"
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 90,
+          "row": "hat"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 120,
+          "row": "snare"
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 90,
+          "row": "hat"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 94,
+          "row": "hat"
+        },
+        {
+          "beat": 7.25,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 80,
+          "row": "hat"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 92,
+          "row": "hat"
+        },
+        {
+          "beat": 7.75,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 84,
+          "row": "hat"
+        }
+      ]
+    },
+    {
+      "id": "trap-drum-06",
+      "title": "Sparse Club Knock",
+      "category": "drum-loop",
+      "bpm": 140,
+      "key": "C",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Trap: Melodic Bounce",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 124,
+          "row": "kick"
+        },
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 49,
+          "vel": 92,
+          "row": "crash"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 90,
+          "row": "hat"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 39,
+          "vel": 118,
+          "row": "clap"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 90,
+          "row": "hat"
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.25,
+          "note": 46,
+          "vel": 96,
+          "row": "ohat"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 120,
+          "row": "kick"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 90,
+          "row": "hat"
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 112,
+          "row": "kick"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 39,
+          "vel": 120,
+          "row": "clap"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 92,
+          "row": "hat"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 37,
+          "vel": 104,
+          "row": "rim"
+        }
+      ]
+    },
+    {
+      "id": "trap-drum-07",
+      "title": "Double-Time Build",
+      "category": "drum-loop",
+      "bpm": 140,
+      "key": "C",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Trap: Neon 808",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 120,
+          "row": "kick"
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 88,
+          "row": "hat"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 116,
+          "row": "kick"
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 88,
+          "row": "hat"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 116,
+          "row": "snare"
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 90,
+          "row": "hat"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 112,
+          "row": "snare"
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 92,
+          "row": "hat"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 122,
+          "row": "kick"
+        },
+        {
+          "beat": 4.5,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 108,
+          "row": "snare"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 118,
+          "row": "kick"
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 112,
+          "row": "snare"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 118,
+          "row": "snare"
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 116,
+          "row": "snare"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 120,
+          "row": "snare"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 39,
+          "vel": 122,
+          "row": "clap"
+        }
+      ]
+    },
+    {
+      "id": "trap-drum-08",
+      "title": "Dark Rim & Shaker",
+      "category": "drum-loop",
+      "bpm": 140,
+      "key": "C",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Trap: Melodic Bounce",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 120,
+          "row": "kick"
+        },
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 86,
+          "row": "shaker"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 37,
+          "vel": 102,
+          "row": "rim"
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 82,
+          "row": "shaker"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 39,
+          "vel": 116,
+          "row": "clap"
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 86,
+          "row": "shaker"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 114,
+          "row": "kick"
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 84,
+          "row": "shaker"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 88,
+          "row": "shaker"
+        },
+        {
+          "beat": 4.5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 118,
+          "row": "kick"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 37,
+          "vel": 104,
+          "row": "rim"
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 84,
+          "row": "shaker"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 39,
+          "vel": 118,
+          "row": "clap"
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 86,
+          "row": "shaker"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 46,
+          "vel": 94,
+          "row": "ohat"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 37,
+          "vel": 100,
+          "row": "rim"
+        }
+      ]
+    },
+    {
+      "id": "trap-bass-01",
+      "title": "808 Bounce C Minor",
+      "category": "bass",
+      "bpm": 140,
+      "key": "C",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Trap Sub 808",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 1.5,
+          "note": 36,
+          "vel": 118
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 1,
+          "note": 36,
+          "vel": 112
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.5,
+          "note": 39,
+          "vel": 108
+        },
+        {
+          "beat": 4,
+          "durBeats": 1.5,
+          "note": 41,
+          "vel": 116
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 1,
+          "note": 43,
+          "vel": 114
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.5,
+          "note": 39,
+          "vel": 106
+        }
+      ]
+    },
+    {
+      "id": "trap-bass-02",
+      "title": "Dark Half-Step 808",
+      "category": "bass",
+      "bpm": 140,
+      "key": "C",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Trap Punch 808",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 36,
+          "vel": 120
+        },
+        {
+          "beat": 3,
+          "durBeats": 1,
+          "note": 36,
+          "vel": 112
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 37,
+          "vel": 118
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 1.5,
+          "note": 36,
+          "vel": 114
+        }
+      ]
+    },
+    {
+      "id": "trap-bass-03",
+      "title": "Drill Octave Slide",
+      "category": "bass",
+      "bpm": 140,
+      "key": "C",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Trap Drill Glide 808",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 1.25,
+          "note": 36,
+          "vel": 118
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.5,
+          "note": 48,
+          "vel": 112
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 1,
+          "note": 36,
+          "vel": 114
+        },
+        {
+          "beat": 4,
+          "durBeats": 1.25,
+          "note": 43,
+          "vel": 116
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.5,
+          "note": 55,
+          "vel": 110
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 1.25,
+          "note": 44,
+          "vel": 114
+        }
+      ]
+    },
+    {
+      "id": "trap-bass-04",
+      "title": "Grit Sub Stomp",
+      "category": "bass",
+      "bpm": 140,
+      "key": "C",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Trap Distorted 808",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 1,
+          "note": 36,
+          "vel": 120
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.75,
+          "note": 36,
+          "vel": 114
+        },
+        {
+          "beat": 3,
+          "durBeats": 1,
+          "note": 39,
+          "vel": 116
+        },
+        {
+          "beat": 4,
+          "durBeats": 1,
+          "note": 41,
+          "vel": 118
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.75,
+          "note": 41,
+          "vel": 112
+        },
+        {
+          "beat": 7,
+          "durBeats": 1,
+          "note": 43,
+          "vel": 116
+        }
+      ]
+    },
+    {
+      "id": "trap-bass-05",
+      "title": "Melodic i-VI-VII 808",
+      "category": "bass",
+      "bpm": 140,
+      "key": "C",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Trap Sub 808",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 36,
+          "vel": 116
+        },
+        {
+          "beat": 2,
+          "durBeats": 1.5,
+          "note": 36,
+          "vel": 110
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 32,
+          "vel": 116
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 34,
+          "vel": 116
+        }
+      ]
+    },
+    {
+      "id": "trap-bass-06",
+      "title": "Syncopated Club 808",
+      "category": "bass",
+      "bpm": 140,
+      "key": "C",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Trap Punch 808",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 1,
+          "note": 36,
+          "vel": 120
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.75,
+          "note": 43,
+          "vel": 110
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 1,
+          "note": 39,
+          "vel": 114
+        },
+        {
+          "beat": 4,
+          "durBeats": 1,
+          "note": 36,
+          "vel": 118
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.75,
+          "note": 41,
+          "vel": 112
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 1.25,
+          "note": 39,
+          "vel": 114
+        }
+      ]
+    },
+    {
+      "id": "trap-mel-01",
+      "title": "Haunted Bell Motif",
+      "category": "melody",
+      "bpm": 140,
+      "key": "C",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Trap Haunted Bell",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.5,
+          "note": 72,
+          "vel": 102
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.5,
+          "note": 75,
+          "vel": 96
+        },
+        {
+          "beat": 1,
+          "durBeats": 1,
+          "note": 79,
+          "vel": 104
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.5,
+          "note": 75,
+          "vel": 94
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.5,
+          "note": 74,
+          "vel": 92
+        },
+        {
+          "beat": 3,
+          "durBeats": 1,
+          "note": 72,
+          "vel": 98
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.5,
+          "note": 72,
+          "vel": 102
+        },
+        {
+          "beat": 4.5,
+          "durBeats": 0.5,
+          "note": 75,
+          "vel": 96
+        },
+        {
+          "beat": 5,
+          "durBeats": 1,
+          "note": 80,
+          "vel": 106
+        },
+        {
+          "beat": 6,
+          "durBeats": 1,
+          "note": 79,
+          "vel": 100
+        },
+        {
+          "beat": 7,
+          "durBeats": 1,
+          "note": 74,
+          "vel": 94
+        }
+      ]
+    },
+    {
+      "id": "trap-mel-02",
+      "title": "Midnight Flute Hook",
+      "category": "melody",
+      "bpm": 140,
+      "key": "C",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Trap Flute Lead",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 1,
+          "note": 72,
+          "vel": 98
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.5,
+          "note": 75,
+          "vel": 92
+        },
+        {
+          "beat": 2,
+          "durBeats": 1.5,
+          "note": 79,
+          "vel": 104
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.5,
+          "note": 77,
+          "vel": 94
+        },
+        {
+          "beat": 4,
+          "durBeats": 1.5,
+          "note": 75,
+          "vel": 100
+        },
+        {
+          "beat": 6,
+          "durBeats": 1,
+          "note": 74,
+          "vel": 96
+        },
+        {
+          "beat": 7,
+          "durBeats": 1,
+          "note": 72,
+          "vel": 98
+        }
+      ]
+    },
+    {
+      "id": "trap-mel-03",
+      "title": "Ice Pluck Arp",
+      "category": "melody",
+      "bpm": 140,
+      "key": "C",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Trap Ice Pluck",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.5,
+          "note": 60,
+          "vel": 96
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.5,
+          "note": 63,
+          "vel": 92
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.5,
+          "note": 67,
+          "vel": 98
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.5,
+          "note": 72,
+          "vel": 102
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.5,
+          "note": 67,
+          "vel": 94
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.5,
+          "note": 63,
+          "vel": 90
+        },
+        {
+          "beat": 3,
+          "durBeats": 1,
+          "note": 67,
+          "vel": 96
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.5,
+          "note": 68,
+          "vel": 98
+        },
+        {
+          "beat": 4.5,
+          "durBeats": 0.5,
+          "note": 72,
+          "vel": 94
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.5,
+          "note": 75,
+          "vel": 102
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.5,
+          "note": 79,
+          "vel": 104
+        },
+        {
+          "beat": 6,
+          "durBeats": 1,
+          "note": 75,
+          "vel": 96
+        },
+        {
+          "beat": 7,
+          "durBeats": 1,
+          "note": 74,
+          "vel": 92
+        }
+      ]
+    },
+    {
+      "id": "trap-mel-04",
+      "title": "Dark Piano Top Line",
+      "category": "melody",
+      "bpm": 140,
+      "key": "C",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Trap Dark Piano",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 1.5,
+          "note": 72,
+          "vel": 100
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.5,
+          "note": 74,
+          "vel": 92
+        },
+        {
+          "beat": 2,
+          "durBeats": 1.5,
+          "note": 75,
+          "vel": 102
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.5,
+          "note": 74,
+          "vel": 90
+        },
+        {
+          "beat": 4,
+          "durBeats": 1,
+          "note": 72,
+          "vel": 98
+        },
+        {
+          "beat": 5,
+          "durBeats": 1,
+          "note": 67,
+          "vel": 94
+        },
+        {
+          "beat": 6,
+          "durBeats": 1,
+          "note": 68,
+          "vel": 96
+        },
+        {
+          "beat": 7,
+          "durBeats": 1,
+          "note": 67,
+          "vel": 94
+        }
+      ]
+    },
+    {
+      "id": "trap-mel-05",
+      "title": "Harp Counterline",
+      "category": "melody",
+      "bpm": 140,
+      "key": "C",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Trap Harp Pluck",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.5,
+          "note": 67,
+          "vel": 94
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.5,
+          "note": 72,
+          "vel": 98
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.5,
+          "note": 75,
+          "vel": 96
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.5,
+          "note": 74,
+          "vel": 92
+        },
+        {
+          "beat": 3,
+          "durBeats": 1,
+          "note": 72,
+          "vel": 96
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.5,
+          "note": 68,
+          "vel": 94
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.5,
+          "note": 72,
+          "vel": 98
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.5,
+          "note": 77,
+          "vel": 100
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.5,
+          "note": 75,
+          "vel": 94
+        },
+        {
+          "beat": 7,
+          "durBeats": 1,
+          "note": 74,
+          "vel": 92
+        }
+      ]
+    },
+    {
+      "id": "trap-mel-06",
+      "title": "Acid Lead Riff",
+      "category": "melody",
+      "bpm": 140,
+      "key": "C",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Trap Acid Lead",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.75,
+          "note": 60,
+          "vel": 104
+        },
+        {
+          "beat": 0.75,
+          "durBeats": 0.75,
+          "note": 63,
+          "vel": 100
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.5,
+          "note": 67,
+          "vel": 106
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.5,
+          "note": 66,
+          "vel": 98
+        },
+        {
+          "beat": 3,
+          "durBeats": 1,
+          "note": 67,
+          "vel": 104
+        },
+        {
+          "beat": 4,
+          "durBeats": 1,
+          "note": 72,
+          "vel": 108
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.5,
+          "note": 70,
+          "vel": 98
+        },
+        {
+          "beat": 6,
+          "durBeats": 1,
+          "note": 67,
+          "vel": 102
+        },
+        {
+          "beat": 7,
+          "durBeats": 1,
+          "note": 63,
+          "vel": 96
+        }
+      ]
+    },
+    {
+      "id": "trap-chd-01",
+      "title": "i - VI - III - VII (Dark Anthem)",
+      "category": "chords",
+      "bpm": 140,
+      "key": "C",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Trap Dark Piano",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 48,
+          "vel": 94
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 51,
+          "vel": 94
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 94
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 44,
+          "vel": 92
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 48,
+          "vel": 92
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 51,
+          "vel": 92
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 51,
+          "vel": 94
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 94
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 58,
+          "vel": 94
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 46,
+          "vel": 92
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 50,
+          "vel": 92
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 92
+        }
+      ]
+    },
+    {
+      "id": "trap-chd-02",
+      "title": "i - v - VI - v (Midnight)",
+      "category": "chords",
+      "bpm": 140,
+      "key": "C",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Trap Night Pad",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 48,
+          "vel": 90
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 51,
+          "vel": 90
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 90
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 90
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 43,
+          "vel": 88
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 46,
+          "vel": 88
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 50,
+          "vel": 88
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 88
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 44,
+          "vel": 90
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 48,
+          "vel": 90
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 51,
+          "vel": 90
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 56,
+          "vel": 90
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 43,
+          "vel": 88
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 46,
+          "vel": 88
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 50,
+          "vel": 88
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 88
+        }
+      ]
+    },
+    {
+      "id": "trap-chd-03",
+      "title": "i - bII (Phrygian Tension)",
+      "category": "chords",
+      "bpm": 140,
+      "key": "C",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Trap Brass Hit",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 4,
+          "note": 48,
+          "vel": 98
+        },
+        {
+          "beat": 0,
+          "durBeats": 4,
+          "note": 51,
+          "vel": 98
+        },
+        {
+          "beat": 0,
+          "durBeats": 4,
+          "note": 55,
+          "vel": 98
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 49,
+          "vel": 98
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 53,
+          "vel": 98
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 56,
+          "vel": 98
+        }
+      ]
+    },
+    {
+      "id": "trap-chd-04",
+      "title": "i - iv - VI - V",
+      "category": "chords",
+      "bpm": 140,
+      "key": "C",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Trap Velvet Keys",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 48,
+          "vel": 92
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 51,
+          "vel": 92
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 92
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 92
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 56,
+          "vel": 92
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 92
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 44,
+          "vel": 90
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 48,
+          "vel": 90
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 51,
+          "vel": 90
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 43,
+          "vel": 94
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 47,
+          "vel": 94
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 50,
+          "vel": 94
+        }
+      ]
+    },
+    {
+      "id": "trap-chd-05",
+      "title": "i7 - VI7 - iv7 - V7",
+      "category": "chords",
+      "bpm": 140,
+      "key": "C",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Trap Choir Atmosphere",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 48,
+          "vel": 88
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 51,
+          "vel": 88
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 88
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 58,
+          "vel": 88
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 44,
+          "vel": 88
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 48,
+          "vel": 88
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 51,
+          "vel": 88
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 88
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 41,
+          "vel": 88
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 44,
+          "vel": 88
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 48,
+          "vel": 88
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 51,
+          "vel": 88
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 43,
+          "vel": 90
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 47,
+          "vel": 90
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 50,
+          "vel": 90
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 90
+        }
+      ]
+    },
+    {
+      "id": "trap-chd-06",
+      "title": "i - VII - VI - VII",
+      "category": "chords",
+      "bpm": 140,
+      "key": "C",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Trap String Staccato",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 48,
+          "vel": 96
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 51,
+          "vel": 96
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 96
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 46,
+          "vel": 94
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 50,
+          "vel": 94
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 94
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 44,
+          "vel": 94
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 48,
+          "vel": 94
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 51,
+          "vel": 94
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 46,
+          "vel": 96
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 50,
+          "vel": 96
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 96
+        }
+      ]
+    },
+    {
+      "id": "trap-chd-07",
+      "title": "i - III - iv - VI",
+      "category": "chords",
+      "bpm": 140,
+      "key": "C",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Trap Dark Piano",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 48,
+          "vel": 92
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 51,
+          "vel": 92
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 92
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 51,
+          "vel": 92
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 92
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 58,
+          "vel": 92
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 92
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 56,
+          "vel": 92
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 92
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 44,
+          "vel": 90
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 48,
+          "vel": 90
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 51,
+          "vel": 90
+        }
+      ]
+    },
+    {
+      "id": "trap-chd-08",
+      "title": "Suspended Dark Drone",
+      "category": "chords",
+      "bpm": 140,
+      "key": "C",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Trap Night Pad",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 4,
+          "note": 48,
+          "vel": 88
+        },
+        {
+          "beat": 0,
+          "durBeats": 4,
+          "note": 53,
+          "vel": 88
+        },
+        {
+          "beat": 0,
+          "durBeats": 4,
+          "note": 55,
+          "vel": 88
+        },
+        {
+          "beat": 0,
+          "durBeats": 4,
+          "note": 60,
+          "vel": 88
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 48,
+          "vel": 88
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 50,
+          "vel": 88
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 55,
+          "vel": 88
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 58,
+          "vel": 88
+        }
+      ]
+    }
+  ]
+}

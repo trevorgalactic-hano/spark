@@ -13,5 +13,196 @@
       "status": "available"
     }
   ],
-  "kits": []
+  "kits": [
+    {
+      "id": "trap",
+      "version": "1.0.0",
+      "release": 1,
+      "releaseName": "Release 1 — Essentials & Galactic",
+      "title": "Trap",
+      "name": "Trap",
+      "category": "Hip-Hop & Trap",
+      "description": "Hard-hitting 808s, dark bells, leads, pads, 5 studio trap drum kits, and 28 royalty-free MIDI loops & progressions.",
+      "defaultKey": "Cm",
+      "defaultTempo": 140,
+      "path": "trap/kit.json",
+      "files": [
+        {
+          "path": "trap/kit.json",
+          "bytes": 156838,
+          "sha256": "feded8415534edfbd43e23e163d86a91471f7b62000a3b7778faa33e9d0ecead"
+        }
+      ],
+      "totalBytes": 156838,
+      "sizeBytes": 156838,
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "counts": {
+        "instruments": 15,
+        "drumKits": 5,
+        "midiDrums": 8,
+        "midiBass": 6,
+        "midiMelodies": 6,
+        "midiChords": 8
+      },
+      "tags": [
+        "trap",
+        "808",
+        "hip-hop",
+        "drill",
+        "dark"
+      ]
+    },
+    {
+      "id": "lofi",
+      "version": "1.0.0",
+      "release": 1,
+      "releaseName": "Release 1 — Essentials & Galactic",
+      "title": "Lo-fi",
+      "name": "Lo-fi",
+      "category": "Lo-Fi & Chill",
+      "description": "Dusty electric pianos, warm tape basses, mellow jazz guitar, vinyl pads, 5 lo-fi drum kits, and 28 chill MIDI clips.",
+      "defaultKey": "F",
+      "defaultTempo": 82,
+      "path": "lofi/kit.json",
+      "files": [
+        {
+          "path": "lofi/kit.json",
+          "bytes": 154445,
+          "sha256": "da0847adacfd20fb450838b2bee26b6c9838a826406cbf3ac1e64ae59b537809"
+        }
+      ],
+      "totalBytes": 154445,
+      "sizeBytes": 154445,
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "counts": {
+        "instruments": 15,
+        "drumKits": 5,
+        "midiDrums": 8,
+        "midiBass": 6,
+        "midiMelodies": 6,
+        "midiChords": 8
+      },
+      "tags": [
+        "lofi",
+        "chill",
+        "study",
+        "jazz",
+        "vinyl"
+      ]
+    },
+    {
+      "id": "synthwave-80s",
+      "version": "1.0.0",
+      "release": 1,
+      "releaseName": "Release 1 — Essentials & Galactic",
+      "title": "80s Synthwave",
+      "name": "80s Synthwave",
+      "category": "Synthwave & Retro",
+      "description": "Lush analog polysynths, neon brass, rolling octave basses, gated 80s drums, 5 retro drum kits, and 28 synthwave MIDI clips.",
+      "defaultKey": "Am",
+      "defaultTempo": 118,
+      "path": "synthwave-80s/kit.json",
+      "files": [
+        {
+          "path": "synthwave-80s/kit.json",
+          "bytes": 163651,
+          "sha256": "12bdce6949525bfa4a0b8df3b3fb0fb585fba98176192dd7f910287d1ab0d5e0"
+        }
+      ],
+      "totalBytes": 163651,
+      "sizeBytes": 163651,
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "counts": {
+        "instruments": 15,
+        "drumKits": 5,
+        "midiDrums": 8,
+        "midiBass": 6,
+        "midiMelodies": 6,
+        "midiChords": 8
+      },
+      "tags": [
+        "synthwave",
+        "80s",
+        "retro",
+        "outrun",
+        "analog"
+      ]
+    },
+    {
+      "id": "cinematic",
+      "version": "1.0.0",
+      "release": 1,
+      "releaseName": "Release 1 — Essentials & Galactic",
+      "title": "Cinematic",
+      "name": "Cinematic",
+      "category": "Cinematic & Film",
+      "description": "Orchestral strings, heroic horns, cathedral choir, felt piano, trailer impacts, 5 cinematic percussion kits, and 28 film-score MIDI clips.",
+      "defaultKey": "Dm",
+      "defaultTempo": 96,
+      "path": "cinematic/kit.json",
+      "files": [
+        {
+          "path": "cinematic/kit.json",
+          "bytes": 156375,
+          "sha256": "b74737a9743721d78099f612954adcafdf55a2d85d5890ef4b1b31ff987ffd35"
+        }
+      ],
+      "totalBytes": 156375,
+      "sizeBytes": 156375,
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "counts": {
+        "instruments": 15,
+        "drumKits": 5,
+        "midiDrums": 8,
+        "midiBass": 6,
+        "midiMelodies": 6,
+        "midiChords": 8
+      },
+      "tags": [
+        "cinematic",
+        "orchestral",
+        "film",
+        "trailer",
+        "epic"
+      ]
+    },
+    {
+      "id": "galactic-space",
+      "version": "1.0.0",
+      "release": 1,
+      "releaseName": "Release 1 — Essentials & Galactic",
+      "title": "Galactic Space",
+      "name": "Galactic Space",
+      "category": "Galactic & Electronic",
+      "description": "Signature Trevor Galactic cosmic pads, quantum pulses, warp basses, astral keys, 5 futuristic drum kits, and 28 interstellar MIDI clips.",
+      "defaultKey": "Em",
+      "defaultTempo": 124,
+      "path": "galactic-space/kit.json",
+      "files": [
+        {
+          "path": "galactic-space/kit.json",
+          "bytes": 161890,
+          "sha256": "8ef65ef53793eba95ede20c916be6dbfa3e594dab506ad0ee8f6fc060557aa11"
+        }
+      ],
+      "totalBytes": 161890,
+      "sizeBytes": 161890,
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "counts": {
+        "instruments": 15,
+        "drumKits": 5,
+        "midiDrums": 8,
+        "midiBass": 6,
+        "midiMelodies": 6,
+        "midiChords": 8
+      },
+      "tags": [
+        "galactic",
+        "space",
+        "electronic",
+        "futuristic",
+        "cosmic"
+      ]
+    }
+  ]
 }

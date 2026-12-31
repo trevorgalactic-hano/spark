@@ -1,0 +1,7346 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "lofi",
+  "version": "1.0.0",
+  "release": 1,
+  "releaseName": "Release 1 — Essentials & Galactic",
+  "title": "Lo-fi",
+  "name": "Lo-fi",
+  "category": "Lo-Fi & Chill",
+  "description": "Dusty electric pianos, warm tape basses, mellow jazz guitar, vinyl pads, 5 lo-fi drum kits, and 28 chill MIDI clips.",
+  "defaultKey": "F",
+  "defaultTempo": 82,
+  "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+  "sounds": [
+    {
+      "id": "lofi-dusty-rhodes",
+      "name": "Lo-Fi Dusty Rhodes",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "keys",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.008,
+        "release": 0.58
+      },
+      "recipe": {
+        "fam": "keys",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.72
+          ],
+          [
+            "triangle",
+            1200,
+            0.22
+          ],
+          [
+            "sine",
+            4,
+            0.28
+          ]
+        ],
+        "a": 0.008,
+        "d": 0.65,
+        "s": 0.42,
+        "r": 0.58,
+        "fc": 1750,
+        "vib": 0.14
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-tape-piano",
+      "name": "Lo-Fi Tape Piano",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "keys",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.012,
+        "release": 0.62
+      },
+      "recipe": {
+        "fam": "keys",
+        "waves": [
+          [
+            "triangle",
+            -4,
+            0.62
+          ],
+          [
+            "sine",
+            4,
+            0.45
+          ]
+        ],
+        "a": 0.012,
+        "d": 0.55,
+        "s": 0.26,
+        "r": 0.62,
+        "fc": 1380,
+        "vib": 0.18
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-wurlitzer-warm",
+      "name": "Lo-Fi Wurlitzer Warm",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "keys",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.006,
+        "release": 0.42
+      },
+      "recipe": {
+        "fam": "keys",
+        "waves": [
+          [
+            "triangle",
+            0,
+            0.58
+          ],
+          [
+            "square",
+            1200,
+            0.14
+          ],
+          [
+            "sine",
+            0,
+            0.42
+          ]
+        ],
+        "a": 0.006,
+        "d": 0.48,
+        "s": 0.36,
+        "r": 0.42,
+        "fc": 1920,
+        "vib": 0.2
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-sub-tape-bass",
+      "name": "Lo-Fi Sub Tape Bass",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bass",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.01,
+        "release": 0.32
+      },
+      "recipe": {
+        "fam": "bass",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.88
+          ],
+          [
+            "triangle",
+            0,
+            0.28
+          ]
+        ],
+        "a": 0.01,
+        "d": 0.36,
+        "s": 0.7,
+        "r": 0.32,
+        "fc": 340,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-upright-jazz-bass",
+      "name": "Lo-Fi Upright Jazz Bass",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bass",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.012,
+        "release": 0.28
+      },
+      "recipe": {
+        "fam": "bass",
+        "waves": [
+          [
+            "triangle",
+            0,
+            0.74
+          ],
+          [
+            "sine",
+            -1200,
+            0.36
+          ]
+        ],
+        "a": 0.012,
+        "d": 0.32,
+        "s": 0.35,
+        "r": 0.28,
+        "fc": 480,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-mellow-fretless",
+      "name": "Lo-Fi Mellow Fretless Bass",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bass",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.018,
+        "release": 0.36
+      },
+      "recipe": {
+        "fam": "bass",
+        "waves": [
+          [
+            "sine",
+            -3,
+            0.65
+          ],
+          [
+            "triangle",
+            3,
+            0.45
+          ]
+        ],
+        "a": 0.018,
+        "d": 0.38,
+        "s": 0.62,
+        "r": 0.36,
+        "fc": 620,
+        "vib": 0.12
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-jazz-hollow-gtr",
+      "name": "Lo-Fi Jazz Hollow Guitar",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "guitar",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.008,
+        "release": 0.38
+      },
+      "recipe": {
+        "fam": "guitar",
+        "waves": [
+          [
+            "triangle",
+            0,
+            0.68
+          ],
+          [
+            "sine",
+            1200,
+            0.2
+          ],
+          [
+            "sawtooth",
+            0,
+            0.14
+          ]
+        ],
+        "a": 0.008,
+        "d": 0.44,
+        "s": 0.24,
+        "r": 0.38,
+        "fc": 1520,
+        "vib": 0.08
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-nylon-pluck",
+      "name": "Lo-Fi Nylon Pluck",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "guitar",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.005,
+        "release": 0.36
+      },
+      "recipe": {
+        "fam": "guitar",
+        "waves": [
+          [
+            "triangle",
+            0,
+            0.7
+          ],
+          [
+            "sine",
+            700,
+            0.22
+          ]
+        ],
+        "a": 0.005,
+        "d": 0.38,
+        "s": 0.14,
+        "r": 0.36,
+        "fc": 1850,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-vinyl-pad",
+      "name": "Lo-Fi Vinyl Pad",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.38,
+        "release": 0.92
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "triangle",
+            -8,
+            0.44
+          ],
+          [
+            "sine",
+            8,
+            0.48
+          ],
+          [
+            "sawtooth",
+            0,
+            0.16
+          ]
+        ],
+        "a": 0.38,
+        "d": 0.6,
+        "s": 0.78,
+        "r": 0.92,
+        "fc": 980,
+        "vib": 0.16
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-rain-cloud-pad",
+      "name": "Lo-Fi Rain Cloud Pad",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.45,
+        "release": 1.05
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "sine",
+            -5,
+            0.5
+          ],
+          [
+            "triangle",
+            5,
+            0.42
+          ],
+          [
+            "sine",
+            1200,
+            0.18
+          ]
+        ],
+        "a": 0.45,
+        "d": 0.65,
+        "s": 0.8,
+        "r": 1.05,
+        "fc": 1120,
+        "vib": 0.2
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-soft-sine-lead",
+      "name": "Lo-Fi Soft Sine Lead",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.03,
+        "release": 0.34
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.78
+          ],
+          [
+            "triangle",
+            5,
+            0.24
+          ]
+        ],
+        "a": 0.03,
+        "d": 0.25,
+        "s": 0.72,
+        "r": 0.34,
+        "fc": 1800,
+        "vib": 0.24
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-muted-trumpet",
+      "name": "Lo-Fi Muted Trumpet",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "winds",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.038,
+        "release": 0.25
+      },
+      "recipe": {
+        "fam": "winds",
+        "waves": [
+          [
+            "sawtooth",
+            0,
+            0.36
+          ],
+          [
+            "triangle",
+            0,
+            0.52
+          ]
+        ],
+        "a": 0.038,
+        "d": 0.22,
+        "s": 0.68,
+        "r": 0.25,
+        "fc": 1480,
+        "vib": 0.22
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-warm-strings",
+      "name": "Lo-Fi Warm Strings",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "strings",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.26,
+        "release": 0.72
+      },
+      "recipe": {
+        "fam": "strings",
+        "waves": [
+          [
+            "sawtooth",
+            -7,
+            0.34
+          ],
+          [
+            "triangle",
+            7,
+            0.48
+          ]
+        ],
+        "a": 0.26,
+        "d": 0.45,
+        "s": 0.76,
+        "r": 0.72,
+        "fc": 1320,
+        "vib": 0.14
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-kalimba-sparkle",
+      "name": "Lo-Fi Kalimba Sparkle",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bells",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.004,
+        "release": 0.48
+      },
+      "recipe": {
+        "fam": "bells",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.72
+          ],
+          [
+            "triangle",
+            1900,
+            0.25
+          ]
+        ],
+        "a": 0.004,
+        "d": 0.42,
+        "s": 0.08,
+        "r": 0.48,
+        "fc": 2800,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-vibraphone-chill",
+      "name": "Lo-Fi Vibraphone Chill",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bells",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.006,
+        "release": 0.82
+      },
+      "recipe": {
+        "fam": "bells",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.74
+          ],
+          [
+            "sine",
+            1200,
+            0.28
+          ]
+        ],
+        "a": 0.006,
+        "d": 0.72,
+        "s": 0.22,
+        "r": 0.82,
+        "fc": 2400,
+        "vib": 0.3
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-dusty-cassette-kick",
+      "name": "Lo-Fi: Dusty Cassette — kick",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-dusty-cassette",
+      "drumKitName": "Lo-Fi: Dusty Cassette",
+      "pad": "kick",
+      "note": 36,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 122,
+          "f1": 46,
+          "d": 0.22,
+          "p": 0.84
+        },
+        {
+          "k": "n",
+          "d": 0.018,
+          "p": 0.15,
+          "f": "lowpass",
+          "ff": 900
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-dusty-cassette-snare",
+      "name": "Lo-Fi: Dusty Cassette — snare",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-dusty-cassette",
+      "drumKitName": "Lo-Fi: Dusty Cassette",
+      "pad": "snare",
+      "note": 38,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 190,
+          "f1": 115,
+          "d": 0.12,
+          "p": 0.5
+        },
+        {
+          "k": "n",
+          "d": 0.16,
+          "p": 0.52,
+          "f": "bandpass",
+          "ff": 1700,
+          "q": 1.1
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-dusty-cassette-clap",
+      "name": "Lo-Fi: Dusty Cassette — clap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-dusty-cassette",
+      "drumKitName": "Lo-Fi: Dusty Cassette",
+      "pad": "clap",
+      "note": 39,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.025,
+          "p": 0.55,
+          "f": "bandpass",
+          "ff": 1600,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.028,
+          "p": 0.5,
+          "f": "bandpass",
+          "ff": 1750,
+          "delay": 0.011,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.14,
+          "p": 0.45,
+          "f": "bandpass",
+          "ff": 1500,
+          "delay": 0.022,
+          "q": 1.1
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-dusty-cassette-hat",
+      "name": "Lo-Fi: Dusty Cassette — hat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-dusty-cassette",
+      "drumKitName": "Lo-Fi: Dusty Cassette",
+      "pad": "hat",
+      "note": 42,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.048,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 5800,
+          "q": 1.6
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-dusty-cassette-ohat",
+      "name": "Lo-Fi: Dusty Cassette — ohat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-dusty-cassette",
+      "drumKitName": "Lo-Fi: Dusty Cassette",
+      "pad": "ohat",
+      "note": 46,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.34,
+          "p": 0.34,
+          "ff": 7400
+        },
+        {
+          "k": "n",
+          "d": 0.32,
+          "p": 0.32,
+          "f": "highpass",
+          "ff": 7600
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-dusty-cassette-tom",
+      "name": "Lo-Fi: Dusty Cassette — tom",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-dusty-cassette",
+      "drumKitName": "Lo-Fi: Dusty Cassette",
+      "pad": "tom",
+      "note": 45,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 195,
+          "f1": 92,
+          "d": 0.28,
+          "p": 0.72
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 145,
+          "f1": 78,
+          "d": 0.14,
+          "p": 0.25
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-dusty-cassette-crash",
+      "name": "Lo-Fi: Dusty Cassette — crash",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-dusty-cassette",
+      "drumKitName": "Lo-Fi: Dusty Cassette",
+      "pad": "crash",
+      "note": 49,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 410,
+          "d": 0.85,
+          "p": 0.32,
+          "ff": 5800
+        },
+        {
+          "k": "n",
+          "d": 0.9,
+          "p": 0.38,
+          "f": "highpass",
+          "ff": 5200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-dusty-cassette-ride",
+      "name": "Lo-Fi: Dusty Cassette — ride",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-dusty-cassette",
+      "drumKitName": "Lo-Fi: Dusty Cassette",
+      "pad": "ride",
+      "note": 51,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 520,
+          "d": 0.55,
+          "p": 0.28,
+          "ff": 6800
+        },
+        {
+          "k": "n",
+          "d": 0.45,
+          "p": 0.2,
+          "f": "bandpass",
+          "ff": 7800,
+          "q": 2.2
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-dusty-cassette-rim",
+      "name": "Lo-Fi: Dusty Cassette — rim",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-dusty-cassette",
+      "drumKitName": "Lo-Fi: Dusty Cassette",
+      "pad": "rim",
+      "note": 37,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 840,
+          "f1": 420,
+          "d": 0.032,
+          "p": 0.58
+        },
+        {
+          "k": "n",
+          "d": 0.024,
+          "p": 0.35,
+          "f": "bandpass",
+          "ff": 3200,
+          "q": 2.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-dusty-cassette-shaker",
+      "name": "Lo-Fi: Dusty Cassette — shaker",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-dusty-cassette",
+      "drumKitName": "Lo-Fi: Dusty Cassette",
+      "pad": "shaker",
+      "note": 70,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.075,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 6500,
+          "q": 2,
+          "att": 0.012
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-dusty-cassette-cowbell",
+      "name": "Lo-Fi: Dusty Cassette — cowbell",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-dusty-cassette",
+      "drumKitName": "Lo-Fi: Dusty Cassette",
+      "pad": "cowbell",
+      "note": 56,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 540,
+          "f1": 540,
+          "d": 0.16,
+          "p": 0.32,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        },
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 800,
+          "f1": 800,
+          "d": 0.14,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-dusty-cassette-conga",
+      "name": "Lo-Fi: Dusty Cassette — conga",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-dusty-cassette",
+      "drumKitName": "Lo-Fi: Dusty Cassette",
+      "pad": "conga",
+      "note": 63,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 310,
+          "f1": 195,
+          "d": 0.18,
+          "p": 0.65
+        },
+        {
+          "k": "n",
+          "d": 0.02,
+          "p": 0.22,
+          "f": "bandpass",
+          "ff": 1400,
+          "q": 1.8
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-dusty-cassette-timpani",
+      "name": "Lo-Fi: Dusty Cassette — timpani",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-dusty-cassette",
+      "drumKitName": "Lo-Fi: Dusty Cassette",
+      "pad": "timpani",
+      "note": 41,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 135,
+          "f1": 88,
+          "d": 0.58,
+          "p": 0.75
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 202,
+          "f1": 132,
+          "d": 0.32,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-dusty-cassette-sub808",
+      "name": "Lo-Fi: Dusty Cassette — sub808",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-dusty-cassette",
+      "drumKitName": "Lo-Fi: Dusty Cassette",
+      "pad": "sub808",
+      "note": 35,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 110,
+          "f1": 36,
+          "d": 0.72,
+          "p": 0.85
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 74,
+          "f1": 36,
+          "d": 0.35,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-dusty-cassette-zap",
+      "name": "Lo-Fi: Dusty Cassette — zap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-dusty-cassette",
+      "drumKitName": "Lo-Fi: Dusty Cassette",
+      "pad": "zap",
+      "note": 81,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sawtooth",
+          "f0": 1600,
+          "f1": 110,
+          "d": 0.14,
+          "p": 0.42,
+          "f": "lowpass",
+          "ff": 3400
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-rainy-coffee-kick",
+      "name": "Lo-Fi: Rainy Coffee Shop — kick",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-rainy-coffee",
+      "drumKitName": "Lo-Fi: Rainy Coffee Shop",
+      "pad": "kick",
+      "note": 36,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 112,
+          "f1": 44,
+          "d": 0.25,
+          "p": 0.8
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-rainy-coffee-snare",
+      "name": "Lo-Fi: Rainy Coffee Shop — snare",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-rainy-coffee",
+      "drumKitName": "Lo-Fi: Rainy Coffee Shop",
+      "pad": "snare",
+      "note": 38,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 220,
+          "f1": 125,
+          "d": 0.12,
+          "p": 0.55
+        },
+        {
+          "k": "n",
+          "d": 0.18,
+          "p": 0.65,
+          "f": "bandpass",
+          "ff": 2400,
+          "q": 1.2
+        },
+        {
+          "k": "n",
+          "d": 0.09,
+          "p": 0.35,
+          "f": "highpass",
+          "ff": 4800
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-rainy-coffee-clap",
+      "name": "Lo-Fi: Rainy Coffee Shop — clap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-rainy-coffee",
+      "drumKitName": "Lo-Fi: Rainy Coffee Shop",
+      "pad": "clap",
+      "note": 39,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.025,
+          "p": 0.55,
+          "f": "bandpass",
+          "ff": 1600,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.028,
+          "p": 0.5,
+          "f": "bandpass",
+          "ff": 1750,
+          "delay": 0.011,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.14,
+          "p": 0.45,
+          "f": "bandpass",
+          "ff": 1500,
+          "delay": 0.022,
+          "q": 1.1
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-rainy-coffee-hat",
+      "name": "Lo-Fi: Rainy Coffee Shop — hat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-rainy-coffee",
+      "drumKitName": "Lo-Fi: Rainy Coffee Shop",
+      "pad": "hat",
+      "note": 42,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.055,
+          "p": 0.32,
+          "ff": 7800
+        },
+        {
+          "k": "n",
+          "d": 0.048,
+          "p": 0.34,
+          "f": "highpass",
+          "ff": 8200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-rainy-coffee-ohat",
+      "name": "Lo-Fi: Rainy Coffee Shop — ohat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-rainy-coffee",
+      "drumKitName": "Lo-Fi: Rainy Coffee Shop",
+      "pad": "ohat",
+      "note": 46,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.34,
+          "p": 0.34,
+          "ff": 7400
+        },
+        {
+          "k": "n",
+          "d": 0.32,
+          "p": 0.32,
+          "f": "highpass",
+          "ff": 7600
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-rainy-coffee-tom",
+      "name": "Lo-Fi: Rainy Coffee Shop — tom",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-rainy-coffee",
+      "drumKitName": "Lo-Fi: Rainy Coffee Shop",
+      "pad": "tom",
+      "note": 45,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 195,
+          "f1": 92,
+          "d": 0.28,
+          "p": 0.72
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 145,
+          "f1": 78,
+          "d": 0.14,
+          "p": 0.25
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-rainy-coffee-crash",
+      "name": "Lo-Fi: Rainy Coffee Shop — crash",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-rainy-coffee",
+      "drumKitName": "Lo-Fi: Rainy Coffee Shop",
+      "pad": "crash",
+      "note": 49,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 410,
+          "d": 0.85,
+          "p": 0.32,
+          "ff": 5800
+        },
+        {
+          "k": "n",
+          "d": 0.9,
+          "p": 0.38,
+          "f": "highpass",
+          "ff": 5200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-rainy-coffee-ride",
+      "name": "Lo-Fi: Rainy Coffee Shop — ride",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-rainy-coffee",
+      "drumKitName": "Lo-Fi: Rainy Coffee Shop",
+      "pad": "ride",
+      "note": 51,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 520,
+          "d": 0.55,
+          "p": 0.28,
+          "ff": 6800
+        },
+        {
+          "k": "n",
+          "d": 0.45,
+          "p": 0.2,
+          "f": "bandpass",
+          "ff": 7800,
+          "q": 2.2
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-rainy-coffee-rim",
+      "name": "Lo-Fi: Rainy Coffee Shop — rim",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-rainy-coffee",
+      "drumKitName": "Lo-Fi: Rainy Coffee Shop",
+      "pad": "rim",
+      "note": 37,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 740,
+          "f1": 380,
+          "d": 0.036,
+          "p": 0.56
+        },
+        {
+          "k": "n",
+          "d": 0.025,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 2400,
+          "q": 2
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-rainy-coffee-shaker",
+      "name": "Lo-Fi: Rainy Coffee Shop — shaker",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-rainy-coffee",
+      "drumKitName": "Lo-Fi: Rainy Coffee Shop",
+      "pad": "shaker",
+      "note": 70,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.09,
+          "p": 0.26,
+          "f": "bandpass",
+          "ff": 5200,
+          "q": 1.8,
+          "att": 0.018
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-rainy-coffee-cowbell",
+      "name": "Lo-Fi: Rainy Coffee Shop — cowbell",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-rainy-coffee",
+      "drumKitName": "Lo-Fi: Rainy Coffee Shop",
+      "pad": "cowbell",
+      "note": 56,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 540,
+          "f1": 540,
+          "d": 0.16,
+          "p": 0.32,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        },
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 800,
+          "f1": 800,
+          "d": 0.14,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-rainy-coffee-conga",
+      "name": "Lo-Fi: Rainy Coffee Shop — conga",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-rainy-coffee",
+      "drumKitName": "Lo-Fi: Rainy Coffee Shop",
+      "pad": "conga",
+      "note": 63,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 310,
+          "f1": 195,
+          "d": 0.18,
+          "p": 0.65
+        },
+        {
+          "k": "n",
+          "d": 0.02,
+          "p": 0.22,
+          "f": "bandpass",
+          "ff": 1400,
+          "q": 1.8
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-rainy-coffee-timpani",
+      "name": "Lo-Fi: Rainy Coffee Shop — timpani",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-rainy-coffee",
+      "drumKitName": "Lo-Fi: Rainy Coffee Shop",
+      "pad": "timpani",
+      "note": 41,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 135,
+          "f1": 88,
+          "d": 0.58,
+          "p": 0.75
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 202,
+          "f1": 132,
+          "d": 0.32,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-rainy-coffee-sub808",
+      "name": "Lo-Fi: Rainy Coffee Shop — sub808",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-rainy-coffee",
+      "drumKitName": "Lo-Fi: Rainy Coffee Shop",
+      "pad": "sub808",
+      "note": 35,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 110,
+          "f1": 36,
+          "d": 0.72,
+          "p": 0.85
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 74,
+          "f1": 36,
+          "d": 0.35,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-rainy-coffee-zap",
+      "name": "Lo-Fi: Rainy Coffee Shop — zap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-rainy-coffee",
+      "drumKitName": "Lo-Fi: Rainy Coffee Shop",
+      "pad": "zap",
+      "note": 81,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sawtooth",
+          "f0": 1600,
+          "f1": 110,
+          "d": 0.14,
+          "p": 0.42,
+          "f": "lowpass",
+          "ff": 3400
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-boombap-vinyl-kick",
+      "name": "Lo-Fi: Boom-Bap Vinyl — kick",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-boombap-vinyl",
+      "drumKitName": "Lo-Fi: Boom-Bap Vinyl",
+      "pad": "kick",
+      "note": 36,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 138,
+          "f1": 48,
+          "d": 0.24,
+          "p": 0.9
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 88,
+          "f1": 44,
+          "d": 0.11,
+          "p": 0.34
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-boombap-vinyl-snare",
+      "name": "Lo-Fi: Boom-Bap Vinyl — snare",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-boombap-vinyl",
+      "drumKitName": "Lo-Fi: Boom-Bap Vinyl",
+      "pad": "snare",
+      "note": 38,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 215,
+          "f1": 130,
+          "d": 0.13,
+          "p": 0.58
+        },
+        {
+          "k": "n",
+          "d": 0.19,
+          "p": 0.64,
+          "f": "bandpass",
+          "ff": 2200,
+          "q": 1.2
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-boombap-vinyl-clap",
+      "name": "Lo-Fi: Boom-Bap Vinyl — clap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-boombap-vinyl",
+      "drumKitName": "Lo-Fi: Boom-Bap Vinyl",
+      "pad": "clap",
+      "note": 39,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.025,
+          "p": 0.55,
+          "f": "bandpass",
+          "ff": 1600,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.028,
+          "p": 0.5,
+          "f": "bandpass",
+          "ff": 1750,
+          "delay": 0.011,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.14,
+          "p": 0.45,
+          "f": "bandpass",
+          "ff": 1500,
+          "delay": 0.022,
+          "q": 1.1
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-boombap-vinyl-hat",
+      "name": "Lo-Fi: Boom-Bap Vinyl — hat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-boombap-vinyl",
+      "drumKitName": "Lo-Fi: Boom-Bap Vinyl",
+      "pad": "hat",
+      "note": 42,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.055,
+          "p": 0.32,
+          "ff": 7800
+        },
+        {
+          "k": "n",
+          "d": 0.048,
+          "p": 0.34,
+          "f": "highpass",
+          "ff": 8200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-boombap-vinyl-ohat",
+      "name": "Lo-Fi: Boom-Bap Vinyl — ohat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-boombap-vinyl",
+      "drumKitName": "Lo-Fi: Boom-Bap Vinyl",
+      "pad": "ohat",
+      "note": 46,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.34,
+          "p": 0.34,
+          "ff": 7400
+        },
+        {
+          "k": "n",
+          "d": 0.32,
+          "p": 0.32,
+          "f": "highpass",
+          "ff": 7600
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-boombap-vinyl-tom",
+      "name": "Lo-Fi: Boom-Bap Vinyl — tom",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-boombap-vinyl",
+      "drumKitName": "Lo-Fi: Boom-Bap Vinyl",
+      "pad": "tom",
+      "note": 45,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 195,
+          "f1": 92,
+          "d": 0.28,
+          "p": 0.72
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 145,
+          "f1": 78,
+          "d": 0.14,
+          "p": 0.25
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-boombap-vinyl-crash",
+      "name": "Lo-Fi: Boom-Bap Vinyl — crash",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-boombap-vinyl",
+      "drumKitName": "Lo-Fi: Boom-Bap Vinyl",
+      "pad": "crash",
+      "note": 49,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 410,
+          "d": 0.85,
+          "p": 0.32,
+          "ff": 5800
+        },
+        {
+          "k": "n",
+          "d": 0.9,
+          "p": 0.38,
+          "f": "highpass",
+          "ff": 5200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-boombap-vinyl-ride",
+      "name": "Lo-Fi: Boom-Bap Vinyl — ride",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-boombap-vinyl",
+      "drumKitName": "Lo-Fi: Boom-Bap Vinyl",
+      "pad": "ride",
+      "note": 51,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 520,
+          "d": 0.55,
+          "p": 0.28,
+          "ff": 6800
+        },
+        {
+          "k": "n",
+          "d": 0.45,
+          "p": 0.2,
+          "f": "bandpass",
+          "ff": 7800,
+          "q": 2.2
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-boombap-vinyl-rim",
+      "name": "Lo-Fi: Boom-Bap Vinyl — rim",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-boombap-vinyl",
+      "drumKitName": "Lo-Fi: Boom-Bap Vinyl",
+      "pad": "rim",
+      "note": 37,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 840,
+          "f1": 420,
+          "d": 0.032,
+          "p": 0.58
+        },
+        {
+          "k": "n",
+          "d": 0.024,
+          "p": 0.35,
+          "f": "bandpass",
+          "ff": 3200,
+          "q": 2.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-boombap-vinyl-shaker",
+      "name": "Lo-Fi: Boom-Bap Vinyl — shaker",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-boombap-vinyl",
+      "drumKitName": "Lo-Fi: Boom-Bap Vinyl",
+      "pad": "shaker",
+      "note": 70,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.075,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 6500,
+          "q": 2,
+          "att": 0.012
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-boombap-vinyl-cowbell",
+      "name": "Lo-Fi: Boom-Bap Vinyl — cowbell",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-boombap-vinyl",
+      "drumKitName": "Lo-Fi: Boom-Bap Vinyl",
+      "pad": "cowbell",
+      "note": 56,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 540,
+          "f1": 540,
+          "d": 0.16,
+          "p": 0.32,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        },
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 800,
+          "f1": 800,
+          "d": 0.14,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-boombap-vinyl-conga",
+      "name": "Lo-Fi: Boom-Bap Vinyl — conga",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-boombap-vinyl",
+      "drumKitName": "Lo-Fi: Boom-Bap Vinyl",
+      "pad": "conga",
+      "note": 63,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 310,
+          "f1": 195,
+          "d": 0.18,
+          "p": 0.65
+        },
+        {
+          "k": "n",
+          "d": 0.02,
+          "p": 0.22,
+          "f": "bandpass",
+          "ff": 1400,
+          "q": 1.8
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-boombap-vinyl-timpani",
+      "name": "Lo-Fi: Boom-Bap Vinyl — timpani",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-boombap-vinyl",
+      "drumKitName": "Lo-Fi: Boom-Bap Vinyl",
+      "pad": "timpani",
+      "note": 41,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 135,
+          "f1": 88,
+          "d": 0.58,
+          "p": 0.75
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 202,
+          "f1": 132,
+          "d": 0.32,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-boombap-vinyl-sub808",
+      "name": "Lo-Fi: Boom-Bap Vinyl — sub808",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-boombap-vinyl",
+      "drumKitName": "Lo-Fi: Boom-Bap Vinyl",
+      "pad": "sub808",
+      "note": 35,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 110,
+          "f1": 36,
+          "d": 0.72,
+          "p": 0.85
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 74,
+          "f1": 36,
+          "d": 0.35,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-boombap-vinyl-zap",
+      "name": "Lo-Fi: Boom-Bap Vinyl — zap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-boombap-vinyl",
+      "drumKitName": "Lo-Fi: Boom-Bap Vinyl",
+      "pad": "zap",
+      "note": 81,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sawtooth",
+          "f0": 1600,
+          "f1": 110,
+          "d": 0.14,
+          "p": 0.42,
+          "f": "lowpass",
+          "ff": 3400
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-midnight-study-kick",
+      "name": "Lo-Fi: Midnight Study — kick",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-midnight-study",
+      "drumKitName": "Lo-Fi: Midnight Study",
+      "pad": "kick",
+      "note": 36,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 105,
+          "f1": 42,
+          "d": 0.24,
+          "p": 0.78
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-midnight-study-snare",
+      "name": "Lo-Fi: Midnight Study — snare",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-midnight-study",
+      "drumKitName": "Lo-Fi: Midnight Study",
+      "pad": "snare",
+      "note": 38,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 175,
+          "f1": 108,
+          "d": 0.11,
+          "p": 0.45
+        },
+        {
+          "k": "n",
+          "d": 0.14,
+          "p": 0.46,
+          "f": "bandpass",
+          "ff": 1550,
+          "q": 1
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-midnight-study-clap",
+      "name": "Lo-Fi: Midnight Study — clap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-midnight-study",
+      "drumKitName": "Lo-Fi: Midnight Study",
+      "pad": "clap",
+      "note": 39,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.025,
+          "p": 0.55,
+          "f": "bandpass",
+          "ff": 1600,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.028,
+          "p": 0.5,
+          "f": "bandpass",
+          "ff": 1750,
+          "delay": 0.011,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.14,
+          "p": 0.45,
+          "f": "bandpass",
+          "ff": 1500,
+          "delay": 0.022,
+          "q": 1.1
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-midnight-study-hat",
+      "name": "Lo-Fi: Midnight Study — hat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-midnight-study",
+      "drumKitName": "Lo-Fi: Midnight Study",
+      "pad": "hat",
+      "note": 42,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.055,
+          "p": 0.32,
+          "ff": 7800
+        },
+        {
+          "k": "n",
+          "d": 0.048,
+          "p": 0.34,
+          "f": "highpass",
+          "ff": 8200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-midnight-study-ohat",
+      "name": "Lo-Fi: Midnight Study — ohat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-midnight-study",
+      "drumKitName": "Lo-Fi: Midnight Study",
+      "pad": "ohat",
+      "note": 46,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.34,
+          "p": 0.34,
+          "ff": 7400
+        },
+        {
+          "k": "n",
+          "d": 0.32,
+          "p": 0.32,
+          "f": "highpass",
+          "ff": 7600
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-midnight-study-tom",
+      "name": "Lo-Fi: Midnight Study — tom",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-midnight-study",
+      "drumKitName": "Lo-Fi: Midnight Study",
+      "pad": "tom",
+      "note": 45,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 195,
+          "f1": 92,
+          "d": 0.28,
+          "p": 0.72
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 145,
+          "f1": 78,
+          "d": 0.14,
+          "p": 0.25
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-midnight-study-crash",
+      "name": "Lo-Fi: Midnight Study — crash",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-midnight-study",
+      "drumKitName": "Lo-Fi: Midnight Study",
+      "pad": "crash",
+      "note": 49,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 410,
+          "d": 0.85,
+          "p": 0.32,
+          "ff": 5800
+        },
+        {
+          "k": "n",
+          "d": 0.9,
+          "p": 0.38,
+          "f": "highpass",
+          "ff": 5200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-midnight-study-ride",
+      "name": "Lo-Fi: Midnight Study — ride",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-midnight-study",
+      "drumKitName": "Lo-Fi: Midnight Study",
+      "pad": "ride",
+      "note": 51,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 520,
+          "d": 0.55,
+          "p": 0.28,
+          "ff": 6800
+        },
+        {
+          "k": "n",
+          "d": 0.45,
+          "p": 0.2,
+          "f": "bandpass",
+          "ff": 7800,
+          "q": 2.2
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-midnight-study-rim",
+      "name": "Lo-Fi: Midnight Study — rim",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-midnight-study",
+      "drumKitName": "Lo-Fi: Midnight Study",
+      "pad": "rim",
+      "note": 37,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 840,
+          "f1": 420,
+          "d": 0.032,
+          "p": 0.58
+        },
+        {
+          "k": "n",
+          "d": 0.024,
+          "p": 0.35,
+          "f": "bandpass",
+          "ff": 3200,
+          "q": 2.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-midnight-study-shaker",
+      "name": "Lo-Fi: Midnight Study — shaker",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-midnight-study",
+      "drumKitName": "Lo-Fi: Midnight Study",
+      "pad": "shaker",
+      "note": 70,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.075,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 6500,
+          "q": 2,
+          "att": 0.012
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-midnight-study-cowbell",
+      "name": "Lo-Fi: Midnight Study — cowbell",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-midnight-study",
+      "drumKitName": "Lo-Fi: Midnight Study",
+      "pad": "cowbell",
+      "note": 56,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 540,
+          "f1": 540,
+          "d": 0.16,
+          "p": 0.32,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        },
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 800,
+          "f1": 800,
+          "d": 0.14,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-midnight-study-conga",
+      "name": "Lo-Fi: Midnight Study — conga",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-midnight-study",
+      "drumKitName": "Lo-Fi: Midnight Study",
+      "pad": "conga",
+      "note": 63,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 310,
+          "f1": 195,
+          "d": 0.18,
+          "p": 0.65
+        },
+        {
+          "k": "n",
+          "d": 0.02,
+          "p": 0.22,
+          "f": "bandpass",
+          "ff": 1400,
+          "q": 1.8
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-midnight-study-timpani",
+      "name": "Lo-Fi: Midnight Study — timpani",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-midnight-study",
+      "drumKitName": "Lo-Fi: Midnight Study",
+      "pad": "timpani",
+      "note": 41,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 135,
+          "f1": 88,
+          "d": 0.58,
+          "p": 0.75
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 202,
+          "f1": 132,
+          "d": 0.32,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-midnight-study-sub808",
+      "name": "Lo-Fi: Midnight Study — sub808",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-midnight-study",
+      "drumKitName": "Lo-Fi: Midnight Study",
+      "pad": "sub808",
+      "note": 35,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 110,
+          "f1": 36,
+          "d": 0.72,
+          "p": 0.85
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 74,
+          "f1": 36,
+          "d": 0.35,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-midnight-study-zap",
+      "name": "Lo-Fi: Midnight Study — zap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-midnight-study",
+      "drumKitName": "Lo-Fi: Midnight Study",
+      "pad": "zap",
+      "note": 81,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sawtooth",
+          "f0": 1600,
+          "f1": 110,
+          "d": 0.14,
+          "p": 0.42,
+          "f": "lowpass",
+          "ff": 3400
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-warm-mpc-kick",
+      "name": "Lo-Fi: Warm MPC — kick",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-warm-mpc",
+      "drumKitName": "Lo-Fi: Warm MPC",
+      "pad": "kick",
+      "note": 36,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 132,
+          "f1": 46,
+          "d": 0.23,
+          "p": 0.88
+        },
+        {
+          "k": "n",
+          "d": 0.015,
+          "p": 0.2,
+          "f": "bandpass",
+          "ff": 1100,
+          "q": 1.2
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-warm-mpc-snare",
+      "name": "Lo-Fi: Warm MPC — snare",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-warm-mpc",
+      "drumKitName": "Lo-Fi: Warm MPC",
+      "pad": "snare",
+      "note": 38,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 220,
+          "f1": 125,
+          "d": 0.12,
+          "p": 0.55
+        },
+        {
+          "k": "n",
+          "d": 0.18,
+          "p": 0.65,
+          "f": "bandpass",
+          "ff": 2400,
+          "q": 1.2
+        },
+        {
+          "k": "n",
+          "d": 0.09,
+          "p": 0.35,
+          "f": "highpass",
+          "ff": 4800
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-warm-mpc-clap",
+      "name": "Lo-Fi: Warm MPC — clap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-warm-mpc",
+      "drumKitName": "Lo-Fi: Warm MPC",
+      "pad": "clap",
+      "note": 39,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.028,
+          "p": 0.48,
+          "f": "bandpass",
+          "ff": 1350,
+          "q": 1.4
+        },
+        {
+          "k": "n",
+          "d": 0.13,
+          "p": 0.4,
+          "f": "bandpass",
+          "ff": 1250,
+          "delay": 0.016,
+          "q": 1.1
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-warm-mpc-hat",
+      "name": "Lo-Fi: Warm MPC — hat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-warm-mpc",
+      "drumKitName": "Lo-Fi: Warm MPC",
+      "pad": "hat",
+      "note": 42,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.055,
+          "p": 0.32,
+          "ff": 7800
+        },
+        {
+          "k": "n",
+          "d": 0.048,
+          "p": 0.34,
+          "f": "highpass",
+          "ff": 8200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-warm-mpc-ohat",
+      "name": "Lo-Fi: Warm MPC — ohat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-warm-mpc",
+      "drumKitName": "Lo-Fi: Warm MPC",
+      "pad": "ohat",
+      "note": 46,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.34,
+          "p": 0.34,
+          "ff": 7400
+        },
+        {
+          "k": "n",
+          "d": 0.32,
+          "p": 0.32,
+          "f": "highpass",
+          "ff": 7600
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-warm-mpc-tom",
+      "name": "Lo-Fi: Warm MPC — tom",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-warm-mpc",
+      "drumKitName": "Lo-Fi: Warm MPC",
+      "pad": "tom",
+      "note": 45,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 195,
+          "f1": 92,
+          "d": 0.28,
+          "p": 0.72
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 145,
+          "f1": 78,
+          "d": 0.14,
+          "p": 0.25
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-warm-mpc-crash",
+      "name": "Lo-Fi: Warm MPC — crash",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-warm-mpc",
+      "drumKitName": "Lo-Fi: Warm MPC",
+      "pad": "crash",
+      "note": 49,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 410,
+          "d": 0.85,
+          "p": 0.32,
+          "ff": 5800
+        },
+        {
+          "k": "n",
+          "d": 0.9,
+          "p": 0.38,
+          "f": "highpass",
+          "ff": 5200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-warm-mpc-ride",
+      "name": "Lo-Fi: Warm MPC — ride",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-warm-mpc",
+      "drumKitName": "Lo-Fi: Warm MPC",
+      "pad": "ride",
+      "note": 51,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 520,
+          "d": 0.55,
+          "p": 0.28,
+          "ff": 6800
+        },
+        {
+          "k": "n",
+          "d": 0.45,
+          "p": 0.2,
+          "f": "bandpass",
+          "ff": 7800,
+          "q": 2.2
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-warm-mpc-rim",
+      "name": "Lo-Fi: Warm MPC — rim",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-warm-mpc",
+      "drumKitName": "Lo-Fi: Warm MPC",
+      "pad": "rim",
+      "note": 37,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 840,
+          "f1": 420,
+          "d": 0.032,
+          "p": 0.58
+        },
+        {
+          "k": "n",
+          "d": 0.024,
+          "p": 0.35,
+          "f": "bandpass",
+          "ff": 3200,
+          "q": 2.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-warm-mpc-shaker",
+      "name": "Lo-Fi: Warm MPC — shaker",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-warm-mpc",
+      "drumKitName": "Lo-Fi: Warm MPC",
+      "pad": "shaker",
+      "note": 70,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.075,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 6500,
+          "q": 2,
+          "att": 0.012
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-warm-mpc-cowbell",
+      "name": "Lo-Fi: Warm MPC — cowbell",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-warm-mpc",
+      "drumKitName": "Lo-Fi: Warm MPC",
+      "pad": "cowbell",
+      "note": 56,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 540,
+          "f1": 540,
+          "d": 0.16,
+          "p": 0.32,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        },
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 800,
+          "f1": 800,
+          "d": 0.14,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-warm-mpc-conga",
+      "name": "Lo-Fi: Warm MPC — conga",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-warm-mpc",
+      "drumKitName": "Lo-Fi: Warm MPC",
+      "pad": "conga",
+      "note": 63,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 310,
+          "f1": 195,
+          "d": 0.18,
+          "p": 0.65
+        },
+        {
+          "k": "n",
+          "d": 0.02,
+          "p": 0.22,
+          "f": "bandpass",
+          "ff": 1400,
+          "q": 1.8
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-warm-mpc-timpani",
+      "name": "Lo-Fi: Warm MPC — timpani",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-warm-mpc",
+      "drumKitName": "Lo-Fi: Warm MPC",
+      "pad": "timpani",
+      "note": 41,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 135,
+          "f1": 88,
+          "d": 0.58,
+          "p": 0.75
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 202,
+          "f1": 132,
+          "d": 0.32,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-warm-mpc-sub808",
+      "name": "Lo-Fi: Warm MPC — sub808",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-warm-mpc",
+      "drumKitName": "Lo-Fi: Warm MPC",
+      "pad": "sub808",
+      "note": 35,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 110,
+          "f1": 36,
+          "d": 0.72,
+          "p": 0.85
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 74,
+          "f1": 36,
+          "d": 0.35,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-warm-mpc-zap",
+      "name": "Lo-Fi: Warm MPC — zap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "lofi-warm-mpc",
+      "drumKitName": "Lo-Fi: Warm MPC",
+      "pad": "zap",
+      "note": 81,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sawtooth",
+          "f0": 1600,
+          "f1": 110,
+          "d": 0.14,
+          "p": 0.42,
+          "f": "lowpass",
+          "ff": 3400
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    }
+  ],
+  "instruments": [
+    {
+      "id": "lofi-dusty-rhodes",
+      "name": "Lo-Fi Dusty Rhodes",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "keys",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.008,
+        "release": 0.58
+      },
+      "recipe": {
+        "fam": "keys",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.72
+          ],
+          [
+            "triangle",
+            1200,
+            0.22
+          ],
+          [
+            "sine",
+            4,
+            0.28
+          ]
+        ],
+        "a": 0.008,
+        "d": 0.65,
+        "s": 0.42,
+        "r": 0.58,
+        "fc": 1750,
+        "vib": 0.14
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-tape-piano",
+      "name": "Lo-Fi Tape Piano",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "keys",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.012,
+        "release": 0.62
+      },
+      "recipe": {
+        "fam": "keys",
+        "waves": [
+          [
+            "triangle",
+            -4,
+            0.62
+          ],
+          [
+            "sine",
+            4,
+            0.45
+          ]
+        ],
+        "a": 0.012,
+        "d": 0.55,
+        "s": 0.26,
+        "r": 0.62,
+        "fc": 1380,
+        "vib": 0.18
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-wurlitzer-warm",
+      "name": "Lo-Fi Wurlitzer Warm",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "keys",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.006,
+        "release": 0.42
+      },
+      "recipe": {
+        "fam": "keys",
+        "waves": [
+          [
+            "triangle",
+            0,
+            0.58
+          ],
+          [
+            "square",
+            1200,
+            0.14
+          ],
+          [
+            "sine",
+            0,
+            0.42
+          ]
+        ],
+        "a": 0.006,
+        "d": 0.48,
+        "s": 0.36,
+        "r": 0.42,
+        "fc": 1920,
+        "vib": 0.2
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-sub-tape-bass",
+      "name": "Lo-Fi Sub Tape Bass",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bass",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.01,
+        "release": 0.32
+      },
+      "recipe": {
+        "fam": "bass",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.88
+          ],
+          [
+            "triangle",
+            0,
+            0.28
+          ]
+        ],
+        "a": 0.01,
+        "d": 0.36,
+        "s": 0.7,
+        "r": 0.32,
+        "fc": 340,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-upright-jazz-bass",
+      "name": "Lo-Fi Upright Jazz Bass",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bass",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.012,
+        "release": 0.28
+      },
+      "recipe": {
+        "fam": "bass",
+        "waves": [
+          [
+            "triangle",
+            0,
+            0.74
+          ],
+          [
+            "sine",
+            -1200,
+            0.36
+          ]
+        ],
+        "a": 0.012,
+        "d": 0.32,
+        "s": 0.35,
+        "r": 0.28,
+        "fc": 480,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-mellow-fretless",
+      "name": "Lo-Fi Mellow Fretless Bass",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bass",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.018,
+        "release": 0.36
+      },
+      "recipe": {
+        "fam": "bass",
+        "waves": [
+          [
+            "sine",
+            -3,
+            0.65
+          ],
+          [
+            "triangle",
+            3,
+            0.45
+          ]
+        ],
+        "a": 0.018,
+        "d": 0.38,
+        "s": 0.62,
+        "r": 0.36,
+        "fc": 620,
+        "vib": 0.12
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-jazz-hollow-gtr",
+      "name": "Lo-Fi Jazz Hollow Guitar",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "guitar",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.008,
+        "release": 0.38
+      },
+      "recipe": {
+        "fam": "guitar",
+        "waves": [
+          [
+            "triangle",
+            0,
+            0.68
+          ],
+          [
+            "sine",
+            1200,
+            0.2
+          ],
+          [
+            "sawtooth",
+            0,
+            0.14
+          ]
+        ],
+        "a": 0.008,
+        "d": 0.44,
+        "s": 0.24,
+        "r": 0.38,
+        "fc": 1520,
+        "vib": 0.08
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-nylon-pluck",
+      "name": "Lo-Fi Nylon Pluck",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "guitar",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.005,
+        "release": 0.36
+      },
+      "recipe": {
+        "fam": "guitar",
+        "waves": [
+          [
+            "triangle",
+            0,
+            0.7
+          ],
+          [
+            "sine",
+            700,
+            0.22
+          ]
+        ],
+        "a": 0.005,
+        "d": 0.38,
+        "s": 0.14,
+        "r": 0.36,
+        "fc": 1850,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-vinyl-pad",
+      "name": "Lo-Fi Vinyl Pad",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.38,
+        "release": 0.92
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "triangle",
+            -8,
+            0.44
+          ],
+          [
+            "sine",
+            8,
+            0.48
+          ],
+          [
+            "sawtooth",
+            0,
+            0.16
+          ]
+        ],
+        "a": 0.38,
+        "d": 0.6,
+        "s": 0.78,
+        "r": 0.92,
+        "fc": 980,
+        "vib": 0.16
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-rain-cloud-pad",
+      "name": "Lo-Fi Rain Cloud Pad",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.45,
+        "release": 1.05
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "sine",
+            -5,
+            0.5
+          ],
+          [
+            "triangle",
+            5,
+            0.42
+          ],
+          [
+            "sine",
+            1200,
+            0.18
+          ]
+        ],
+        "a": 0.45,
+        "d": 0.65,
+        "s": 0.8,
+        "r": 1.05,
+        "fc": 1120,
+        "vib": 0.2
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-soft-sine-lead",
+      "name": "Lo-Fi Soft Sine Lead",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.03,
+        "release": 0.34
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.78
+          ],
+          [
+            "triangle",
+            5,
+            0.24
+          ]
+        ],
+        "a": 0.03,
+        "d": 0.25,
+        "s": 0.72,
+        "r": 0.34,
+        "fc": 1800,
+        "vib": 0.24
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-muted-trumpet",
+      "name": "Lo-Fi Muted Trumpet",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "winds",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.038,
+        "release": 0.25
+      },
+      "recipe": {
+        "fam": "winds",
+        "waves": [
+          [
+            "sawtooth",
+            0,
+            0.36
+          ],
+          [
+            "triangle",
+            0,
+            0.52
+          ]
+        ],
+        "a": 0.038,
+        "d": 0.22,
+        "s": 0.68,
+        "r": 0.25,
+        "fc": 1480,
+        "vib": 0.22
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-warm-strings",
+      "name": "Lo-Fi Warm Strings",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "strings",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.26,
+        "release": 0.72
+      },
+      "recipe": {
+        "fam": "strings",
+        "waves": [
+          [
+            "sawtooth",
+            -7,
+            0.34
+          ],
+          [
+            "triangle",
+            7,
+            0.48
+          ]
+        ],
+        "a": 0.26,
+        "d": 0.45,
+        "s": 0.76,
+        "r": 0.72,
+        "fc": 1320,
+        "vib": 0.14
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-kalimba-sparkle",
+      "name": "Lo-Fi Kalimba Sparkle",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bells",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.004,
+        "release": 0.48
+      },
+      "recipe": {
+        "fam": "bells",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.72
+          ],
+          [
+            "triangle",
+            1900,
+            0.25
+          ]
+        ],
+        "a": 0.004,
+        "d": 0.42,
+        "s": 0.08,
+        "r": 0.48,
+        "fc": 2800,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-vibraphone-chill",
+      "name": "Lo-Fi Vibraphone Chill",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bells",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.006,
+        "release": 0.82
+      },
+      "recipe": {
+        "fam": "bells",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.74
+          ],
+          [
+            "sine",
+            1200,
+            0.28
+          ]
+        ],
+        "a": 0.006,
+        "d": 0.72,
+        "s": 0.22,
+        "r": 0.82,
+        "fc": 2400,
+        "vib": 0.3
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    }
+  ],
+  "drumKits": [
+    {
+      "id": "lofi-dusty-cassette",
+      "name": "Lo-Fi: Dusty Cassette",
+      "category": "hiphop",
+      "genre": "Lo-Fi",
+      "bus": {
+        "eq": {
+          "low": 2,
+          "mid": 1,
+          "high": -4
+        },
+        "drive": 0.26,
+        "comp": 3.2,
+        "bits": 11,
+        "room": {
+          "type": "room",
+          "time": 0.38,
+          "mix": 0.12
+        }
+      },
+      "vinyl": true,
+      "chokeGroups": {
+        "hihat": [
+          "hat",
+          "ohat"
+        ]
+      },
+      "pieces": {
+        "kick": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 122,
+            "f1": 46,
+            "d": 0.22,
+            "p": 0.84
+          },
+          {
+            "k": "n",
+            "d": 0.018,
+            "p": 0.15,
+            "f": "lowpass",
+            "ff": 900
+          }
+        ],
+        "snare": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 190,
+            "f1": 115,
+            "d": 0.12,
+            "p": 0.5
+          },
+          {
+            "k": "n",
+            "d": 0.16,
+            "p": 0.52,
+            "f": "bandpass",
+            "ff": 1700,
+            "q": 1.1
+          }
+        ],
+        "clap": [
+          {
+            "k": "n",
+            "d": 0.025,
+            "p": 0.55,
+            "f": "bandpass",
+            "ff": 1600,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.028,
+            "p": 0.5,
+            "f": "bandpass",
+            "ff": 1750,
+            "delay": 0.011,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.14,
+            "p": 0.45,
+            "f": "bandpass",
+            "ff": 1500,
+            "delay": 0.022,
+            "q": 1.1
+          }
+        ],
+        "hat": [
+          {
+            "k": "n",
+            "d": 0.048,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 5800,
+            "q": 1.6
+          }
+        ],
+        "ohat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.34,
+            "p": 0.34,
+            "ff": 7400
+          },
+          {
+            "k": "n",
+            "d": 0.32,
+            "p": 0.32,
+            "f": "highpass",
+            "ff": 7600
+          }
+        ],
+        "tom": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 195,
+            "f1": 92,
+            "d": 0.28,
+            "p": 0.72
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 145,
+            "f1": 78,
+            "d": 0.14,
+            "p": 0.25
+          }
+        ],
+        "crash": [
+          {
+            "k": "m",
+            "f0": 410,
+            "d": 0.85,
+            "p": 0.32,
+            "ff": 5800
+          },
+          {
+            "k": "n",
+            "d": 0.9,
+            "p": 0.38,
+            "f": "highpass",
+            "ff": 5200
+          }
+        ],
+        "ride": [
+          {
+            "k": "m",
+            "f0": 520,
+            "d": 0.55,
+            "p": 0.28,
+            "ff": 6800
+          },
+          {
+            "k": "n",
+            "d": 0.45,
+            "p": 0.2,
+            "f": "bandpass",
+            "ff": 7800,
+            "q": 2.2
+          }
+        ],
+        "rim": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 840,
+            "f1": 420,
+            "d": 0.032,
+            "p": 0.58
+          },
+          {
+            "k": "n",
+            "d": 0.024,
+            "p": 0.35,
+            "f": "bandpass",
+            "ff": 3200,
+            "q": 2.5
+          }
+        ],
+        "shaker": [
+          {
+            "k": "n",
+            "d": 0.075,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 6500,
+            "q": 2,
+            "att": 0.012
+          }
+        ],
+        "cowbell": [
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 540,
+            "f1": 540,
+            "d": 0.16,
+            "p": 0.32,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          },
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 800,
+            "f1": 800,
+            "d": 0.14,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          }
+        ],
+        "conga": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 310,
+            "f1": 195,
+            "d": 0.18,
+            "p": 0.65
+          },
+          {
+            "k": "n",
+            "d": 0.02,
+            "p": 0.22,
+            "f": "bandpass",
+            "ff": 1400,
+            "q": 1.8
+          }
+        ],
+        "timpani": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 135,
+            "f1": 88,
+            "d": 0.58,
+            "p": 0.75
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 202,
+            "f1": 132,
+            "d": 0.32,
+            "p": 0.22
+          }
+        ],
+        "sub808": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 110,
+            "f1": 36,
+            "d": 0.72,
+            "p": 0.85
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 74,
+            "f1": 36,
+            "d": 0.35,
+            "p": 0.22
+          }
+        ],
+        "zap": [
+          {
+            "k": "o",
+            "w": "sawtooth",
+            "f0": 1600,
+            "f1": 110,
+            "d": 0.14,
+            "p": 0.42,
+            "f": "lowpass",
+            "ff": 3400
+          }
+        ]
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-rainy-coffee",
+      "name": "Lo-Fi: Rainy Coffee Shop",
+      "category": "hiphop",
+      "genre": "Chillhop",
+      "bus": {
+        "eq": {
+          "low": 1,
+          "mid": 0,
+          "high": -3
+        },
+        "drive": 0.18,
+        "comp": 2.6,
+        "room": {
+          "type": "room",
+          "time": 0.5,
+          "mix": 0.16
+        }
+      },
+      "vinyl": true,
+      "chokeGroups": {
+        "hihat": [
+          "hat",
+          "ohat"
+        ]
+      },
+      "pieces": {
+        "kick": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 112,
+            "f1": 44,
+            "d": 0.25,
+            "p": 0.8
+          }
+        ],
+        "snare": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 220,
+            "f1": 125,
+            "d": 0.12,
+            "p": 0.55
+          },
+          {
+            "k": "n",
+            "d": 0.18,
+            "p": 0.65,
+            "f": "bandpass",
+            "ff": 2400,
+            "q": 1.2
+          },
+          {
+            "k": "n",
+            "d": 0.09,
+            "p": 0.35,
+            "f": "highpass",
+            "ff": 4800
+          }
+        ],
+        "clap": [
+          {
+            "k": "n",
+            "d": 0.025,
+            "p": 0.55,
+            "f": "bandpass",
+            "ff": 1600,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.028,
+            "p": 0.5,
+            "f": "bandpass",
+            "ff": 1750,
+            "delay": 0.011,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.14,
+            "p": 0.45,
+            "f": "bandpass",
+            "ff": 1500,
+            "delay": 0.022,
+            "q": 1.1
+          }
+        ],
+        "hat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.055,
+            "p": 0.32,
+            "ff": 7800
+          },
+          {
+            "k": "n",
+            "d": 0.048,
+            "p": 0.34,
+            "f": "highpass",
+            "ff": 8200
+          }
+        ],
+        "ohat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.34,
+            "p": 0.34,
+            "ff": 7400
+          },
+          {
+            "k": "n",
+            "d": 0.32,
+            "p": 0.32,
+            "f": "highpass",
+            "ff": 7600
+          }
+        ],
+        "tom": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 195,
+            "f1": 92,
+            "d": 0.28,
+            "p": 0.72
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 145,
+            "f1": 78,
+            "d": 0.14,
+            "p": 0.25
+          }
+        ],
+        "crash": [
+          {
+            "k": "m",
+            "f0": 410,
+            "d": 0.85,
+            "p": 0.32,
+            "ff": 5800
+          },
+          {
+            "k": "n",
+            "d": 0.9,
+            "p": 0.38,
+            "f": "highpass",
+            "ff": 5200
+          }
+        ],
+        "ride": [
+          {
+            "k": "m",
+            "f0": 520,
+            "d": 0.55,
+            "p": 0.28,
+            "ff": 6800
+          },
+          {
+            "k": "n",
+            "d": 0.45,
+            "p": 0.2,
+            "f": "bandpass",
+            "ff": 7800,
+            "q": 2.2
+          }
+        ],
+        "rim": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 740,
+            "f1": 380,
+            "d": 0.036,
+            "p": 0.56
+          },
+          {
+            "k": "n",
+            "d": 0.025,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 2400,
+            "q": 2
+          }
+        ],
+        "shaker": [
+          {
+            "k": "n",
+            "d": 0.09,
+            "p": 0.26,
+            "f": "bandpass",
+            "ff": 5200,
+            "q": 1.8,
+            "att": 0.018
+          }
+        ],
+        "cowbell": [
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 540,
+            "f1": 540,
+            "d": 0.16,
+            "p": 0.32,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          },
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 800,
+            "f1": 800,
+            "d": 0.14,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          }
+        ],
+        "conga": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 310,
+            "f1": 195,
+            "d": 0.18,
+            "p": 0.65
+          },
+          {
+            "k": "n",
+            "d": 0.02,
+            "p": 0.22,
+            "f": "bandpass",
+            "ff": 1400,
+            "q": 1.8
+          }
+        ],
+        "timpani": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 135,
+            "f1": 88,
+            "d": 0.58,
+            "p": 0.75
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 202,
+            "f1": 132,
+            "d": 0.32,
+            "p": 0.22
+          }
+        ],
+        "sub808": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 110,
+            "f1": 36,
+            "d": 0.72,
+            "p": 0.85
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 74,
+            "f1": 36,
+            "d": 0.35,
+            "p": 0.22
+          }
+        ],
+        "zap": [
+          {
+            "k": "o",
+            "w": "sawtooth",
+            "f0": 1600,
+            "f1": 110,
+            "d": 0.14,
+            "p": 0.42,
+            "f": "lowpass",
+            "ff": 3400
+          }
+        ]
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-boombap-vinyl",
+      "name": "Lo-Fi: Boom-Bap Vinyl",
+      "category": "hiphop",
+      "genre": "Boom-Bap",
+      "bus": {
+        "eq": {
+          "low": 3,
+          "mid": 1,
+          "high": -2
+        },
+        "drive": 0.32,
+        "comp": 3.6,
+        "bits": 12
+      },
+      "vinyl": true,
+      "chokeGroups": {
+        "hihat": [
+          "hat",
+          "ohat"
+        ]
+      },
+      "pieces": {
+        "kick": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 138,
+            "f1": 48,
+            "d": 0.24,
+            "p": 0.9
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 88,
+            "f1": 44,
+            "d": 0.11,
+            "p": 0.34
+          }
+        ],
+        "snare": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 215,
+            "f1": 130,
+            "d": 0.13,
+            "p": 0.58
+          },
+          {
+            "k": "n",
+            "d": 0.19,
+            "p": 0.64,
+            "f": "bandpass",
+            "ff": 2200,
+            "q": 1.2
+          }
+        ],
+        "clap": [
+          {
+            "k": "n",
+            "d": 0.025,
+            "p": 0.55,
+            "f": "bandpass",
+            "ff": 1600,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.028,
+            "p": 0.5,
+            "f": "bandpass",
+            "ff": 1750,
+            "delay": 0.011,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.14,
+            "p": 0.45,
+            "f": "bandpass",
+            "ff": 1500,
+            "delay": 0.022,
+            "q": 1.1
+          }
+        ],
+        "hat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.055,
+            "p": 0.32,
+            "ff": 7800
+          },
+          {
+            "k": "n",
+            "d": 0.048,
+            "p": 0.34,
+            "f": "highpass",
+            "ff": 8200
+          }
+        ],
+        "ohat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.34,
+            "p": 0.34,
+            "ff": 7400
+          },
+          {
+            "k": "n",
+            "d": 0.32,
+            "p": 0.32,
+            "f": "highpass",
+            "ff": 7600
+          }
+        ],
+        "tom": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 195,
+            "f1": 92,
+            "d": 0.28,
+            "p": 0.72
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 145,
+            "f1": 78,
+            "d": 0.14,
+            "p": 0.25
+          }
+        ],
+        "crash": [
+          {
+            "k": "m",
+            "f0": 410,
+            "d": 0.85,
+            "p": 0.32,
+            "ff": 5800
+          },
+          {
+            "k": "n",
+            "d": 0.9,
+            "p": 0.38,
+            "f": "highpass",
+            "ff": 5200
+          }
+        ],
+        "ride": [
+          {
+            "k": "m",
+            "f0": 520,
+            "d": 0.55,
+            "p": 0.28,
+            "ff": 6800
+          },
+          {
+            "k": "n",
+            "d": 0.45,
+            "p": 0.2,
+            "f": "bandpass",
+            "ff": 7800,
+            "q": 2.2
+          }
+        ],
+        "rim": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 840,
+            "f1": 420,
+            "d": 0.032,
+            "p": 0.58
+          },
+          {
+            "k": "n",
+            "d": 0.024,
+            "p": 0.35,
+            "f": "bandpass",
+            "ff": 3200,
+            "q": 2.5
+          }
+        ],
+        "shaker": [
+          {
+            "k": "n",
+            "d": 0.075,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 6500,
+            "q": 2,
+            "att": 0.012
+          }
+        ],
+        "cowbell": [
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 540,
+            "f1": 540,
+            "d": 0.16,
+            "p": 0.32,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          },
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 800,
+            "f1": 800,
+            "d": 0.14,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          }
+        ],
+        "conga": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 310,
+            "f1": 195,
+            "d": 0.18,
+            "p": 0.65
+          },
+          {
+            "k": "n",
+            "d": 0.02,
+            "p": 0.22,
+            "f": "bandpass",
+            "ff": 1400,
+            "q": 1.8
+          }
+        ],
+        "timpani": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 135,
+            "f1": 88,
+            "d": 0.58,
+            "p": 0.75
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 202,
+            "f1": 132,
+            "d": 0.32,
+            "p": 0.22
+          }
+        ],
+        "sub808": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 110,
+            "f1": 36,
+            "d": 0.72,
+            "p": 0.85
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 74,
+            "f1": 36,
+            "d": 0.35,
+            "p": 0.22
+          }
+        ],
+        "zap": [
+          {
+            "k": "o",
+            "w": "sawtooth",
+            "f0": 1600,
+            "f1": 110,
+            "d": 0.14,
+            "p": 0.42,
+            "f": "lowpass",
+            "ff": 3400
+          }
+        ]
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-midnight-study",
+      "name": "Lo-Fi: Midnight Study",
+      "category": "hiphop",
+      "genre": "Study Beats",
+      "bus": {
+        "eq": {
+          "low": 1,
+          "mid": -1,
+          "high": -5
+        },
+        "drive": 0.14,
+        "comp": 2.4,
+        "room": {
+          "type": "room",
+          "time": 0.45,
+          "mix": 0.14
+        }
+      },
+      "vinyl": true,
+      "chokeGroups": {
+        "hihat": [
+          "hat",
+          "ohat"
+        ]
+      },
+      "pieces": {
+        "kick": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 105,
+            "f1": 42,
+            "d": 0.24,
+            "p": 0.78
+          }
+        ],
+        "snare": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 175,
+            "f1": 108,
+            "d": 0.11,
+            "p": 0.45
+          },
+          {
+            "k": "n",
+            "d": 0.14,
+            "p": 0.46,
+            "f": "bandpass",
+            "ff": 1550,
+            "q": 1
+          }
+        ],
+        "clap": [
+          {
+            "k": "n",
+            "d": 0.025,
+            "p": 0.55,
+            "f": "bandpass",
+            "ff": 1600,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.028,
+            "p": 0.5,
+            "f": "bandpass",
+            "ff": 1750,
+            "delay": 0.011,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.14,
+            "p": 0.45,
+            "f": "bandpass",
+            "ff": 1500,
+            "delay": 0.022,
+            "q": 1.1
+          }
+        ],
+        "hat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.055,
+            "p": 0.32,
+            "ff": 7800
+          },
+          {
+            "k": "n",
+            "d": 0.048,
+            "p": 0.34,
+            "f": "highpass",
+            "ff": 8200
+          }
+        ],
+        "ohat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.34,
+            "p": 0.34,
+            "ff": 7400
+          },
+          {
+            "k": "n",
+            "d": 0.32,
+            "p": 0.32,
+            "f": "highpass",
+            "ff": 7600
+          }
+        ],
+        "tom": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 195,
+            "f1": 92,
+            "d": 0.28,
+            "p": 0.72
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 145,
+            "f1": 78,
+            "d": 0.14,
+            "p": 0.25
+          }
+        ],
+        "crash": [
+          {
+            "k": "m",
+            "f0": 410,
+            "d": 0.85,
+            "p": 0.32,
+            "ff": 5800
+          },
+          {
+            "k": "n",
+            "d": 0.9,
+            "p": 0.38,
+            "f": "highpass",
+            "ff": 5200
+          }
+        ],
+        "ride": [
+          {
+            "k": "m",
+            "f0": 520,
+            "d": 0.55,
+            "p": 0.28,
+            "ff": 6800
+          },
+          {
+            "k": "n",
+            "d": 0.45,
+            "p": 0.2,
+            "f": "bandpass",
+            "ff": 7800,
+            "q": 2.2
+          }
+        ],
+        "rim": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 840,
+            "f1": 420,
+            "d": 0.032,
+            "p": 0.58
+          },
+          {
+            "k": "n",
+            "d": 0.024,
+            "p": 0.35,
+            "f": "bandpass",
+            "ff": 3200,
+            "q": 2.5
+          }
+        ],
+        "shaker": [
+          {
+            "k": "n",
+            "d": 0.075,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 6500,
+            "q": 2,
+            "att": 0.012
+          }
+        ],
+        "cowbell": [
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 540,
+            "f1": 540,
+            "d": 0.16,
+            "p": 0.32,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          },
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 800,
+            "f1": 800,
+            "d": 0.14,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          }
+        ],
+        "conga": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 310,
+            "f1": 195,
+            "d": 0.18,
+            "p": 0.65
+          },
+          {
+            "k": "n",
+            "d": 0.02,
+            "p": 0.22,
+            "f": "bandpass",
+            "ff": 1400,
+            "q": 1.8
+          }
+        ],
+        "timpani": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 135,
+            "f1": 88,
+            "d": 0.58,
+            "p": 0.75
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 202,
+            "f1": 132,
+            "d": 0.32,
+            "p": 0.22
+          }
+        ],
+        "sub808": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 110,
+            "f1": 36,
+            "d": 0.72,
+            "p": 0.85
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 74,
+            "f1": 36,
+            "d": 0.35,
+            "p": 0.22
+          }
+        ],
+        "zap": [
+          {
+            "k": "o",
+            "w": "sawtooth",
+            "f0": 1600,
+            "f1": 110,
+            "d": 0.14,
+            "p": 0.42,
+            "f": "lowpass",
+            "ff": 3400
+          }
+        ]
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "lofi-warm-mpc",
+      "name": "Lo-Fi: Warm MPC",
+      "category": "hiphop",
+      "genre": "Dusty MPC",
+      "bus": {
+        "eq": {
+          "low": 3,
+          "mid": 2,
+          "high": -3
+        },
+        "drive": 0.28,
+        "comp": 3.4,
+        "bits": 12
+      },
+      "vinyl": true,
+      "chokeGroups": {
+        "hihat": [
+          "hat",
+          "ohat"
+        ]
+      },
+      "pieces": {
+        "kick": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 132,
+            "f1": 46,
+            "d": 0.23,
+            "p": 0.88
+          },
+          {
+            "k": "n",
+            "d": 0.015,
+            "p": 0.2,
+            "f": "bandpass",
+            "ff": 1100,
+            "q": 1.2
+          }
+        ],
+        "snare": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 220,
+            "f1": 125,
+            "d": 0.12,
+            "p": 0.55
+          },
+          {
+            "k": "n",
+            "d": 0.18,
+            "p": 0.65,
+            "f": "bandpass",
+            "ff": 2400,
+            "q": 1.2
+          },
+          {
+            "k": "n",
+            "d": 0.09,
+            "p": 0.35,
+            "f": "highpass",
+            "ff": 4800
+          }
+        ],
+        "clap": [
+          {
+            "k": "n",
+            "d": 0.028,
+            "p": 0.48,
+            "f": "bandpass",
+            "ff": 1350,
+            "q": 1.4
+          },
+          {
+            "k": "n",
+            "d": 0.13,
+            "p": 0.4,
+            "f": "bandpass",
+            "ff": 1250,
+            "delay": 0.016,
+            "q": 1.1
+          }
+        ],
+        "hat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.055,
+            "p": 0.32,
+            "ff": 7800
+          },
+          {
+            "k": "n",
+            "d": 0.048,
+            "p": 0.34,
+            "f": "highpass",
+            "ff": 8200
+          }
+        ],
+        "ohat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.34,
+            "p": 0.34,
+            "ff": 7400
+          },
+          {
+            "k": "n",
+            "d": 0.32,
+            "p": 0.32,
+            "f": "highpass",
+            "ff": 7600
+          }
+        ],
+        "tom": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 195,
+            "f1": 92,
+            "d": 0.28,
+            "p": 0.72
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 145,
+            "f1": 78,
+            "d": 0.14,
+            "p": 0.25
+          }
+        ],
+        "crash": [
+          {
+            "k": "m",
+            "f0": 410,
+            "d": 0.85,
+            "p": 0.32,
+            "ff": 5800
+          },
+          {
+            "k": "n",
+            "d": 0.9,
+            "p": 0.38,
+            "f": "highpass",
+            "ff": 5200
+          }
+        ],
+        "ride": [
+          {
+            "k": "m",
+            "f0": 520,
+            "d": 0.55,
+            "p": 0.28,
+            "ff": 6800
+          },
+          {
+            "k": "n",
+            "d": 0.45,
+            "p": 0.2,
+            "f": "bandpass",
+            "ff": 7800,
+            "q": 2.2
+          }
+        ],
+        "rim": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 840,
+            "f1": 420,
+            "d": 0.032,
+            "p": 0.58
+          },
+          {
+            "k": "n",
+            "d": 0.024,
+            "p": 0.35,
+            "f": "bandpass",
+            "ff": 3200,
+            "q": 2.5
+          }
+        ],
+        "shaker": [
+          {
+            "k": "n",
+            "d": 0.075,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 6500,
+            "q": 2,
+            "att": 0.012
+          }
+        ],
+        "cowbell": [
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 540,
+            "f1": 540,
+            "d": 0.16,
+            "p": 0.32,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          },
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 800,
+            "f1": 800,
+            "d": 0.14,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          }
+        ],
+        "conga": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 310,
+            "f1": 195,
+            "d": 0.18,
+            "p": 0.65
+          },
+          {
+            "k": "n",
+            "d": 0.02,
+            "p": 0.22,
+            "f": "bandpass",
+            "ff": 1400,
+            "q": 1.8
+          }
+        ],
+        "timpani": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 135,
+            "f1": 88,
+            "d": 0.58,
+            "p": 0.75
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 202,
+            "f1": 132,
+            "d": 0.32,
+            "p": 0.22
+          }
+        ],
+        "sub808": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 110,
+            "f1": 36,
+            "d": 0.72,
+            "p": 0.85
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 74,
+            "f1": 36,
+            "d": 0.35,
+            "p": 0.22
+          }
+        ],
+        "zap": [
+          {
+            "k": "o",
+            "w": "sawtooth",
+            "f0": 1600,
+            "f1": 110,
+            "d": 0.14,
+            "p": 0.42,
+            "f": "lowpass",
+            "ff": 3400
+          }
+        ]
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    }
+  ],
+  "clips": [
+    {
+      "id": "lofi-drum-01",
+      "title": "Dusty Swing Pocket",
+      "category": "drum-loop",
+      "bpm": 82,
+      "key": "F",
+      "mode": "major",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Lo-Fi: Dusty Cassette",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 114,
+          "row": "kick"
+        },
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 82,
+          "row": "hat"
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 72,
+          "row": "hat"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 108,
+          "row": "snare"
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 78,
+          "row": "hat"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 80,
+          "row": "hat"
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 106,
+          "row": "kick"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 110,
+          "row": "snare"
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 74,
+          "row": "hat"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 112,
+          "row": "kick"
+        },
+        {
+          "beat": 4.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 76,
+          "row": "hat"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 108,
+          "row": "snare"
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 74,
+          "row": "hat"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 104,
+          "row": "kick"
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 108,
+          "row": "kick"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 112,
+          "row": "snare"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 46,
+          "vel": 84,
+          "row": "ohat"
+        }
+      ]
+    },
+    {
+      "id": "lofi-drum-02",
+      "title": "Rainy Rim Groove",
+      "category": "drum-loop",
+      "bpm": 82,
+      "key": "F",
+      "mode": "major",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Lo-Fi: Rainy Coffee Shop",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 108,
+          "row": "kick"
+        },
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 78,
+          "row": "shaker"
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 68,
+          "row": "shaker"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 37,
+          "vel": 102,
+          "row": "rim"
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 74,
+          "row": "shaker"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 76,
+          "row": "shaker"
+        },
+        {
+          "beat": 2.75,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 100,
+          "row": "kick"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 37,
+          "vel": 104,
+          "row": "rim"
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 72,
+          "row": "shaker"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 108,
+          "row": "kick"
+        },
+        {
+          "beat": 4.5,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 74,
+          "row": "shaker"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 37,
+          "vel": 102,
+          "row": "rim"
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 72,
+          "row": "shaker"
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 102,
+          "row": "kick"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 37,
+          "vel": 106,
+          "row": "rim"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 76,
+          "row": "shaker"
+        }
+      ]
+    },
+    {
+      "id": "lofi-drum-03",
+      "title": "Boom-Bap Head Nod",
+      "category": "drum-loop",
+      "bpm": 82,
+      "key": "F",
+      "mode": "major",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Lo-Fi: Boom-Bap Vinyl",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 118,
+          "row": "kick"
+        },
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 86,
+          "row": "hat"
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 74,
+          "row": "hat"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 114,
+          "row": "snare"
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 80,
+          "row": "hat"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 108,
+          "row": "kick"
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 78,
+          "row": "hat"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 116,
+          "row": "snare"
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 76,
+          "row": "hat"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 118,
+          "row": "kick"
+        },
+        {
+          "beat": 4.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 78,
+          "row": "hat"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 114,
+          "row": "snare"
+        },
+        {
+          "beat": 5.75,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 104,
+          "row": "kick"
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 110,
+          "row": "kick"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 116,
+          "row": "snare"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 46,
+          "vel": 86,
+          "row": "ohat"
+        }
+      ]
+    },
+    {
+      "id": "lofi-drum-04",
+      "title": "Study Brush Pulse",
+      "category": "drum-loop",
+      "bpm": 82,
+      "key": "F",
+      "mode": "major",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Lo-Fi: Midnight Study",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 104,
+          "row": "kick"
+        },
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 74,
+          "row": "hat"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 98,
+          "row": "snare"
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 70,
+          "row": "hat"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 74,
+          "row": "hat"
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 98,
+          "row": "kick"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 100,
+          "row": "snare"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 104,
+          "row": "kick"
+        },
+        {
+          "beat": 4.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 72,
+          "row": "hat"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 98,
+          "row": "snare"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 74,
+          "row": "hat"
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 100,
+          "row": "kick"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 102,
+          "row": "snare"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 72,
+          "row": "shaker"
+        }
+      ]
+    },
+    {
+      "id": "lofi-drum-05",
+      "title": "MPC Off-Grid Shuffle",
+      "category": "drum-loop",
+      "bpm": 82,
+      "key": "F",
+      "mode": "major",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Lo-Fi: Warm MPC",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 116,
+          "row": "kick"
+        },
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 82,
+          "row": "hat"
+        },
+        {
+          "beat": 0.75,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 74,
+          "row": "hat"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 39,
+          "vel": 106,
+          "row": "clap"
+        },
+        {
+          "beat": 1.75,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 76,
+          "row": "hat"
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 108,
+          "row": "kick"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 112,
+          "row": "snare"
+        },
+        {
+          "beat": 3.75,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 74,
+          "row": "hat"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 114,
+          "row": "kick"
+        },
+        {
+          "beat": 4.75,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 76,
+          "row": "hat"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 39,
+          "vel": 108,
+          "row": "clap"
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 102,
+          "row": "kick"
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 108,
+          "row": "kick"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 114,
+          "row": "snare"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 46,
+          "vel": 82,
+          "row": "ohat"
+        }
+      ]
+    },
+    {
+      "id": "lofi-drum-06",
+      "title": "Lazy Half-Time Chill",
+      "category": "drum-loop",
+      "bpm": 82,
+      "key": "F",
+      "mode": "major",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Lo-Fi: Dusty Cassette",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 112,
+          "row": "kick"
+        },
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 78,
+          "row": "hat"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 74,
+          "row": "hat"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 110,
+          "row": "snare"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 76,
+          "row": "hat"
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 104,
+          "row": "kick"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 78,
+          "row": "hat"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 106,
+          "row": "kick"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 110,
+          "row": "snare"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 76,
+          "row": "hat"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 37,
+          "vel": 94,
+          "row": "rim"
+        }
+      ]
+    },
+    {
+      "id": "lofi-drum-07",
+      "title": "Jazz Ride Swing",
+      "category": "drum-loop",
+      "bpm": 82,
+      "key": "F",
+      "mode": "major",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Lo-Fi: Rainy Coffee Shop",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 104,
+          "row": "kick"
+        },
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 51,
+          "vel": 84,
+          "row": "ride"
+        },
+        {
+          "beat": 0.75,
+          "durBeats": 0.25,
+          "note": 51,
+          "vel": 72,
+          "row": "ride"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 37,
+          "vel": 100,
+          "row": "rim"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 51,
+          "vel": 82,
+          "row": "ride"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 51,
+          "vel": 84,
+          "row": "ride"
+        },
+        {
+          "beat": 2.75,
+          "durBeats": 0.25,
+          "note": 51,
+          "vel": 74,
+          "row": "ride"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 37,
+          "vel": 102,
+          "row": "rim"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 51,
+          "vel": 82,
+          "row": "ride"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 104,
+          "row": "kick"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 51,
+          "vel": 84,
+          "row": "ride"
+        },
+        {
+          "beat": 4.75,
+          "durBeats": 0.25,
+          "note": 51,
+          "vel": 72,
+          "row": "ride"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 37,
+          "vel": 100,
+          "row": "rim"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 51,
+          "vel": 84,
+          "row": "ride"
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 98,
+          "row": "kick"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 37,
+          "vel": 104,
+          "row": "rim"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 51,
+          "vel": 76,
+          "row": "ride"
+        }
+      ]
+    },
+    {
+      "id": "lofi-drum-08",
+      "title": "Warm Vinyl Fill",
+      "category": "drum-loop",
+      "bpm": 82,
+      "key": "F",
+      "mode": "major",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Lo-Fi: Warm MPC",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 114,
+          "row": "kick"
+        },
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 80,
+          "row": "hat"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 110,
+          "row": "snare"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 78,
+          "row": "hat"
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 106,
+          "row": "kick"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 112,
+          "row": "snare"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 114,
+          "row": "kick"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 110,
+          "row": "snare"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 45,
+          "vel": 102,
+          "row": "tom"
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.25,
+          "note": 45,
+          "vel": 98,
+          "row": "tom"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 112,
+          "row": "snare"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 39,
+          "vel": 106,
+          "row": "clap"
+        }
+      ]
+    },
+    {
+      "id": "lofi-bass-01",
+      "title": "Warm Tape Root Walk",
+      "category": "bass",
+      "bpm": 82,
+      "key": "F",
+      "mode": "major",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Lo-Fi Sub Tape Bass",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 1.75,
+          "note": 41,
+          "vel": 104
+        },
+        {
+          "beat": 2,
+          "durBeats": 1.75,
+          "note": 43,
+          "vel": 100
+        },
+        {
+          "beat": 4,
+          "durBeats": 1.75,
+          "note": 45,
+          "vel": 102
+        },
+        {
+          "beat": 6,
+          "durBeats": 1.75,
+          "note": 48,
+          "vel": 104
+        }
+      ]
+    },
+    {
+      "id": "lofi-bass-02",
+      "title": "Jazz ii-V-I Upright",
+      "category": "bass",
+      "bpm": 82,
+      "key": "F",
+      "mode": "major",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Lo-Fi Upright Jazz Bass",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 1.5,
+          "note": 43,
+          "vel": 102
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.5,
+          "note": 45,
+          "vel": 94
+        },
+        {
+          "beat": 2,
+          "durBeats": 1.5,
+          "note": 48,
+          "vel": 104
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.5,
+          "note": 46,
+          "vel": 94
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 41,
+          "vel": 106
+        },
+        {
+          "beat": 6,
+          "durBeats": 1,
+          "note": 45,
+          "vel": 98
+        },
+        {
+          "beat": 7,
+          "durBeats": 1,
+          "note": 43,
+          "vel": 96
+        }
+      ]
+    },
+    {
+      "id": "lofi-bass-03",
+      "title": "Fretless Pocket",
+      "category": "bass",
+      "bpm": 82,
+      "key": "F",
+      "mode": "major",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Lo-Fi Mellow Fretless Bass",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 1.5,
+          "note": 41,
+          "vel": 102
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 1,
+          "note": 41,
+          "vel": 96
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.5,
+          "note": 43,
+          "vel": 94
+        },
+        {
+          "beat": 4,
+          "durBeats": 1.5,
+          "note": 46,
+          "vel": 104
+        },
+        {
+          "beat": 6,
+          "durBeats": 1.5,
+          "note": 48,
+          "vel": 102
+        }
+      ]
+    },
+    {
+      "id": "lofi-bass-04",
+      "title": "Dusty Octave Bounce",
+      "category": "bass",
+      "bpm": 82,
+      "key": "F",
+      "mode": "major",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Lo-Fi Sub Tape Bass",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 1,
+          "note": 41,
+          "vel": 106
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.5,
+          "note": 53,
+          "vel": 94
+        },
+        {
+          "beat": 2,
+          "durBeats": 1,
+          "note": 43,
+          "vel": 102
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.5,
+          "note": 48,
+          "vel": 96
+        },
+        {
+          "beat": 4,
+          "durBeats": 1,
+          "note": 45,
+          "vel": 104
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.5,
+          "note": 43,
+          "vel": 94
+        },
+        {
+          "beat": 6,
+          "durBeats": 1.75,
+          "note": 41,
+          "vel": 104
+        }
+      ]
+    },
+    {
+      "id": "lofi-bass-05",
+      "title": "Midnight Minor Turn",
+      "category": "bass",
+      "bpm": 82,
+      "key": "F",
+      "mode": "major",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Lo-Fi Upright Jazz Bass",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 38,
+          "vel": 104
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 43,
+          "vel": 102
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 48,
+          "vel": 104
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 41,
+          "vel": 106
+        }
+      ]
+    },
+    {
+      "id": "lofi-bass-06",
+      "title": "Chill Syncopation",
+      "category": "bass",
+      "bpm": 82,
+      "key": "F",
+      "mode": "major",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Lo-Fi Mellow Fretless Bass",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 1.25,
+          "note": 41,
+          "vel": 104
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.75,
+          "note": 45,
+          "vel": 96
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 1.25,
+          "note": 48,
+          "vel": 102
+        },
+        {
+          "beat": 4,
+          "durBeats": 1.25,
+          "note": 46,
+          "vel": 102
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.75,
+          "note": 43,
+          "vel": 96
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 1.25,
+          "note": 41,
+          "vel": 104
+        }
+      ]
+    },
+    {
+      "id": "lofi-mel-01",
+      "title": "Rhodes Rainy Motif",
+      "category": "melody",
+      "bpm": 82,
+      "key": "F",
+      "mode": "major",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Lo-Fi Dusty Rhodes",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 1,
+          "note": 69,
+          "vel": 92
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.5,
+          "note": 72,
+          "vel": 88
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 1,
+          "note": 74,
+          "vel": 94
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.5,
+          "note": 72,
+          "vel": 86
+        },
+        {
+          "beat": 3,
+          "durBeats": 1,
+          "note": 69,
+          "vel": 90
+        },
+        {
+          "beat": 4,
+          "durBeats": 1.5,
+          "note": 67,
+          "vel": 92
+        },
+        {
+          "beat": 6,
+          "durBeats": 1.5,
+          "note": 65,
+          "vel": 90
+        }
+      ]
+    },
+    {
+      "id": "lofi-mel-02",
+      "title": "Hollow Guitar Lick",
+      "category": "melody",
+      "bpm": 82,
+      "key": "F",
+      "mode": "major",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Lo-Fi Jazz Hollow Guitar",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.75,
+          "note": 65,
+          "vel": 90
+        },
+        {
+          "beat": 0.75,
+          "durBeats": 0.75,
+          "note": 69,
+          "vel": 92
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 1,
+          "note": 72,
+          "vel": 96
+        },
+        {
+          "beat": 3,
+          "durBeats": 1,
+          "note": 70,
+          "vel": 90
+        },
+        {
+          "beat": 4,
+          "durBeats": 1.5,
+          "note": 69,
+          "vel": 94
+        },
+        {
+          "beat": 6,
+          "durBeats": 1,
+          "note": 67,
+          "vel": 88
+        },
+        {
+          "beat": 7,
+          "durBeats": 1,
+          "note": 65,
+          "vel": 90
+        }
+      ]
+    },
+    {
+      "id": "lofi-mel-03",
+      "title": "Kalimba Daydream",
+      "category": "melody",
+      "bpm": 82,
+      "key": "F",
+      "mode": "major",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Lo-Fi Kalimba Sparkle",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.5,
+          "note": 77,
+          "vel": 92
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.5,
+          "note": 74,
+          "vel": 86
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.5,
+          "note": 72,
+          "vel": 90
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.5,
+          "note": 69,
+          "vel": 86
+        },
+        {
+          "beat": 2,
+          "durBeats": 1,
+          "note": 72,
+          "vel": 92
+        },
+        {
+          "beat": 3,
+          "durBeats": 1,
+          "note": 74,
+          "vel": 90
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.5,
+          "note": 77,
+          "vel": 94
+        },
+        {
+          "beat": 4.5,
+          "durBeats": 0.5,
+          "note": 76,
+          "vel": 88
+        },
+        {
+          "beat": 5,
+          "durBeats": 1,
+          "note": 72,
+          "vel": 92
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 1.5,
+          "note": 69,
+          "vel": 88
+        }
+      ]
+    },
+    {
+      "id": "lofi-mel-04",
+      "title": "Muted Trumpet Solo",
+      "category": "melody",
+      "bpm": 82,
+      "key": "F",
+      "mode": "major",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Lo-Fi Muted Trumpet",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0.5,
+          "durBeats": 1.5,
+          "note": 69,
+          "vel": 94
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 1,
+          "note": 72,
+          "vel": 96
+        },
+        {
+          "beat": 4,
+          "durBeats": 1.5,
+          "note": 74,
+          "vel": 98
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.5,
+          "note": 72,
+          "vel": 90
+        },
+        {
+          "beat": 6,
+          "durBeats": 1.75,
+          "note": 69,
+          "vel": 92
+        }
+      ]
+    },
+    {
+      "id": "lofi-mel-05",
+      "title": "Tape Piano Nostalgia",
+      "category": "melody",
+      "bpm": 82,
+      "key": "F",
+      "mode": "major",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Lo-Fi Tape Piano",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 1.5,
+          "note": 72,
+          "vel": 90
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.5,
+          "note": 70,
+          "vel": 84
+        },
+        {
+          "beat": 2,
+          "durBeats": 1.5,
+          "note": 69,
+          "vel": 92
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.5,
+          "note": 67,
+          "vel": 84
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 65,
+          "vel": 90
+        },
+        {
+          "beat": 6,
+          "durBeats": 1,
+          "note": 67,
+          "vel": 86
+        },
+        {
+          "beat": 7,
+          "durBeats": 1,
+          "note": 69,
+          "vel": 88
+        }
+      ]
+    },
+    {
+      "id": "lofi-mel-06",
+      "title": "Vibraphone Late Night",
+      "category": "melody",
+      "bpm": 82,
+      "key": "F",
+      "mode": "major",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Lo-Fi Vibraphone Chill",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 1,
+          "note": 72,
+          "vel": 90
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 1,
+          "note": 76,
+          "vel": 92
+        },
+        {
+          "beat": 3,
+          "durBeats": 1,
+          "note": 74,
+          "vel": 90
+        },
+        {
+          "beat": 4,
+          "durBeats": 1.5,
+          "note": 72,
+          "vel": 92
+        },
+        {
+          "beat": 6,
+          "durBeats": 1,
+          "note": 69,
+          "vel": 88
+        },
+        {
+          "beat": 7,
+          "durBeats": 1,
+          "note": 72,
+          "vel": 90
+        }
+      ]
+    },
+    {
+      "id": "lofi-chd-01",
+      "title": "Fmaj7 - Dm7 - Gm7 - C9",
+      "category": "chords",
+      "bpm": 82,
+      "key": "F",
+      "mode": "major",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Lo-Fi Dusty Rhodes",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 88
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 88
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 88
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 64,
+          "vel": 88
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 50,
+          "vel": 86
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 86
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 86
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 86
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 88
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 58,
+          "vel": 88
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 62,
+          "vel": 88
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 65,
+          "vel": 88
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 48,
+          "vel": 86
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 52,
+          "vel": 86
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 58,
+          "vel": 86
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 62,
+          "vel": 86
+        }
+      ]
+    },
+    {
+      "id": "lofi-chd-02",
+      "title": "Gm7 - C7 - Fmaj7 - Am7",
+      "category": "chords",
+      "bpm": 82,
+      "key": "F",
+      "mode": "major",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Lo-Fi Tape Piano",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 86
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 58,
+          "vel": 86
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 62,
+          "vel": 86
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 65,
+          "vel": 86
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 48,
+          "vel": 86
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 52,
+          "vel": 86
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 86
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 58,
+          "vel": 86
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 88
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 88
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 88
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 64,
+          "vel": 88
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 86
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 86
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 64,
+          "vel": 86
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 67,
+          "vel": 86
+        }
+      ]
+    },
+    {
+      "id": "lofi-chd-03",
+      "title": "Bbmaj7 - Am7 - Gm7 - Fmaj7",
+      "category": "chords",
+      "bpm": 82,
+      "key": "F",
+      "mode": "major",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Lo-Fi Wurlitzer Warm",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 58,
+          "vel": 88
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 62,
+          "vel": 88
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 65,
+          "vel": 88
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 69,
+          "vel": 88
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 86
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 86
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 64,
+          "vel": 86
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 67,
+          "vel": 86
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 86
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 58,
+          "vel": 86
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 62,
+          "vel": 86
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 65,
+          "vel": 86
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 88
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 88
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 88
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 64,
+          "vel": 88
+        }
+      ]
+    },
+    {
+      "id": "lofi-chd-04",
+      "title": "Dm9 - Gm9 (Two-Chord Drift)",
+      "category": "chords",
+      "bpm": 82,
+      "key": "F",
+      "mode": "major",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Lo-Fi Vinyl Pad",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 4,
+          "note": 50,
+          "vel": 84
+        },
+        {
+          "beat": 0,
+          "durBeats": 4,
+          "note": 53,
+          "vel": 84
+        },
+        {
+          "beat": 0,
+          "durBeats": 4,
+          "note": 57,
+          "vel": 84
+        },
+        {
+          "beat": 0,
+          "durBeats": 4,
+          "note": 60,
+          "vel": 84
+        },
+        {
+          "beat": 0,
+          "durBeats": 4,
+          "note": 64,
+          "vel": 84
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 55,
+          "vel": 84
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 58,
+          "vel": 84
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 62,
+          "vel": 84
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 65,
+          "vel": 84
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 69,
+          "vel": 84
+        }
+      ]
+    },
+    {
+      "id": "lofi-chd-05",
+      "title": "Fmaj9 - Bbmaj7 - Am7 - C13",
+      "category": "chords",
+      "bpm": 82,
+      "key": "F",
+      "mode": "major",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Lo-Fi Dusty Rhodes",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 86
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 86
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 86
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 64,
+          "vel": 86
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 67,
+          "vel": 86
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 58,
+          "vel": 86
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 62,
+          "vel": 86
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 65,
+          "vel": 86
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 69,
+          "vel": 86
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 84
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 84
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 64,
+          "vel": 84
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 67,
+          "vel": 84
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 48,
+          "vel": 86
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 52,
+          "vel": 86
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 58,
+          "vel": 86
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 69,
+          "vel": 86
+        }
+      ]
+    },
+    {
+      "id": "lofi-chd-06",
+      "title": "Am7 - Dm7 - Gm7 - C7",
+      "category": "chords",
+      "bpm": 82,
+      "key": "F",
+      "mode": "major",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Lo-Fi Jazz Hollow Guitar",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 86
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 86
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 64,
+          "vel": 86
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 67,
+          "vel": 86
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 50,
+          "vel": 86
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 86
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 86
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 86
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 86
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 58,
+          "vel": 86
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 62,
+          "vel": 86
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 65,
+          "vel": 86
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 48,
+          "vel": 86
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 52,
+          "vel": 86
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 86
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 58,
+          "vel": 86
+        }
+      ]
+    },
+    {
+      "id": "lofi-chd-07",
+      "title": "Fmaj7 - A7 - Dm7 - Bbmaj7",
+      "category": "chords",
+      "bpm": 82,
+      "key": "F",
+      "mode": "major",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Lo-Fi Tape Piano",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 86
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 86
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 86
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 64,
+          "vel": 86
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 86
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 61,
+          "vel": 86
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 64,
+          "vel": 86
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 67,
+          "vel": 86
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 50,
+          "vel": 86
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 86
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 86
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 86
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 58,
+          "vel": 86
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 62,
+          "vel": 86
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 65,
+          "vel": 86
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 69,
+          "vel": 86
+        }
+      ]
+    },
+    {
+      "id": "lofi-chd-08",
+      "title": "Rainy Cloud Voicings",
+      "category": "chords",
+      "bpm": 82,
+      "key": "F",
+      "mode": "major",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Lo-Fi Rain Cloud Pad",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 4,
+          "note": 53,
+          "vel": 82
+        },
+        {
+          "beat": 0,
+          "durBeats": 4,
+          "note": 57,
+          "vel": 82
+        },
+        {
+          "beat": 0,
+          "durBeats": 4,
+          "note": 60,
+          "vel": 82
+        },
+        {
+          "beat": 0,
+          "durBeats": 4,
+          "note": 64,
+          "vel": 82
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 55,
+          "vel": 82
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 58,
+          "vel": 82
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 62,
+          "vel": 82
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 65,
+          "vel": 82
+        }
+      ]
+    }
+  ]
+}

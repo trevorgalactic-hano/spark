@@ -1192,7 +1192,7 @@ function playDrum(name,t,vol){
   function osc(type,f0,f1,dur,peak){ var o=ctx.createOscillator(),g=ctx.createGain(); o.type=type; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(Math.max(1,f1),t+dur); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(peak*vol,t+0.002); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.connect(g); g.connect(RC().dest); o.onended=function(){ try{o.disconnect();}catch(e){} try{g.disconnect();}catch(e){} }; o.start(t); o.stop(t+dur+0.05); }
   function noise(dur,peak,ftype,freq){ var s=ctx.createBufferSource(); s.buffer=nb; var f=ctx.createBiquadFilter(); f.type=ftype; f.frequency.value=freq; var g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(peak*vol,t+0.001); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); s.connect(f); f.connect(g); g.connect(RC().dest); s.onended=function(){ try{s.disconnect();}catch(e){} try{f.disconnect();}catch(e){} try{g.disconnect();}catch(e){} }; s.start(t); s.stop(t+dur+0.05); }
   /* SPARK EXPANDED DRUM KITS v1.0.0: a drum track's own kit (tr.drumKit) wins for its playback / export; new library kits use the studio synthesizer. */
-  var kitNow=drumKit; try{ var sdk=window.sparkDrumKitsV1; if(sdk){ var tk=sdk.kitForDest(RC().dest, ctx); if(tk) kitNow=tk; var kt=DRUMKITS[kitNow]; if(kt&&kt.__sdk2&&sdk.play(kitNow,name,t,vol,ctx,RC().dest,NB)) return; } }catch(sdkE){}
+  var kitNow=drumKit; try{ var sdk=window.sparkDrumKitsV1; if(sdk){ var tk=sdk.kitForDest(RC().dest, ctx); if(tk) kitNow=tk; var kt=DRUMKITS[kitNow]; if(kt&&kt.__sdk2&&sdk.play(kitNow,name,t,vol,ctx,RC().dest,NB)) return; if(kt&&kt.__userSampleKit&&window.sparkKitLibraryV1&&window.sparkKitLibraryV1.playUserDrum(kitNow,name,t,vol,ctx,RC().dest)) return; } }catch(sdkE){}
   var rec=(DRUMKITS[kitNow]||DRUMKITS['Spark Kit'])[name]||DRUMKITS['Spark Kit'][name]; if(!rec) return; /* SPARK PRO v1.0.0: pad voices missing from a kit fall back to the Spark Kit recipe */
   for(var ci=0;ci<rec.length;ci++){ var cc=rec[ci]; if(cc[0]==='o') osc(cc[1],cc[2],cc[3],cc[4],cc[5]); else noise(cc[1],cc[2],cc[3],cc[4]); }
 }
@@ -2650,6 +2650,7 @@ if(window.galaSparkLab){
   window.galaSparkLab.getInst=function(n){ return INST[n]?JSON.parse(JSON.stringify(INST[n])):null; };
   window.galaSparkLab.instNames=function(){ return Object.keys(INST); };
   window.galaSparkLab.registerInst=function(name,def,meta){ if(!name||!def||!def.waves) return false; INST[name]={fam:def.fam||'spark-starter',waves:def.waves,a:def.a,d:def.d,s:def.s,r:def.r,fc:def.fc,vib:def.vib,license:meta&&meta.license}; var f=INST[name].fam; FAM_INST[f]=Object.keys(INST).filter(function(k){ return INST[k].fam===f; }); var keep=playVoiceSel.value; fillPlayVoices(); if(keep) playVoiceSel.value=keep; try{ buildBank(); }catch(e){} return true; };
+  window.galaSparkLab.unregisterInst=function(name){ if(!name||!INST[name]) return false; var f=INST[name].fam; delete INST[name]; if(FAM_INST[f]) FAM_INST[f]=Object.keys(INST).filter(function(k){ return INST[k].fam===f; }); var keep=playVoiceSel.value; fillPlayVoices(); if(keep&&INST[keep]) playVoiceSel.value=keep; try{ buildBank(); }catch(e){} return true; };
 }
 
 /* ============ STEP 16.5 — PAUSE THE SONG · WORK ON IT LAYER BY LAYER ·
@@ -23050,5 +23051,7 @@ html body #sp2RegionBar:not([hidden]), html body.sd-on #sp2RegionBar:not([hidden
 <script src="/spark-play-track-sync-v1.js?v=1"></script>
 <!-- SPARK FILE MENU v1.0.0 · Dec 26, 2026 · HB-112 · 📁 File ▾ menu in the Arranger toolbar (left of ⊞ Windows): New Song, My Songs (Open…), Save Song, Save a Copy (Duplicate), Import Audio / MIDI…, Export Song (.WAV) --><script src="/spark-file-menu-v1.js?v=1"></script>
 <script src="/spark-stability-perf-v1.js?v=1"></script>
+<!-- SPARK SOUND KIT LIBRARY v1.0.0 · Dec 30, 2026 --><script src="/kits/kit-loader.js?v=1"></script>
+<script src="/spark-kit-library-v1.js?v=1"></script>
 </body>
 </html>

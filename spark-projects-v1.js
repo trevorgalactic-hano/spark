@@ -670,6 +670,7 @@
     /* HB-116: a loaded or new song always starts with Section Select OFF and no Section Select banner. */
     try { if (window.sparkSectionSelectV1 && typeof window.sparkSectionSelectV1.setActive === 'function') window.sparkSectionSelectV1.setActive(false); } catch (e) {}
     updateTopBarLabels();
+    try { window.dispatchEvent(new CustomEvent('spark:project-loaded', { detail: { snap: snap } })); } catch (e) {}
   }
 
   /* ==================== SAVE & MIGRATION ==================== */

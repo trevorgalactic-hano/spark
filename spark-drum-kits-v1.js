@@ -530,6 +530,7 @@
   register();
 
   function categoryOf(name) {
+    var L = lab(); if (L && L.drumKits && L.drumKits[name] && L.drumKits[name].__cat) return L.drumKits[name].__cat;
     if (K[name]) return K[name].cat;
     if (LEGACY_CAT[name]) return LEGACY_CAT[name];
     return 'spark';
@@ -706,7 +707,16 @@
     }
     vol = vol == null ? 1 : vol;
     var busIn = buildBus(ctx, table, dest || ctx.destination);
-    for (var i = 0; i < rec.length; i++) { try { renderLayer(ctx, rec[i], t, vol, busIn, nb); } catch (e) { if (window.console) console.warn('drum kit layer', kitName, piece, e); } }
+    /* Hi-hat chokeGroup: closed hat cleanly chokes any ringing open hat on this AudioContext */
+    if (!play._ohat) play._ohat = new WeakMap();
+    var targetIn = busIn;
+    if (piece === 'hat') {
+      var prevG = play._ohat.get(ctx);
+      if (prevG) { try { prevG.gain.cancelScheduledValues(t); prevG.gain.setValueAtTime(Math.max(0.0001, prevG.gain.value), t); prevG.gain.exponentialRampToValueAtTime(0.0001, t + 0.012); } catch (_ce) {} }
+    } else if (piece === 'ohat') {
+      var hg = ctx.createGain(); hg.gain.setValueAtTime(1, t); hg.connect(busIn); play._ohat.set(ctx, hg); targetIn = hg;
+    }
+    for (var i = 0; i < rec.length; i++) { try { renderLayer(ctx, rec[i], t, vol, targetIn, nb); } catch (e) { if (window.console) console.warn('drum kit layer', kitName, piece, e); } }
     if (table.__vinyl) { try { renderLayer(ctx, N(0.05, 0.025 * vol, 'bandpass', 3000, { q: 0.5 }), t, 1, busIn, nb); } catch (e2) {} }
     stats.played++; stats.byKit[kitName] = (stats.byKit[kitName] || 0) + 1;
     return true;

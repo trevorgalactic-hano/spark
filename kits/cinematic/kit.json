@@ -1,0 +1,7400 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "cinematic",
+  "version": "1.0.0",
+  "release": 1,
+  "releaseName": "Release 1 — Essentials & Galactic",
+  "title": "Cinematic",
+  "name": "Cinematic",
+  "category": "Cinematic & Film",
+  "description": "Orchestral strings, heroic horns, cathedral choir, felt piano, trailer impacts, 5 cinematic percussion kits, and 28 film-score MIDI clips.",
+  "defaultKey": "Dm",
+  "defaultTempo": 96,
+  "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+  "sounds": [
+    {
+      "id": "cin-epic-strings",
+      "name": "Cinematic Epic Strings",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "strings",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.28,
+        "release": 0.95
+      },
+      "recipe": {
+        "fam": "strings",
+        "waves": [
+          [
+            "sawtooth",
+            -10,
+            0.42
+          ],
+          [
+            "sawtooth",
+            10,
+            0.42
+          ],
+          [
+            "triangle",
+            -1200,
+            0.3
+          ]
+        ],
+        "a": 0.28,
+        "d": 0.5,
+        "s": 0.82,
+        "r": 0.95,
+        "fc": 2200,
+        "vib": 0.16
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-spiccato-strings",
+      "name": "Cinematic Spiccato Strings",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "strings",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.012,
+        "release": 0.2
+      },
+      "recipe": {
+        "fam": "strings",
+        "waves": [
+          [
+            "sawtooth",
+            -6,
+            0.48
+          ],
+          [
+            "sawtooth",
+            6,
+            0.48
+          ]
+        ],
+        "a": 0.012,
+        "d": 0.18,
+        "s": 0.16,
+        "r": 0.2,
+        "fc": 2900,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-solo-cello",
+      "name": "Cinematic Solo Cello",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "strings",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.14,
+        "release": 0.52
+      },
+      "recipe": {
+        "fam": "strings",
+        "waves": [
+          [
+            "sawtooth",
+            0,
+            0.52
+          ],
+          [
+            "triangle",
+            -1200,
+            0.34
+          ]
+        ],
+        "a": 0.14,
+        "d": 0.36,
+        "s": 0.78,
+        "r": 0.52,
+        "fc": 1480,
+        "vib": 0.24
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-french-horns",
+      "name": "Cinematic French Horn Section",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "winds",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.09,
+        "release": 0.58
+      },
+      "recipe": {
+        "fam": "winds",
+        "waves": [
+          [
+            "sawtooth",
+            -7,
+            0.46
+          ],
+          [
+            "triangle",
+            7,
+            0.48
+          ],
+          [
+            "sine",
+            -1200,
+            0.28
+          ]
+        ],
+        "a": 0.09,
+        "d": 0.35,
+        "s": 0.76,
+        "r": 0.58,
+        "fc": 1650,
+        "vib": 0.1
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-low-brass-braam",
+      "name": "Cinematic Low Brass Braam",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "winds",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.06,
+        "release": 0.75
+      },
+      "recipe": {
+        "fam": "winds",
+        "waves": [
+          [
+            "sawtooth",
+            -9,
+            0.55
+          ],
+          [
+            "square",
+            -1200,
+            0.38
+          ],
+          [
+            "sawtooth",
+            9,
+            0.48
+          ]
+        ],
+        "a": 0.06,
+        "d": 0.55,
+        "s": 0.74,
+        "r": 0.75,
+        "fc": 1180,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-woodwind-ens",
+      "name": "Cinematic Woodwind Ensemble",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "winds",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.08,
+        "release": 0.42
+      },
+      "recipe": {
+        "fam": "winds",
+        "waves": [
+          [
+            "triangle",
+            -5,
+            0.5
+          ],
+          [
+            "sine",
+            5,
+            0.5
+          ],
+          [
+            "sine",
+            1200,
+            0.2
+          ]
+        ],
+        "a": 0.08,
+        "d": 0.3,
+        "s": 0.74,
+        "r": 0.42,
+        "fc": 2100,
+        "vib": 0.18
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-felt-piano",
+      "name": "Cinematic Felt Grand Piano",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "keys",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.014,
+        "release": 0.85
+      },
+      "recipe": {
+        "fam": "keys",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.68
+          ],
+          [
+            "triangle",
+            3,
+            0.36
+          ]
+        ],
+        "a": 0.014,
+        "d": 0.68,
+        "s": 0.24,
+        "r": 0.85,
+        "fc": 1420,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-celesta-shimmer",
+      "name": "Cinematic Celesta Shimmer",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bells",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.004,
+        "release": 0.88
+      },
+      "recipe": {
+        "fam": "bells",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.66
+          ],
+          [
+            "sine",
+            1200,
+            0.36
+          ],
+          [
+            "triangle",
+            2400,
+            0.18
+          ]
+        ],
+        "a": 0.004,
+        "d": 0.65,
+        "s": 0.12,
+        "r": 0.88,
+        "fc": 4400,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-orch-harp",
+      "name": "Cinematic Orchestral Harp",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "guitar",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.005,
+        "release": 0.72
+      },
+      "recipe": {
+        "fam": "guitar",
+        "waves": [
+          [
+            "triangle",
+            0,
+            0.72
+          ],
+          [
+            "sine",
+            1200,
+            0.28
+          ]
+        ],
+        "a": 0.005,
+        "d": 0.58,
+        "s": 0.12,
+        "r": 0.72,
+        "fc": 3200,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-sub-impact",
+      "name": "Cinematic Sub Impact Bass",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bass",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.008,
+        "release": 0.78
+      },
+      "recipe": {
+        "fam": "bass",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.92
+          ],
+          [
+            "triangle",
+            -1200,
+            0.32
+          ]
+        ],
+        "a": 0.008,
+        "d": 0.62,
+        "s": 0.64,
+        "r": 0.78,
+        "fc": 260,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-pulse-bass",
+      "name": "Cinematic Pulse Bass",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bass",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.006,
+        "release": 0.22
+      },
+      "recipe": {
+        "fam": "bass",
+        "waves": [
+          [
+            "sawtooth",
+            0,
+            0.55
+          ],
+          [
+            "sine",
+            -1200,
+            0.48
+          ]
+        ],
+        "a": 0.006,
+        "d": 0.22,
+        "s": 0.52,
+        "r": 0.22,
+        "fc": 920,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-cathedral-choir",
+      "name": "Cinematic Cathedral Choir",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.38,
+        "release": 1.15
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "sine",
+            -7,
+            0.48
+          ],
+          [
+            "triangle",
+            7,
+            0.46
+          ],
+          [
+            "sine",
+            1200,
+            0.22
+          ]
+        ],
+        "a": 0.38,
+        "d": 0.6,
+        "s": 0.84,
+        "r": 1.15,
+        "fc": 1520,
+        "vib": 0.2
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-tension-drone",
+      "name": "Cinematic Tension Drone",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.5,
+        "release": 1.25
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "sawtooth",
+            -14,
+            0.38
+          ],
+          [
+            "triangle",
+            14,
+            0.42
+          ],
+          [
+            "sine",
+            -1200,
+            0.4
+          ]
+        ],
+        "a": 0.5,
+        "d": 0.7,
+        "s": 0.85,
+        "r": 1.25,
+        "fc": 840,
+        "vib": 0.12
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-horizon-pad",
+      "name": "Cinematic Horizon Pad",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.45,
+        "release": 1.18
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "triangle",
+            -8,
+            0.48
+          ],
+          [
+            "sine",
+            8,
+            0.48
+          ],
+          [
+            "sine",
+            1200,
+            0.24
+          ]
+        ],
+        "a": 0.45,
+        "d": 0.65,
+        "s": 0.84,
+        "r": 1.18,
+        "fc": 1380,
+        "vib": 0.16
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-heroic-lead",
+      "name": "Cinematic Heroic Lead",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.04,
+        "release": 0.45
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "sawtooth",
+            -5,
+            0.48
+          ],
+          [
+            "triangle",
+            5,
+            0.46
+          ]
+        ],
+        "a": 0.04,
+        "d": 0.3,
+        "s": 0.78,
+        "r": 0.45,
+        "fc": 2800,
+        "vib": 0.2
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-epic-taiko-kick",
+      "name": "Cinematic: Epic Taiko — kick",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-epic-taiko",
+      "drumKitName": "Cinematic: Epic Taiko",
+      "pad": "kick",
+      "note": 36,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 115,
+          "f1": 38,
+          "d": 0.46,
+          "p": 0.94
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 84,
+          "f1": 42,
+          "d": 0.24,
+          "p": 0.42
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-epic-taiko-snare",
+      "name": "Cinematic: Epic Taiko — snare",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-epic-taiko",
+      "drumKitName": "Cinematic: Epic Taiko",
+      "pad": "snare",
+      "note": 38,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 220,
+          "f1": 125,
+          "d": 0.12,
+          "p": 0.55
+        },
+        {
+          "k": "n",
+          "d": 0.18,
+          "p": 0.65,
+          "f": "bandpass",
+          "ff": 2400,
+          "q": 1.2
+        },
+        {
+          "k": "n",
+          "d": 0.09,
+          "p": 0.35,
+          "f": "highpass",
+          "ff": 4800
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-epic-taiko-clap",
+      "name": "Cinematic: Epic Taiko — clap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-epic-taiko",
+      "drumKitName": "Cinematic: Epic Taiko",
+      "pad": "clap",
+      "note": 39,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.025,
+          "p": 0.55,
+          "f": "bandpass",
+          "ff": 1600,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.028,
+          "p": 0.5,
+          "f": "bandpass",
+          "ff": 1750,
+          "delay": 0.011,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.14,
+          "p": 0.45,
+          "f": "bandpass",
+          "ff": 1500,
+          "delay": 0.022,
+          "q": 1.1
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-epic-taiko-hat",
+      "name": "Cinematic: Epic Taiko — hat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-epic-taiko",
+      "drumKitName": "Cinematic: Epic Taiko",
+      "pad": "hat",
+      "note": 42,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.055,
+          "p": 0.32,
+          "ff": 7800
+        },
+        {
+          "k": "n",
+          "d": 0.048,
+          "p": 0.34,
+          "f": "highpass",
+          "ff": 8200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-epic-taiko-ohat",
+      "name": "Cinematic: Epic Taiko — ohat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-epic-taiko",
+      "drumKitName": "Cinematic: Epic Taiko",
+      "pad": "ohat",
+      "note": 46,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.34,
+          "p": 0.34,
+          "ff": 7400
+        },
+        {
+          "k": "n",
+          "d": 0.32,
+          "p": 0.32,
+          "f": "highpass",
+          "ff": 7600
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-epic-taiko-tom",
+      "name": "Cinematic: Epic Taiko — tom",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-epic-taiko",
+      "drumKitName": "Cinematic: Epic Taiko",
+      "pad": "tom",
+      "note": 45,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 160,
+          "f1": 74,
+          "d": 0.44,
+          "p": 0.86
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 118,
+          "f1": 62,
+          "d": 0.22,
+          "p": 0.36
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-epic-taiko-crash",
+      "name": "Cinematic: Epic Taiko — crash",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-epic-taiko",
+      "drumKitName": "Cinematic: Epic Taiko",
+      "pad": "crash",
+      "note": 49,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 410,
+          "d": 0.85,
+          "p": 0.32,
+          "ff": 5800
+        },
+        {
+          "k": "n",
+          "d": 0.9,
+          "p": 0.38,
+          "f": "highpass",
+          "ff": 5200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-epic-taiko-ride",
+      "name": "Cinematic: Epic Taiko — ride",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-epic-taiko",
+      "drumKitName": "Cinematic: Epic Taiko",
+      "pad": "ride",
+      "note": 51,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 520,
+          "d": 0.55,
+          "p": 0.28,
+          "ff": 6800
+        },
+        {
+          "k": "n",
+          "d": 0.45,
+          "p": 0.2,
+          "f": "bandpass",
+          "ff": 7800,
+          "q": 2.2
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-epic-taiko-rim",
+      "name": "Cinematic: Epic Taiko — rim",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-epic-taiko",
+      "drumKitName": "Cinematic: Epic Taiko",
+      "pad": "rim",
+      "note": 37,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 840,
+          "f1": 420,
+          "d": 0.032,
+          "p": 0.58
+        },
+        {
+          "k": "n",
+          "d": 0.024,
+          "p": 0.35,
+          "f": "bandpass",
+          "ff": 3200,
+          "q": 2.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-epic-taiko-shaker",
+      "name": "Cinematic: Epic Taiko — shaker",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-epic-taiko",
+      "drumKitName": "Cinematic: Epic Taiko",
+      "pad": "shaker",
+      "note": 70,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.075,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 6500,
+          "q": 2,
+          "att": 0.012
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-epic-taiko-cowbell",
+      "name": "Cinematic: Epic Taiko — cowbell",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-epic-taiko",
+      "drumKitName": "Cinematic: Epic Taiko",
+      "pad": "cowbell",
+      "note": 56,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 540,
+          "f1": 540,
+          "d": 0.16,
+          "p": 0.32,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        },
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 800,
+          "f1": 800,
+          "d": 0.14,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-epic-taiko-conga",
+      "name": "Cinematic: Epic Taiko — conga",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-epic-taiko",
+      "drumKitName": "Cinematic: Epic Taiko",
+      "pad": "conga",
+      "note": 63,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 310,
+          "f1": 195,
+          "d": 0.18,
+          "p": 0.65
+        },
+        {
+          "k": "n",
+          "d": 0.02,
+          "p": 0.22,
+          "f": "bandpass",
+          "ff": 1400,
+          "q": 1.8
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-epic-taiko-timpani",
+      "name": "Cinematic: Epic Taiko — timpani",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-epic-taiko",
+      "drumKitName": "Cinematic: Epic Taiko",
+      "pad": "timpani",
+      "note": 41,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 128,
+          "f1": 78,
+          "d": 0.72,
+          "p": 0.88
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 192,
+          "f1": 118,
+          "d": 0.4,
+          "p": 0.28
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-epic-taiko-sub808",
+      "name": "Cinematic: Epic Taiko — sub808",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-epic-taiko",
+      "drumKitName": "Cinematic: Epic Taiko",
+      "pad": "sub808",
+      "note": 35,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 110,
+          "f1": 36,
+          "d": 0.72,
+          "p": 0.85
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 74,
+          "f1": 36,
+          "d": 0.35,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-epic-taiko-zap",
+      "name": "Cinematic: Epic Taiko — zap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-epic-taiko",
+      "drumKitName": "Cinematic: Epic Taiko",
+      "pad": "zap",
+      "note": 81,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sawtooth",
+          "f0": 1600,
+          "f1": 110,
+          "d": 0.14,
+          "p": 0.42,
+          "f": "lowpass",
+          "ff": 3400
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-hybrid-trailer-kick",
+      "name": "Cinematic: Hybrid Trailer — kick",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-hybrid-trailer",
+      "drumKitName": "Cinematic: Hybrid Trailer",
+      "pad": "kick",
+      "note": 36,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 140,
+          "f1": 32,
+          "d": 0.52,
+          "p": 0.95
+        },
+        {
+          "k": "n",
+          "d": 0.025,
+          "p": 0.32,
+          "f": "bandpass",
+          "ff": 1800,
+          "q": 1.2
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-hybrid-trailer-snare",
+      "name": "Cinematic: Hybrid Trailer — snare",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-hybrid-trailer",
+      "drumKitName": "Cinematic: Hybrid Trailer",
+      "pad": "snare",
+      "note": 38,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 200,
+          "f1": 105,
+          "d": 0.18,
+          "p": 0.65
+        },
+        {
+          "k": "n",
+          "d": 0.32,
+          "p": 0.8,
+          "f": "bandpass",
+          "ff": 2100,
+          "q": 0.9
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-hybrid-trailer-clap",
+      "name": "Cinematic: Hybrid Trailer — clap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-hybrid-trailer",
+      "drumKitName": "Cinematic: Hybrid Trailer",
+      "pad": "clap",
+      "note": 39,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.025,
+          "p": 0.55,
+          "f": "bandpass",
+          "ff": 1600,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.028,
+          "p": 0.5,
+          "f": "bandpass",
+          "ff": 1750,
+          "delay": 0.011,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.14,
+          "p": 0.45,
+          "f": "bandpass",
+          "ff": 1500,
+          "delay": 0.022,
+          "q": 1.1
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-hybrid-trailer-hat",
+      "name": "Cinematic: Hybrid Trailer — hat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-hybrid-trailer",
+      "drumKitName": "Cinematic: Hybrid Trailer",
+      "pad": "hat",
+      "note": 42,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.055,
+          "p": 0.32,
+          "ff": 7800
+        },
+        {
+          "k": "n",
+          "d": 0.048,
+          "p": 0.34,
+          "f": "highpass",
+          "ff": 8200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-hybrid-trailer-ohat",
+      "name": "Cinematic: Hybrid Trailer — ohat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-hybrid-trailer",
+      "drumKitName": "Cinematic: Hybrid Trailer",
+      "pad": "ohat",
+      "note": 46,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.34,
+          "p": 0.34,
+          "ff": 7400
+        },
+        {
+          "k": "n",
+          "d": 0.32,
+          "p": 0.32,
+          "f": "highpass",
+          "ff": 7600
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-hybrid-trailer-tom",
+      "name": "Cinematic: Hybrid Trailer — tom",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-hybrid-trailer",
+      "drumKitName": "Cinematic: Hybrid Trailer",
+      "pad": "tom",
+      "note": 45,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 195,
+          "f1": 92,
+          "d": 0.28,
+          "p": 0.72
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 145,
+          "f1": 78,
+          "d": 0.14,
+          "p": 0.25
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-hybrid-trailer-crash",
+      "name": "Cinematic: Hybrid Trailer — crash",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-hybrid-trailer",
+      "drumKitName": "Cinematic: Hybrid Trailer",
+      "pad": "crash",
+      "note": 49,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 410,
+          "d": 0.85,
+          "p": 0.32,
+          "ff": 5800
+        },
+        {
+          "k": "n",
+          "d": 0.9,
+          "p": 0.38,
+          "f": "highpass",
+          "ff": 5200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-hybrid-trailer-ride",
+      "name": "Cinematic: Hybrid Trailer — ride",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-hybrid-trailer",
+      "drumKitName": "Cinematic: Hybrid Trailer",
+      "pad": "ride",
+      "note": 51,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 520,
+          "d": 0.55,
+          "p": 0.28,
+          "ff": 6800
+        },
+        {
+          "k": "n",
+          "d": 0.45,
+          "p": 0.2,
+          "f": "bandpass",
+          "ff": 7800,
+          "q": 2.2
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-hybrid-trailer-rim",
+      "name": "Cinematic: Hybrid Trailer — rim",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-hybrid-trailer",
+      "drumKitName": "Cinematic: Hybrid Trailer",
+      "pad": "rim",
+      "note": 37,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 840,
+          "f1": 420,
+          "d": 0.032,
+          "p": 0.58
+        },
+        {
+          "k": "n",
+          "d": 0.024,
+          "p": 0.35,
+          "f": "bandpass",
+          "ff": 3200,
+          "q": 2.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-hybrid-trailer-shaker",
+      "name": "Cinematic: Hybrid Trailer — shaker",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-hybrid-trailer",
+      "drumKitName": "Cinematic: Hybrid Trailer",
+      "pad": "shaker",
+      "note": 70,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.075,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 6500,
+          "q": 2,
+          "att": 0.012
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-hybrid-trailer-cowbell",
+      "name": "Cinematic: Hybrid Trailer — cowbell",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-hybrid-trailer",
+      "drumKitName": "Cinematic: Hybrid Trailer",
+      "pad": "cowbell",
+      "note": 56,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 540,
+          "f1": 540,
+          "d": 0.16,
+          "p": 0.32,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        },
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 800,
+          "f1": 800,
+          "d": 0.14,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-hybrid-trailer-conga",
+      "name": "Cinematic: Hybrid Trailer — conga",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-hybrid-trailer",
+      "drumKitName": "Cinematic: Hybrid Trailer",
+      "pad": "conga",
+      "note": 63,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 310,
+          "f1": 195,
+          "d": 0.18,
+          "p": 0.65
+        },
+        {
+          "k": "n",
+          "d": 0.02,
+          "p": 0.22,
+          "f": "bandpass",
+          "ff": 1400,
+          "q": 1.8
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-hybrid-trailer-timpani",
+      "name": "Cinematic: Hybrid Trailer — timpani",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-hybrid-trailer",
+      "drumKitName": "Cinematic: Hybrid Trailer",
+      "pad": "timpani",
+      "note": 41,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 135,
+          "f1": 88,
+          "d": 0.58,
+          "p": 0.75
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 202,
+          "f1": 132,
+          "d": 0.32,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-hybrid-trailer-sub808",
+      "name": "Cinematic: Hybrid Trailer — sub808",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-hybrid-trailer",
+      "drumKitName": "Cinematic: Hybrid Trailer",
+      "pad": "sub808",
+      "note": 35,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 92,
+          "f1": 28,
+          "d": 1.1,
+          "p": 0.92
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-hybrid-trailer-zap",
+      "name": "Cinematic: Hybrid Trailer — zap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-hybrid-trailer",
+      "drumKitName": "Cinematic: Hybrid Trailer",
+      "pad": "zap",
+      "note": 81,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sawtooth",
+          "f0": 1600,
+          "f1": 110,
+          "d": 0.14,
+          "p": 0.42,
+          "f": "lowpass",
+          "ff": 3400
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-concert-orch-kick",
+      "name": "Cinematic: Concert Orchestra — kick",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-concert-orch",
+      "drumKitName": "Cinematic: Concert Orchestra",
+      "pad": "kick",
+      "note": 36,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 92,
+          "f1": 40,
+          "d": 0.52,
+          "p": 0.86
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-concert-orch-snare",
+      "name": "Cinematic: Concert Orchestra — snare",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-concert-orch",
+      "drumKitName": "Cinematic: Concert Orchestra",
+      "pad": "snare",
+      "note": 38,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 230,
+          "f1": 145,
+          "d": 0.11,
+          "p": 0.48
+        },
+        {
+          "k": "n",
+          "d": 0.16,
+          "p": 0.62,
+          "f": "highpass",
+          "ff": 2600
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-concert-orch-clap",
+      "name": "Cinematic: Concert Orchestra — clap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-concert-orch",
+      "drumKitName": "Cinematic: Concert Orchestra",
+      "pad": "clap",
+      "note": 39,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.025,
+          "p": 0.55,
+          "f": "bandpass",
+          "ff": 1600,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.028,
+          "p": 0.5,
+          "f": "bandpass",
+          "ff": 1750,
+          "delay": 0.011,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.14,
+          "p": 0.45,
+          "f": "bandpass",
+          "ff": 1500,
+          "delay": 0.022,
+          "q": 1.1
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-concert-orch-hat",
+      "name": "Cinematic: Concert Orchestra — hat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-concert-orch",
+      "drumKitName": "Cinematic: Concert Orchestra",
+      "pad": "hat",
+      "note": 42,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.055,
+          "p": 0.32,
+          "ff": 7800
+        },
+        {
+          "k": "n",
+          "d": 0.048,
+          "p": 0.34,
+          "f": "highpass",
+          "ff": 8200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-concert-orch-ohat",
+      "name": "Cinematic: Concert Orchestra — ohat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-concert-orch",
+      "drumKitName": "Cinematic: Concert Orchestra",
+      "pad": "ohat",
+      "note": 46,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.34,
+          "p": 0.34,
+          "ff": 7400
+        },
+        {
+          "k": "n",
+          "d": 0.32,
+          "p": 0.32,
+          "f": "highpass",
+          "ff": 7600
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-concert-orch-tom",
+      "name": "Cinematic: Concert Orchestra — tom",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-concert-orch",
+      "drumKitName": "Cinematic: Concert Orchestra",
+      "pad": "tom",
+      "note": 45,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 195,
+          "f1": 92,
+          "d": 0.28,
+          "p": 0.72
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 145,
+          "f1": 78,
+          "d": 0.14,
+          "p": 0.25
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-concert-orch-crash",
+      "name": "Cinematic: Concert Orchestra — crash",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-concert-orch",
+      "drumKitName": "Cinematic: Concert Orchestra",
+      "pad": "crash",
+      "note": 49,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 390,
+          "d": 1.2,
+          "p": 0.36,
+          "ff": 5400
+        },
+        {
+          "k": "n",
+          "d": 1.25,
+          "p": 0.42,
+          "f": "highpass",
+          "ff": 4800
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-concert-orch-ride",
+      "name": "Cinematic: Concert Orchestra — ride",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-concert-orch",
+      "drumKitName": "Cinematic: Concert Orchestra",
+      "pad": "ride",
+      "note": 51,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 520,
+          "d": 0.55,
+          "p": 0.28,
+          "ff": 6800
+        },
+        {
+          "k": "n",
+          "d": 0.45,
+          "p": 0.2,
+          "f": "bandpass",
+          "ff": 7800,
+          "q": 2.2
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-concert-orch-rim",
+      "name": "Cinematic: Concert Orchestra — rim",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-concert-orch",
+      "drumKitName": "Cinematic: Concert Orchestra",
+      "pad": "rim",
+      "note": 37,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 840,
+          "f1": 420,
+          "d": 0.032,
+          "p": 0.58
+        },
+        {
+          "k": "n",
+          "d": 0.024,
+          "p": 0.35,
+          "f": "bandpass",
+          "ff": 3200,
+          "q": 2.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-concert-orch-shaker",
+      "name": "Cinematic: Concert Orchestra — shaker",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-concert-orch",
+      "drumKitName": "Cinematic: Concert Orchestra",
+      "pad": "shaker",
+      "note": 70,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.075,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 6500,
+          "q": 2,
+          "att": 0.012
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-concert-orch-cowbell",
+      "name": "Cinematic: Concert Orchestra — cowbell",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-concert-orch",
+      "drumKitName": "Cinematic: Concert Orchestra",
+      "pad": "cowbell",
+      "note": 56,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 540,
+          "f1": 540,
+          "d": 0.16,
+          "p": 0.32,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        },
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 800,
+          "f1": 800,
+          "d": 0.14,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-concert-orch-conga",
+      "name": "Cinematic: Concert Orchestra — conga",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-concert-orch",
+      "drumKitName": "Cinematic: Concert Orchestra",
+      "pad": "conga",
+      "note": 63,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 310,
+          "f1": 195,
+          "d": 0.18,
+          "p": 0.65
+        },
+        {
+          "k": "n",
+          "d": 0.02,
+          "p": 0.22,
+          "f": "bandpass",
+          "ff": 1400,
+          "q": 1.8
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-concert-orch-timpani",
+      "name": "Cinematic: Concert Orchestra — timpani",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-concert-orch",
+      "drumKitName": "Cinematic: Concert Orchestra",
+      "pad": "timpani",
+      "note": 41,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 135,
+          "f1": 88,
+          "d": 0.58,
+          "p": 0.75
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 202,
+          "f1": 132,
+          "d": 0.32,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-concert-orch-sub808",
+      "name": "Cinematic: Concert Orchestra — sub808",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-concert-orch",
+      "drumKitName": "Cinematic: Concert Orchestra",
+      "pad": "sub808",
+      "note": 35,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 110,
+          "f1": 36,
+          "d": 0.72,
+          "p": 0.85
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 74,
+          "f1": 36,
+          "d": 0.35,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-concert-orch-zap",
+      "name": "Cinematic: Concert Orchestra — zap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-concert-orch",
+      "drumKitName": "Cinematic: Concert Orchestra",
+      "pad": "zap",
+      "note": 81,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sawtooth",
+          "f0": 1600,
+          "f1": 110,
+          "d": 0.14,
+          "p": 0.42,
+          "f": "lowpass",
+          "ff": 3400
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-tension-pulse-kick",
+      "name": "Cinematic: Tension Pulse — kick",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-tension-pulse",
+      "drumKitName": "Cinematic: Tension Pulse",
+      "pad": "kick",
+      "note": 36,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 155,
+          "f1": 42,
+          "d": 0.26,
+          "p": 0.85
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 95,
+          "f1": 38,
+          "d": 0.12,
+          "p": 0.35
+        },
+        {
+          "k": "n",
+          "d": 0.015,
+          "p": 0.22,
+          "f": "highpass",
+          "ff": 1800
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-tension-pulse-snare",
+      "name": "Cinematic: Tension Pulse — snare",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-tension-pulse",
+      "drumKitName": "Cinematic: Tension Pulse",
+      "pad": "snare",
+      "note": 38,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 220,
+          "f1": 125,
+          "d": 0.12,
+          "p": 0.55
+        },
+        {
+          "k": "n",
+          "d": 0.18,
+          "p": 0.65,
+          "f": "bandpass",
+          "ff": 2400,
+          "q": 1.2
+        },
+        {
+          "k": "n",
+          "d": 0.09,
+          "p": 0.35,
+          "f": "highpass",
+          "ff": 4800
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-tension-pulse-clap",
+      "name": "Cinematic: Tension Pulse — clap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-tension-pulse",
+      "drumKitName": "Cinematic: Tension Pulse",
+      "pad": "clap",
+      "note": 39,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.025,
+          "p": 0.55,
+          "f": "bandpass",
+          "ff": 1600,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.028,
+          "p": 0.5,
+          "f": "bandpass",
+          "ff": 1750,
+          "delay": 0.011,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.14,
+          "p": 0.45,
+          "f": "bandpass",
+          "ff": 1500,
+          "delay": 0.022,
+          "q": 1.1
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-tension-pulse-hat",
+      "name": "Cinematic: Tension Pulse — hat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-tension-pulse",
+      "drumKitName": "Cinematic: Tension Pulse",
+      "pad": "hat",
+      "note": 42,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.055,
+          "p": 0.32,
+          "ff": 7800
+        },
+        {
+          "k": "n",
+          "d": 0.048,
+          "p": 0.34,
+          "f": "highpass",
+          "ff": 8200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-tension-pulse-ohat",
+      "name": "Cinematic: Tension Pulse — ohat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-tension-pulse",
+      "drumKitName": "Cinematic: Tension Pulse",
+      "pad": "ohat",
+      "note": 46,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.34,
+          "p": 0.34,
+          "ff": 7400
+        },
+        {
+          "k": "n",
+          "d": 0.32,
+          "p": 0.32,
+          "f": "highpass",
+          "ff": 7600
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-tension-pulse-tom",
+      "name": "Cinematic: Tension Pulse — tom",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-tension-pulse",
+      "drumKitName": "Cinematic: Tension Pulse",
+      "pad": "tom",
+      "note": 45,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 195,
+          "f1": 92,
+          "d": 0.28,
+          "p": 0.72
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 145,
+          "f1": 78,
+          "d": 0.14,
+          "p": 0.25
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-tension-pulse-crash",
+      "name": "Cinematic: Tension Pulse — crash",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-tension-pulse",
+      "drumKitName": "Cinematic: Tension Pulse",
+      "pad": "crash",
+      "note": 49,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 410,
+          "d": 0.85,
+          "p": 0.32,
+          "ff": 5800
+        },
+        {
+          "k": "n",
+          "d": 0.9,
+          "p": 0.38,
+          "f": "highpass",
+          "ff": 5200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-tension-pulse-ride",
+      "name": "Cinematic: Tension Pulse — ride",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-tension-pulse",
+      "drumKitName": "Cinematic: Tension Pulse",
+      "pad": "ride",
+      "note": 51,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 520,
+          "d": 0.55,
+          "p": 0.28,
+          "ff": 6800
+        },
+        {
+          "k": "n",
+          "d": 0.45,
+          "p": 0.2,
+          "f": "bandpass",
+          "ff": 7800,
+          "q": 2.2
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-tension-pulse-rim",
+      "name": "Cinematic: Tension Pulse — rim",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-tension-pulse",
+      "drumKitName": "Cinematic: Tension Pulse",
+      "pad": "rim",
+      "note": 37,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 920,
+          "f1": 440,
+          "d": 0.03,
+          "p": 0.64
+        },
+        {
+          "k": "n",
+          "d": 0.02,
+          "p": 0.38,
+          "f": "bandpass",
+          "ff": 3600,
+          "q": 2.6
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-tension-pulse-shaker",
+      "name": "Cinematic: Tension Pulse — shaker",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-tension-pulse",
+      "drumKitName": "Cinematic: Tension Pulse",
+      "pad": "shaker",
+      "note": 70,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.065,
+          "p": 0.32,
+          "f": "bandpass",
+          "ff": 6200,
+          "q": 2.2
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-tension-pulse-cowbell",
+      "name": "Cinematic: Tension Pulse — cowbell",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-tension-pulse",
+      "drumKitName": "Cinematic: Tension Pulse",
+      "pad": "cowbell",
+      "note": 56,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 540,
+          "f1": 540,
+          "d": 0.16,
+          "p": 0.32,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        },
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 800,
+          "f1": 800,
+          "d": 0.14,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-tension-pulse-conga",
+      "name": "Cinematic: Tension Pulse — conga",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-tension-pulse",
+      "drumKitName": "Cinematic: Tension Pulse",
+      "pad": "conga",
+      "note": 63,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 310,
+          "f1": 195,
+          "d": 0.18,
+          "p": 0.65
+        },
+        {
+          "k": "n",
+          "d": 0.02,
+          "p": 0.22,
+          "f": "bandpass",
+          "ff": 1400,
+          "q": 1.8
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-tension-pulse-timpani",
+      "name": "Cinematic: Tension Pulse — timpani",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-tension-pulse",
+      "drumKitName": "Cinematic: Tension Pulse",
+      "pad": "timpani",
+      "note": 41,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 135,
+          "f1": 88,
+          "d": 0.58,
+          "p": 0.75
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 202,
+          "f1": 132,
+          "d": 0.32,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-tension-pulse-sub808",
+      "name": "Cinematic: Tension Pulse — sub808",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-tension-pulse",
+      "drumKitName": "Cinematic: Tension Pulse",
+      "pad": "sub808",
+      "note": 35,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 110,
+          "f1": 36,
+          "d": 0.72,
+          "p": 0.85
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 74,
+          "f1": 36,
+          "d": 0.35,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-tension-pulse-zap",
+      "name": "Cinematic: Tension Pulse — zap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-tension-pulse",
+      "drumKitName": "Cinematic: Tension Pulse",
+      "pad": "zap",
+      "note": 81,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sawtooth",
+          "f0": 1600,
+          "f1": 110,
+          "d": 0.14,
+          "p": 0.42,
+          "f": "lowpass",
+          "ff": 3400
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-action-perc-kick",
+      "name": "Cinematic: Action Percussion — kick",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-action-perc",
+      "drumKitName": "Cinematic: Action Percussion",
+      "pad": "kick",
+      "note": 36,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 148,
+          "f1": 42,
+          "d": 0.34,
+          "p": 0.92
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 105,
+          "f1": 48,
+          "d": 0.14,
+          "p": 0.38
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-action-perc-snare",
+      "name": "Cinematic: Action Percussion — snare",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-action-perc",
+      "drumKitName": "Cinematic: Action Percussion",
+      "pad": "snare",
+      "note": 38,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 220,
+          "f1": 125,
+          "d": 0.12,
+          "p": 0.55
+        },
+        {
+          "k": "n",
+          "d": 0.18,
+          "p": 0.65,
+          "f": "bandpass",
+          "ff": 2400,
+          "q": 1.2
+        },
+        {
+          "k": "n",
+          "d": 0.09,
+          "p": 0.35,
+          "f": "highpass",
+          "ff": 4800
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-action-perc-clap",
+      "name": "Cinematic: Action Percussion — clap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-action-perc",
+      "drumKitName": "Cinematic: Action Percussion",
+      "pad": "clap",
+      "note": 39,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.025,
+          "p": 0.55,
+          "f": "bandpass",
+          "ff": 1600,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.028,
+          "p": 0.5,
+          "f": "bandpass",
+          "ff": 1750,
+          "delay": 0.011,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.14,
+          "p": 0.45,
+          "f": "bandpass",
+          "ff": 1500,
+          "delay": 0.022,
+          "q": 1.1
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-action-perc-hat",
+      "name": "Cinematic: Action Percussion — hat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-action-perc",
+      "drumKitName": "Cinematic: Action Percussion",
+      "pad": "hat",
+      "note": 42,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.055,
+          "p": 0.32,
+          "ff": 7800
+        },
+        {
+          "k": "n",
+          "d": 0.048,
+          "p": 0.34,
+          "f": "highpass",
+          "ff": 8200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-action-perc-ohat",
+      "name": "Cinematic: Action Percussion — ohat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-action-perc",
+      "drumKitName": "Cinematic: Action Percussion",
+      "pad": "ohat",
+      "note": 46,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.34,
+          "p": 0.34,
+          "ff": 7400
+        },
+        {
+          "k": "n",
+          "d": 0.32,
+          "p": 0.32,
+          "f": "highpass",
+          "ff": 7600
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-action-perc-tom",
+      "name": "Cinematic: Action Percussion — tom",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-action-perc",
+      "drumKitName": "Cinematic: Action Percussion",
+      "pad": "tom",
+      "note": 45,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 185,
+          "f1": 86,
+          "d": 0.32,
+          "p": 0.82
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-action-perc-crash",
+      "name": "Cinematic: Action Percussion — crash",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-action-perc",
+      "drumKitName": "Cinematic: Action Percussion",
+      "pad": "crash",
+      "note": 49,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 410,
+          "d": 0.85,
+          "p": 0.32,
+          "ff": 5800
+        },
+        {
+          "k": "n",
+          "d": 0.9,
+          "p": 0.38,
+          "f": "highpass",
+          "ff": 5200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-action-perc-ride",
+      "name": "Cinematic: Action Percussion — ride",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-action-perc",
+      "drumKitName": "Cinematic: Action Percussion",
+      "pad": "ride",
+      "note": 51,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 520,
+          "d": 0.55,
+          "p": 0.28,
+          "ff": 6800
+        },
+        {
+          "k": "n",
+          "d": 0.45,
+          "p": 0.2,
+          "f": "bandpass",
+          "ff": 7800,
+          "q": 2.2
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-action-perc-rim",
+      "name": "Cinematic: Action Percussion — rim",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-action-perc",
+      "drumKitName": "Cinematic: Action Percussion",
+      "pad": "rim",
+      "note": 37,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 840,
+          "f1": 420,
+          "d": 0.032,
+          "p": 0.58
+        },
+        {
+          "k": "n",
+          "d": 0.024,
+          "p": 0.35,
+          "f": "bandpass",
+          "ff": 3200,
+          "q": 2.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-action-perc-shaker",
+      "name": "Cinematic: Action Percussion — shaker",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-action-perc",
+      "drumKitName": "Cinematic: Action Percussion",
+      "pad": "shaker",
+      "note": 70,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.075,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 6500,
+          "q": 2,
+          "att": 0.012
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-action-perc-cowbell",
+      "name": "Cinematic: Action Percussion — cowbell",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-action-perc",
+      "drumKitName": "Cinematic: Action Percussion",
+      "pad": "cowbell",
+      "note": 56,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 540,
+          "f1": 540,
+          "d": 0.16,
+          "p": 0.32,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        },
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 800,
+          "f1": 800,
+          "d": 0.14,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-action-perc-conga",
+      "name": "Cinematic: Action Percussion — conga",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-action-perc",
+      "drumKitName": "Cinematic: Action Percussion",
+      "pad": "conga",
+      "note": 63,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 290,
+          "f1": 175,
+          "d": 0.2,
+          "p": 0.72
+        },
+        {
+          "k": "n",
+          "d": 0.022,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 1500,
+          "q": 1.6
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-action-perc-timpani",
+      "name": "Cinematic: Action Percussion — timpani",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-action-perc",
+      "drumKitName": "Cinematic: Action Percussion",
+      "pad": "timpani",
+      "note": 41,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 135,
+          "f1": 88,
+          "d": 0.58,
+          "p": 0.75
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 202,
+          "f1": 132,
+          "d": 0.32,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-action-perc-sub808",
+      "name": "Cinematic: Action Percussion — sub808",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-action-perc",
+      "drumKitName": "Cinematic: Action Percussion",
+      "pad": "sub808",
+      "note": 35,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 110,
+          "f1": 36,
+          "d": 0.72,
+          "p": 0.85
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 74,
+          "f1": 36,
+          "d": 0.35,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-action-perc-zap",
+      "name": "Cinematic: Action Percussion — zap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "cin-action-perc",
+      "drumKitName": "Cinematic: Action Percussion",
+      "pad": "zap",
+      "note": 81,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sawtooth",
+          "f0": 1600,
+          "f1": 110,
+          "d": 0.14,
+          "p": 0.42,
+          "f": "lowpass",
+          "ff": 3400
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    }
+  ],
+  "instruments": [
+    {
+      "id": "cin-epic-strings",
+      "name": "Cinematic Epic Strings",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "strings",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.28,
+        "release": 0.95
+      },
+      "recipe": {
+        "fam": "strings",
+        "waves": [
+          [
+            "sawtooth",
+            -10,
+            0.42
+          ],
+          [
+            "sawtooth",
+            10,
+            0.42
+          ],
+          [
+            "triangle",
+            -1200,
+            0.3
+          ]
+        ],
+        "a": 0.28,
+        "d": 0.5,
+        "s": 0.82,
+        "r": 0.95,
+        "fc": 2200,
+        "vib": 0.16
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-spiccato-strings",
+      "name": "Cinematic Spiccato Strings",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "strings",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.012,
+        "release": 0.2
+      },
+      "recipe": {
+        "fam": "strings",
+        "waves": [
+          [
+            "sawtooth",
+            -6,
+            0.48
+          ],
+          [
+            "sawtooth",
+            6,
+            0.48
+          ]
+        ],
+        "a": 0.012,
+        "d": 0.18,
+        "s": 0.16,
+        "r": 0.2,
+        "fc": 2900,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-solo-cello",
+      "name": "Cinematic Solo Cello",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "strings",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.14,
+        "release": 0.52
+      },
+      "recipe": {
+        "fam": "strings",
+        "waves": [
+          [
+            "sawtooth",
+            0,
+            0.52
+          ],
+          [
+            "triangle",
+            -1200,
+            0.34
+          ]
+        ],
+        "a": 0.14,
+        "d": 0.36,
+        "s": 0.78,
+        "r": 0.52,
+        "fc": 1480,
+        "vib": 0.24
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-french-horns",
+      "name": "Cinematic French Horn Section",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "winds",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.09,
+        "release": 0.58
+      },
+      "recipe": {
+        "fam": "winds",
+        "waves": [
+          [
+            "sawtooth",
+            -7,
+            0.46
+          ],
+          [
+            "triangle",
+            7,
+            0.48
+          ],
+          [
+            "sine",
+            -1200,
+            0.28
+          ]
+        ],
+        "a": 0.09,
+        "d": 0.35,
+        "s": 0.76,
+        "r": 0.58,
+        "fc": 1650,
+        "vib": 0.1
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-low-brass-braam",
+      "name": "Cinematic Low Brass Braam",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "winds",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.06,
+        "release": 0.75
+      },
+      "recipe": {
+        "fam": "winds",
+        "waves": [
+          [
+            "sawtooth",
+            -9,
+            0.55
+          ],
+          [
+            "square",
+            -1200,
+            0.38
+          ],
+          [
+            "sawtooth",
+            9,
+            0.48
+          ]
+        ],
+        "a": 0.06,
+        "d": 0.55,
+        "s": 0.74,
+        "r": 0.75,
+        "fc": 1180,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-woodwind-ens",
+      "name": "Cinematic Woodwind Ensemble",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "winds",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.08,
+        "release": 0.42
+      },
+      "recipe": {
+        "fam": "winds",
+        "waves": [
+          [
+            "triangle",
+            -5,
+            0.5
+          ],
+          [
+            "sine",
+            5,
+            0.5
+          ],
+          [
+            "sine",
+            1200,
+            0.2
+          ]
+        ],
+        "a": 0.08,
+        "d": 0.3,
+        "s": 0.74,
+        "r": 0.42,
+        "fc": 2100,
+        "vib": 0.18
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-felt-piano",
+      "name": "Cinematic Felt Grand Piano",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "keys",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.014,
+        "release": 0.85
+      },
+      "recipe": {
+        "fam": "keys",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.68
+          ],
+          [
+            "triangle",
+            3,
+            0.36
+          ]
+        ],
+        "a": 0.014,
+        "d": 0.68,
+        "s": 0.24,
+        "r": 0.85,
+        "fc": 1420,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-celesta-shimmer",
+      "name": "Cinematic Celesta Shimmer",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bells",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.004,
+        "release": 0.88
+      },
+      "recipe": {
+        "fam": "bells",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.66
+          ],
+          [
+            "sine",
+            1200,
+            0.36
+          ],
+          [
+            "triangle",
+            2400,
+            0.18
+          ]
+        ],
+        "a": 0.004,
+        "d": 0.65,
+        "s": 0.12,
+        "r": 0.88,
+        "fc": 4400,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-orch-harp",
+      "name": "Cinematic Orchestral Harp",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "guitar",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.005,
+        "release": 0.72
+      },
+      "recipe": {
+        "fam": "guitar",
+        "waves": [
+          [
+            "triangle",
+            0,
+            0.72
+          ],
+          [
+            "sine",
+            1200,
+            0.28
+          ]
+        ],
+        "a": 0.005,
+        "d": 0.58,
+        "s": 0.12,
+        "r": 0.72,
+        "fc": 3200,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-sub-impact",
+      "name": "Cinematic Sub Impact Bass",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bass",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.008,
+        "release": 0.78
+      },
+      "recipe": {
+        "fam": "bass",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.92
+          ],
+          [
+            "triangle",
+            -1200,
+            0.32
+          ]
+        ],
+        "a": 0.008,
+        "d": 0.62,
+        "s": 0.64,
+        "r": 0.78,
+        "fc": 260,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-pulse-bass",
+      "name": "Cinematic Pulse Bass",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bass",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.006,
+        "release": 0.22
+      },
+      "recipe": {
+        "fam": "bass",
+        "waves": [
+          [
+            "sawtooth",
+            0,
+            0.55
+          ],
+          [
+            "sine",
+            -1200,
+            0.48
+          ]
+        ],
+        "a": 0.006,
+        "d": 0.22,
+        "s": 0.52,
+        "r": 0.22,
+        "fc": 920,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-cathedral-choir",
+      "name": "Cinematic Cathedral Choir",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.38,
+        "release": 1.15
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "sine",
+            -7,
+            0.48
+          ],
+          [
+            "triangle",
+            7,
+            0.46
+          ],
+          [
+            "sine",
+            1200,
+            0.22
+          ]
+        ],
+        "a": 0.38,
+        "d": 0.6,
+        "s": 0.84,
+        "r": 1.15,
+        "fc": 1520,
+        "vib": 0.2
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-tension-drone",
+      "name": "Cinematic Tension Drone",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.5,
+        "release": 1.25
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "sawtooth",
+            -14,
+            0.38
+          ],
+          [
+            "triangle",
+            14,
+            0.42
+          ],
+          [
+            "sine",
+            -1200,
+            0.4
+          ]
+        ],
+        "a": 0.5,
+        "d": 0.7,
+        "s": 0.85,
+        "r": 1.25,
+        "fc": 840,
+        "vib": 0.12
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-horizon-pad",
+      "name": "Cinematic Horizon Pad",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.45,
+        "release": 1.18
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "triangle",
+            -8,
+            0.48
+          ],
+          [
+            "sine",
+            8,
+            0.48
+          ],
+          [
+            "sine",
+            1200,
+            0.24
+          ]
+        ],
+        "a": 0.45,
+        "d": 0.65,
+        "s": 0.84,
+        "r": 1.18,
+        "fc": 1380,
+        "vib": 0.16
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-heroic-lead",
+      "name": "Cinematic Heroic Lead",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.04,
+        "release": 0.45
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "sawtooth",
+            -5,
+            0.48
+          ],
+          [
+            "triangle",
+            5,
+            0.46
+          ]
+        ],
+        "a": 0.04,
+        "d": 0.3,
+        "s": 0.78,
+        "r": 0.45,
+        "fc": 2800,
+        "vib": 0.2
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    }
+  ],
+  "drumKits": [
+    {
+      "id": "cin-epic-taiko",
+      "name": "Cinematic: Epic Taiko",
+      "category": "world",
+      "genre": "Cinematic Taiko",
+      "bus": {
+        "eq": {
+          "low": 5,
+          "mid": 1,
+          "high": 0
+        },
+        "drive": 0.24,
+        "comp": 3.4,
+        "room": {
+          "type": "hall",
+          "time": 1.4,
+          "mix": 0.32
+        }
+      },
+      "vinyl": false,
+      "chokeGroups": {
+        "hihat": [
+          "hat",
+          "ohat"
+        ]
+      },
+      "pieces": {
+        "kick": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 115,
+            "f1": 38,
+            "d": 0.46,
+            "p": 0.94
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 84,
+            "f1": 42,
+            "d": 0.24,
+            "p": 0.42
+          }
+        ],
+        "snare": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 220,
+            "f1": 125,
+            "d": 0.12,
+            "p": 0.55
+          },
+          {
+            "k": "n",
+            "d": 0.18,
+            "p": 0.65,
+            "f": "bandpass",
+            "ff": 2400,
+            "q": 1.2
+          },
+          {
+            "k": "n",
+            "d": 0.09,
+            "p": 0.35,
+            "f": "highpass",
+            "ff": 4800
+          }
+        ],
+        "clap": [
+          {
+            "k": "n",
+            "d": 0.025,
+            "p": 0.55,
+            "f": "bandpass",
+            "ff": 1600,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.028,
+            "p": 0.5,
+            "f": "bandpass",
+            "ff": 1750,
+            "delay": 0.011,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.14,
+            "p": 0.45,
+            "f": "bandpass",
+            "ff": 1500,
+            "delay": 0.022,
+            "q": 1.1
+          }
+        ],
+        "hat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.055,
+            "p": 0.32,
+            "ff": 7800
+          },
+          {
+            "k": "n",
+            "d": 0.048,
+            "p": 0.34,
+            "f": "highpass",
+            "ff": 8200
+          }
+        ],
+        "ohat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.34,
+            "p": 0.34,
+            "ff": 7400
+          },
+          {
+            "k": "n",
+            "d": 0.32,
+            "p": 0.32,
+            "f": "highpass",
+            "ff": 7600
+          }
+        ],
+        "tom": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 160,
+            "f1": 74,
+            "d": 0.44,
+            "p": 0.86
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 118,
+            "f1": 62,
+            "d": 0.22,
+            "p": 0.36
+          }
+        ],
+        "crash": [
+          {
+            "k": "m",
+            "f0": 410,
+            "d": 0.85,
+            "p": 0.32,
+            "ff": 5800
+          },
+          {
+            "k": "n",
+            "d": 0.9,
+            "p": 0.38,
+            "f": "highpass",
+            "ff": 5200
+          }
+        ],
+        "ride": [
+          {
+            "k": "m",
+            "f0": 520,
+            "d": 0.55,
+            "p": 0.28,
+            "ff": 6800
+          },
+          {
+            "k": "n",
+            "d": 0.45,
+            "p": 0.2,
+            "f": "bandpass",
+            "ff": 7800,
+            "q": 2.2
+          }
+        ],
+        "rim": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 840,
+            "f1": 420,
+            "d": 0.032,
+            "p": 0.58
+          },
+          {
+            "k": "n",
+            "d": 0.024,
+            "p": 0.35,
+            "f": "bandpass",
+            "ff": 3200,
+            "q": 2.5
+          }
+        ],
+        "shaker": [
+          {
+            "k": "n",
+            "d": 0.075,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 6500,
+            "q": 2,
+            "att": 0.012
+          }
+        ],
+        "cowbell": [
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 540,
+            "f1": 540,
+            "d": 0.16,
+            "p": 0.32,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          },
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 800,
+            "f1": 800,
+            "d": 0.14,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          }
+        ],
+        "conga": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 310,
+            "f1": 195,
+            "d": 0.18,
+            "p": 0.65
+          },
+          {
+            "k": "n",
+            "d": 0.02,
+            "p": 0.22,
+            "f": "bandpass",
+            "ff": 1400,
+            "q": 1.8
+          }
+        ],
+        "timpani": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 128,
+            "f1": 78,
+            "d": 0.72,
+            "p": 0.88
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 192,
+            "f1": 118,
+            "d": 0.4,
+            "p": 0.28
+          }
+        ],
+        "sub808": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 110,
+            "f1": 36,
+            "d": 0.72,
+            "p": 0.85
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 74,
+            "f1": 36,
+            "d": 0.35,
+            "p": 0.22
+          }
+        ],
+        "zap": [
+          {
+            "k": "o",
+            "w": "sawtooth",
+            "f0": 1600,
+            "f1": 110,
+            "d": 0.14,
+            "p": 0.42,
+            "f": "lowpass",
+            "ff": 3400
+          }
+        ]
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-hybrid-trailer",
+      "name": "Cinematic: Hybrid Trailer",
+      "category": "world",
+      "genre": "Trailer Hybrid",
+      "bus": {
+        "eq": {
+          "low": 5,
+          "mid": 0,
+          "high": 3
+        },
+        "drive": 0.38,
+        "comp": 4,
+        "room": {
+          "type": "hall",
+          "time": 1.5,
+          "mix": 0.3
+        }
+      },
+      "vinyl": false,
+      "chokeGroups": {
+        "hihat": [
+          "hat",
+          "ohat"
+        ]
+      },
+      "pieces": {
+        "kick": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 140,
+            "f1": 32,
+            "d": 0.52,
+            "p": 0.95
+          },
+          {
+            "k": "n",
+            "d": 0.025,
+            "p": 0.32,
+            "f": "bandpass",
+            "ff": 1800,
+            "q": 1.2
+          }
+        ],
+        "snare": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 200,
+            "f1": 105,
+            "d": 0.18,
+            "p": 0.65
+          },
+          {
+            "k": "n",
+            "d": 0.32,
+            "p": 0.8,
+            "f": "bandpass",
+            "ff": 2100,
+            "q": 0.9
+          }
+        ],
+        "clap": [
+          {
+            "k": "n",
+            "d": 0.025,
+            "p": 0.55,
+            "f": "bandpass",
+            "ff": 1600,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.028,
+            "p": 0.5,
+            "f": "bandpass",
+            "ff": 1750,
+            "delay": 0.011,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.14,
+            "p": 0.45,
+            "f": "bandpass",
+            "ff": 1500,
+            "delay": 0.022,
+            "q": 1.1
+          }
+        ],
+        "hat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.055,
+            "p": 0.32,
+            "ff": 7800
+          },
+          {
+            "k": "n",
+            "d": 0.048,
+            "p": 0.34,
+            "f": "highpass",
+            "ff": 8200
+          }
+        ],
+        "ohat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.34,
+            "p": 0.34,
+            "ff": 7400
+          },
+          {
+            "k": "n",
+            "d": 0.32,
+            "p": 0.32,
+            "f": "highpass",
+            "ff": 7600
+          }
+        ],
+        "tom": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 195,
+            "f1": 92,
+            "d": 0.28,
+            "p": 0.72
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 145,
+            "f1": 78,
+            "d": 0.14,
+            "p": 0.25
+          }
+        ],
+        "crash": [
+          {
+            "k": "m",
+            "f0": 410,
+            "d": 0.85,
+            "p": 0.32,
+            "ff": 5800
+          },
+          {
+            "k": "n",
+            "d": 0.9,
+            "p": 0.38,
+            "f": "highpass",
+            "ff": 5200
+          }
+        ],
+        "ride": [
+          {
+            "k": "m",
+            "f0": 520,
+            "d": 0.55,
+            "p": 0.28,
+            "ff": 6800
+          },
+          {
+            "k": "n",
+            "d": 0.45,
+            "p": 0.2,
+            "f": "bandpass",
+            "ff": 7800,
+            "q": 2.2
+          }
+        ],
+        "rim": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 840,
+            "f1": 420,
+            "d": 0.032,
+            "p": 0.58
+          },
+          {
+            "k": "n",
+            "d": 0.024,
+            "p": 0.35,
+            "f": "bandpass",
+            "ff": 3200,
+            "q": 2.5
+          }
+        ],
+        "shaker": [
+          {
+            "k": "n",
+            "d": 0.075,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 6500,
+            "q": 2,
+            "att": 0.012
+          }
+        ],
+        "cowbell": [
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 540,
+            "f1": 540,
+            "d": 0.16,
+            "p": 0.32,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          },
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 800,
+            "f1": 800,
+            "d": 0.14,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          }
+        ],
+        "conga": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 310,
+            "f1": 195,
+            "d": 0.18,
+            "p": 0.65
+          },
+          {
+            "k": "n",
+            "d": 0.02,
+            "p": 0.22,
+            "f": "bandpass",
+            "ff": 1400,
+            "q": 1.8
+          }
+        ],
+        "timpani": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 135,
+            "f1": 88,
+            "d": 0.58,
+            "p": 0.75
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 202,
+            "f1": 132,
+            "d": 0.32,
+            "p": 0.22
+          }
+        ],
+        "sub808": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 92,
+            "f1": 28,
+            "d": 1.1,
+            "p": 0.92
+          }
+        ],
+        "zap": [
+          {
+            "k": "o",
+            "w": "sawtooth",
+            "f0": 1600,
+            "f1": 110,
+            "d": 0.14,
+            "p": 0.42,
+            "f": "lowpass",
+            "ff": 3400
+          }
+        ]
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-concert-orch",
+      "name": "Cinematic: Concert Orchestra",
+      "category": "acoustic",
+      "genre": "Orchestral",
+      "bus": {
+        "eq": {
+          "low": 2,
+          "mid": 0,
+          "high": 1
+        },
+        "drive": 0.08,
+        "comp": 2.2,
+        "room": {
+          "type": "hall",
+          "time": 1.6,
+          "mix": 0.35
+        }
+      },
+      "vinyl": false,
+      "chokeGroups": {
+        "hihat": [
+          "hat",
+          "ohat"
+        ]
+      },
+      "pieces": {
+        "kick": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 92,
+            "f1": 40,
+            "d": 0.52,
+            "p": 0.86
+          }
+        ],
+        "snare": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 230,
+            "f1": 145,
+            "d": 0.11,
+            "p": 0.48
+          },
+          {
+            "k": "n",
+            "d": 0.16,
+            "p": 0.62,
+            "f": "highpass",
+            "ff": 2600
+          }
+        ],
+        "clap": [
+          {
+            "k": "n",
+            "d": 0.025,
+            "p": 0.55,
+            "f": "bandpass",
+            "ff": 1600,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.028,
+            "p": 0.5,
+            "f": "bandpass",
+            "ff": 1750,
+            "delay": 0.011,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.14,
+            "p": 0.45,
+            "f": "bandpass",
+            "ff": 1500,
+            "delay": 0.022,
+            "q": 1.1
+          }
+        ],
+        "hat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.055,
+            "p": 0.32,
+            "ff": 7800
+          },
+          {
+            "k": "n",
+            "d": 0.048,
+            "p": 0.34,
+            "f": "highpass",
+            "ff": 8200
+          }
+        ],
+        "ohat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.34,
+            "p": 0.34,
+            "ff": 7400
+          },
+          {
+            "k": "n",
+            "d": 0.32,
+            "p": 0.32,
+            "f": "highpass",
+            "ff": 7600
+          }
+        ],
+        "tom": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 195,
+            "f1": 92,
+            "d": 0.28,
+            "p": 0.72
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 145,
+            "f1": 78,
+            "d": 0.14,
+            "p": 0.25
+          }
+        ],
+        "crash": [
+          {
+            "k": "m",
+            "f0": 390,
+            "d": 1.2,
+            "p": 0.36,
+            "ff": 5400
+          },
+          {
+            "k": "n",
+            "d": 1.25,
+            "p": 0.42,
+            "f": "highpass",
+            "ff": 4800
+          }
+        ],
+        "ride": [
+          {
+            "k": "m",
+            "f0": 520,
+            "d": 0.55,
+            "p": 0.28,
+            "ff": 6800
+          },
+          {
+            "k": "n",
+            "d": 0.45,
+            "p": 0.2,
+            "f": "bandpass",
+            "ff": 7800,
+            "q": 2.2
+          }
+        ],
+        "rim": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 840,
+            "f1": 420,
+            "d": 0.032,
+            "p": 0.58
+          },
+          {
+            "k": "n",
+            "d": 0.024,
+            "p": 0.35,
+            "f": "bandpass",
+            "ff": 3200,
+            "q": 2.5
+          }
+        ],
+        "shaker": [
+          {
+            "k": "n",
+            "d": 0.075,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 6500,
+            "q": 2,
+            "att": 0.012
+          }
+        ],
+        "cowbell": [
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 540,
+            "f1": 540,
+            "d": 0.16,
+            "p": 0.32,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          },
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 800,
+            "f1": 800,
+            "d": 0.14,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          }
+        ],
+        "conga": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 310,
+            "f1": 195,
+            "d": 0.18,
+            "p": 0.65
+          },
+          {
+            "k": "n",
+            "d": 0.02,
+            "p": 0.22,
+            "f": "bandpass",
+            "ff": 1400,
+            "q": 1.8
+          }
+        ],
+        "timpani": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 135,
+            "f1": 88,
+            "d": 0.58,
+            "p": 0.75
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 202,
+            "f1": 132,
+            "d": 0.32,
+            "p": 0.22
+          }
+        ],
+        "sub808": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 110,
+            "f1": 36,
+            "d": 0.72,
+            "p": 0.85
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 74,
+            "f1": 36,
+            "d": 0.35,
+            "p": 0.22
+          }
+        ],
+        "zap": [
+          {
+            "k": "o",
+            "w": "sawtooth",
+            "f0": 1600,
+            "f1": 110,
+            "d": 0.14,
+            "p": 0.42,
+            "f": "lowpass",
+            "ff": 3400
+          }
+        ]
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-tension-pulse",
+      "name": "Cinematic: Tension Pulse",
+      "category": "world",
+      "genre": "Thriller Score",
+      "bus": {
+        "eq": {
+          "low": 3,
+          "mid": 1,
+          "high": 2
+        },
+        "drive": 0.22,
+        "comp": 3,
+        "room": {
+          "type": "hall",
+          "time": 1.1,
+          "mix": 0.26
+        }
+      },
+      "vinyl": false,
+      "chokeGroups": {
+        "hihat": [
+          "hat",
+          "ohat"
+        ]
+      },
+      "pieces": {
+        "kick": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 155,
+            "f1": 42,
+            "d": 0.26,
+            "p": 0.85
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 95,
+            "f1": 38,
+            "d": 0.12,
+            "p": 0.35
+          },
+          {
+            "k": "n",
+            "d": 0.015,
+            "p": 0.22,
+            "f": "highpass",
+            "ff": 1800
+          }
+        ],
+        "snare": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 220,
+            "f1": 125,
+            "d": 0.12,
+            "p": 0.55
+          },
+          {
+            "k": "n",
+            "d": 0.18,
+            "p": 0.65,
+            "f": "bandpass",
+            "ff": 2400,
+            "q": 1.2
+          },
+          {
+            "k": "n",
+            "d": 0.09,
+            "p": 0.35,
+            "f": "highpass",
+            "ff": 4800
+          }
+        ],
+        "clap": [
+          {
+            "k": "n",
+            "d": 0.025,
+            "p": 0.55,
+            "f": "bandpass",
+            "ff": 1600,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.028,
+            "p": 0.5,
+            "f": "bandpass",
+            "ff": 1750,
+            "delay": 0.011,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.14,
+            "p": 0.45,
+            "f": "bandpass",
+            "ff": 1500,
+            "delay": 0.022,
+            "q": 1.1
+          }
+        ],
+        "hat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.055,
+            "p": 0.32,
+            "ff": 7800
+          },
+          {
+            "k": "n",
+            "d": 0.048,
+            "p": 0.34,
+            "f": "highpass",
+            "ff": 8200
+          }
+        ],
+        "ohat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.34,
+            "p": 0.34,
+            "ff": 7400
+          },
+          {
+            "k": "n",
+            "d": 0.32,
+            "p": 0.32,
+            "f": "highpass",
+            "ff": 7600
+          }
+        ],
+        "tom": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 195,
+            "f1": 92,
+            "d": 0.28,
+            "p": 0.72
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 145,
+            "f1": 78,
+            "d": 0.14,
+            "p": 0.25
+          }
+        ],
+        "crash": [
+          {
+            "k": "m",
+            "f0": 410,
+            "d": 0.85,
+            "p": 0.32,
+            "ff": 5800
+          },
+          {
+            "k": "n",
+            "d": 0.9,
+            "p": 0.38,
+            "f": "highpass",
+            "ff": 5200
+          }
+        ],
+        "ride": [
+          {
+            "k": "m",
+            "f0": 520,
+            "d": 0.55,
+            "p": 0.28,
+            "ff": 6800
+          },
+          {
+            "k": "n",
+            "d": 0.45,
+            "p": 0.2,
+            "f": "bandpass",
+            "ff": 7800,
+            "q": 2.2
+          }
+        ],
+        "rim": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 920,
+            "f1": 440,
+            "d": 0.03,
+            "p": 0.64
+          },
+          {
+            "k": "n",
+            "d": 0.02,
+            "p": 0.38,
+            "f": "bandpass",
+            "ff": 3600,
+            "q": 2.6
+          }
+        ],
+        "shaker": [
+          {
+            "k": "n",
+            "d": 0.065,
+            "p": 0.32,
+            "f": "bandpass",
+            "ff": 6200,
+            "q": 2.2
+          }
+        ],
+        "cowbell": [
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 540,
+            "f1": 540,
+            "d": 0.16,
+            "p": 0.32,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          },
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 800,
+            "f1": 800,
+            "d": 0.14,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          }
+        ],
+        "conga": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 310,
+            "f1": 195,
+            "d": 0.18,
+            "p": 0.65
+          },
+          {
+            "k": "n",
+            "d": 0.02,
+            "p": 0.22,
+            "f": "bandpass",
+            "ff": 1400,
+            "q": 1.8
+          }
+        ],
+        "timpani": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 135,
+            "f1": 88,
+            "d": 0.58,
+            "p": 0.75
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 202,
+            "f1": 132,
+            "d": 0.32,
+            "p": 0.22
+          }
+        ],
+        "sub808": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 110,
+            "f1": 36,
+            "d": 0.72,
+            "p": 0.85
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 74,
+            "f1": 36,
+            "d": 0.35,
+            "p": 0.22
+          }
+        ],
+        "zap": [
+          {
+            "k": "o",
+            "w": "sawtooth",
+            "f0": 1600,
+            "f1": 110,
+            "d": 0.14,
+            "p": 0.42,
+            "f": "lowpass",
+            "ff": 3400
+          }
+        ]
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "cin-action-perc",
+      "name": "Cinematic: Action Percussion",
+      "category": "world",
+      "genre": "Action Score",
+      "bus": {
+        "eq": {
+          "low": 4,
+          "mid": 2,
+          "high": 2
+        },
+        "drive": 0.32,
+        "comp": 3.6,
+        "room": {
+          "type": "hall",
+          "time": 1.2,
+          "mix": 0.28
+        }
+      },
+      "vinyl": false,
+      "chokeGroups": {
+        "hihat": [
+          "hat",
+          "ohat"
+        ]
+      },
+      "pieces": {
+        "kick": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 148,
+            "f1": 42,
+            "d": 0.34,
+            "p": 0.92
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 105,
+            "f1": 48,
+            "d": 0.14,
+            "p": 0.38
+          }
+        ],
+        "snare": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 220,
+            "f1": 125,
+            "d": 0.12,
+            "p": 0.55
+          },
+          {
+            "k": "n",
+            "d": 0.18,
+            "p": 0.65,
+            "f": "bandpass",
+            "ff": 2400,
+            "q": 1.2
+          },
+          {
+            "k": "n",
+            "d": 0.09,
+            "p": 0.35,
+            "f": "highpass",
+            "ff": 4800
+          }
+        ],
+        "clap": [
+          {
+            "k": "n",
+            "d": 0.025,
+            "p": 0.55,
+            "f": "bandpass",
+            "ff": 1600,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.028,
+            "p": 0.5,
+            "f": "bandpass",
+            "ff": 1750,
+            "delay": 0.011,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.14,
+            "p": 0.45,
+            "f": "bandpass",
+            "ff": 1500,
+            "delay": 0.022,
+            "q": 1.1
+          }
+        ],
+        "hat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.055,
+            "p": 0.32,
+            "ff": 7800
+          },
+          {
+            "k": "n",
+            "d": 0.048,
+            "p": 0.34,
+            "f": "highpass",
+            "ff": 8200
+          }
+        ],
+        "ohat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.34,
+            "p": 0.34,
+            "ff": 7400
+          },
+          {
+            "k": "n",
+            "d": 0.32,
+            "p": 0.32,
+            "f": "highpass",
+            "ff": 7600
+          }
+        ],
+        "tom": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 185,
+            "f1": 86,
+            "d": 0.32,
+            "p": 0.82
+          }
+        ],
+        "crash": [
+          {
+            "k": "m",
+            "f0": 410,
+            "d": 0.85,
+            "p": 0.32,
+            "ff": 5800
+          },
+          {
+            "k": "n",
+            "d": 0.9,
+            "p": 0.38,
+            "f": "highpass",
+            "ff": 5200
+          }
+        ],
+        "ride": [
+          {
+            "k": "m",
+            "f0": 520,
+            "d": 0.55,
+            "p": 0.28,
+            "ff": 6800
+          },
+          {
+            "k": "n",
+            "d": 0.45,
+            "p": 0.2,
+            "f": "bandpass",
+            "ff": 7800,
+            "q": 2.2
+          }
+        ],
+        "rim": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 840,
+            "f1": 420,
+            "d": 0.032,
+            "p": 0.58
+          },
+          {
+            "k": "n",
+            "d": 0.024,
+            "p": 0.35,
+            "f": "bandpass",
+            "ff": 3200,
+            "q": 2.5
+          }
+        ],
+        "shaker": [
+          {
+            "k": "n",
+            "d": 0.075,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 6500,
+            "q": 2,
+            "att": 0.012
+          }
+        ],
+        "cowbell": [
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 540,
+            "f1": 540,
+            "d": 0.16,
+            "p": 0.32,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          },
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 800,
+            "f1": 800,
+            "d": 0.14,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          }
+        ],
+        "conga": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 290,
+            "f1": 175,
+            "d": 0.2,
+            "p": 0.72
+          },
+          {
+            "k": "n",
+            "d": 0.022,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 1500,
+            "q": 1.6
+          }
+        ],
+        "timpani": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 135,
+            "f1": 88,
+            "d": 0.58,
+            "p": 0.75
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 202,
+            "f1": 132,
+            "d": 0.32,
+            "p": 0.22
+          }
+        ],
+        "sub808": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 110,
+            "f1": 36,
+            "d": 0.72,
+            "p": 0.85
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 74,
+            "f1": 36,
+            "d": 0.35,
+            "p": 0.22
+          }
+        ],
+        "zap": [
+          {
+            "k": "o",
+            "w": "sawtooth",
+            "f0": 1600,
+            "f1": 110,
+            "d": 0.14,
+            "p": 0.42,
+            "f": "lowpass",
+            "ff": 3400
+          }
+        ]
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    }
+  ],
+  "clips": [
+    {
+      "id": "cin-drum-01",
+      "title": "Epic Taiko March",
+      "category": "drum-loop",
+      "bpm": 96,
+      "key": "D",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Cinematic: Epic Taiko",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 124,
+          "row": "kick"
+        },
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 41,
+          "vel": 118,
+          "row": "timpani"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 45,
+          "vel": 108,
+          "row": "tom"
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.25,
+          "note": 45,
+          "vel": 102,
+          "row": "tom"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 120,
+          "row": "kick"
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.25,
+          "note": 45,
+          "vel": 106,
+          "row": "tom"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 114,
+          "row": "snare"
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.25,
+          "note": 45,
+          "vel": 110,
+          "row": "tom"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 124,
+          "row": "kick"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 41,
+          "vel": 118,
+          "row": "timpani"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 45,
+          "vel": 108,
+          "row": "tom"
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.25,
+          "note": 45,
+          "vel": 104,
+          "row": "tom"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 122,
+          "row": "kick"
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.25,
+          "note": 45,
+          "vel": 112,
+          "row": "tom"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 45,
+          "vel": 116,
+          "row": "tom"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 49,
+          "vel": 104,
+          "row": "crash"
+        }
+      ]
+    },
+    {
+      "id": "cin-drum-02",
+      "title": "Trailer Impact Hits",
+      "category": "drum-loop",
+      "bpm": 96,
+      "key": "D",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Cinematic: Hybrid Trailer",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 127,
+          "row": "kick"
+        },
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 35,
+          "vel": 122,
+          "row": "sub808"
+        },
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 49,
+          "vel": 102,
+          "row": "crash"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 118,
+          "row": "snare"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 127,
+          "row": "kick"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 35,
+          "vel": 122,
+          "row": "sub808"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 120,
+          "row": "snare"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 45,
+          "vel": 114,
+          "row": "tom"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 122,
+          "row": "kick"
+        }
+      ]
+    },
+    {
+      "id": "cin-drum-03",
+      "title": "Thriller Clockwork",
+      "category": "drum-loop",
+      "bpm": 96,
+      "key": "D",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Cinematic: Tension Pulse",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 114,
+          "row": "kick"
+        },
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 37,
+          "vel": 98,
+          "row": "rim"
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 82,
+          "row": "shaker"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 37,
+          "vel": 102,
+          "row": "rim"
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 80,
+          "row": "shaker"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 112,
+          "row": "kick"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 37,
+          "vel": 98,
+          "row": "rim"
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 82,
+          "row": "shaker"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 37,
+          "vel": 104,
+          "row": "rim"
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 84,
+          "row": "shaker"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 116,
+          "row": "kick"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 37,
+          "vel": 98,
+          "row": "rim"
+        },
+        {
+          "beat": 4.5,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 82,
+          "row": "shaker"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 37,
+          "vel": 102,
+          "row": "rim"
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 80,
+          "row": "shaker"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 114,
+          "row": "kick"
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.25,
+          "note": 37,
+          "vel": 106,
+          "row": "rim"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 37,
+          "vel": 108,
+          "row": "rim"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 112,
+          "row": "snare"
+        }
+      ]
+    },
+    {
+      "id": "cin-drum-04",
+      "title": "Orchestral Timpani Roll",
+      "category": "drum-loop",
+      "bpm": 96,
+      "key": "D",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Cinematic: Concert Orchestra",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 41,
+          "vel": 116,
+          "row": "timpani"
+        },
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 49,
+          "vel": 96,
+          "row": "crash"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 41,
+          "vel": 108,
+          "row": "timpani"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 41,
+          "vel": 110,
+          "row": "timpani"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 41,
+          "vel": 118,
+          "row": "timpani"
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.25,
+          "note": 41,
+          "vel": 104,
+          "row": "timpani"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 41,
+          "vel": 108,
+          "row": "timpani"
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.25,
+          "note": 41,
+          "vel": 112,
+          "row": "timpani"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 41,
+          "vel": 116,
+          "row": "timpani"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 41,
+          "vel": 120,
+          "row": "timpani"
+        }
+      ]
+    },
+    {
+      "id": "cin-drum-05",
+      "title": "Action Chase Ostinato",
+      "category": "drum-loop",
+      "bpm": 96,
+      "key": "D",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Cinematic: Action Percussion",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 122,
+          "row": "kick"
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.25,
+          "note": 63,
+          "vel": 98,
+          "row": "conga"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 45,
+          "vel": 112,
+          "row": "tom"
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.25,
+          "note": 63,
+          "vel": 94,
+          "row": "conga"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 120,
+          "row": "kick"
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.25,
+          "note": 45,
+          "vel": 108,
+          "row": "tom"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 116,
+          "row": "snare"
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.25,
+          "note": 63,
+          "vel": 98,
+          "row": "conga"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 122,
+          "row": "kick"
+        },
+        {
+          "beat": 4.5,
+          "durBeats": 0.25,
+          "note": 63,
+          "vel": 98,
+          "row": "conga"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 45,
+          "vel": 112,
+          "row": "tom"
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.25,
+          "note": 45,
+          "vel": 106,
+          "row": "tom"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 120,
+          "row": "kick"
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.25,
+          "note": 45,
+          "vel": 114,
+          "row": "tom"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 118,
+          "row": "snare"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 45,
+          "vel": 116,
+          "row": "tom"
+        }
+      ]
+    },
+    {
+      "id": "cin-drum-06",
+      "title": "Snare Military Cadence",
+      "category": "drum-loop",
+      "bpm": 96,
+      "key": "D",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Cinematic: Concert Orchestra",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 116,
+          "row": "kick"
+        },
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 108,
+          "row": "snare"
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 96,
+          "row": "snare"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 110,
+          "row": "snare"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 116,
+          "row": "kick"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 108,
+          "row": "snare"
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 96,
+          "row": "snare"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 112,
+          "row": "snare"
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 100,
+          "row": "snare"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 118,
+          "row": "kick"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 110,
+          "row": "snare"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 112,
+          "row": "snare"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 118,
+          "row": "kick"
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 104,
+          "row": "snare"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 114,
+          "row": "snare"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 116,
+          "row": "snare"
+        }
+      ]
+    },
+    {
+      "id": "cin-drum-07",
+      "title": "Deep Sub Swell Pulse",
+      "category": "drum-loop",
+      "bpm": 96,
+      "key": "D",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Cinematic: Hybrid Trailer",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 35,
+          "vel": 120,
+          "row": "sub808"
+        },
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 78,
+          "row": "shaker"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 76,
+          "row": "shaker"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 114,
+          "row": "kick"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 78,
+          "row": "shaker"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 76,
+          "row": "shaker"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 35,
+          "vel": 122,
+          "row": "sub808"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 80,
+          "row": "shaker"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 78,
+          "row": "shaker"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 118,
+          "row": "kick"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 45,
+          "vel": 110,
+          "row": "tom"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 49,
+          "vel": 98,
+          "row": "crash"
+        }
+      ]
+    },
+    {
+      "id": "cin-drum-08",
+      "title": "Heroic Battle Finale",
+      "category": "drum-loop",
+      "bpm": 96,
+      "key": "D",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Cinematic: Epic Taiko",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 126,
+          "row": "kick"
+        },
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 49,
+          "vel": 106,
+          "row": "crash"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 116,
+          "row": "snare"
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 118,
+          "row": "kick"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 45,
+          "vel": 118,
+          "row": "tom"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 118,
+          "row": "snare"
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.25,
+          "note": 45,
+          "vel": 114,
+          "row": "tom"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 126,
+          "row": "kick"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 41,
+          "vel": 120,
+          "row": "timpani"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 118,
+          "row": "snare"
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 118,
+          "row": "kick"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 45,
+          "vel": 120,
+          "row": "tom"
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.25,
+          "note": 45,
+          "vel": 118,
+          "row": "tom"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 122,
+          "row": "snare"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 49,
+          "vel": 108,
+          "row": "crash"
+        }
+      ]
+    },
+    {
+      "id": "cin-bass-01",
+      "title": "Trailer Pulse Dm",
+      "category": "bass",
+      "bpm": 96,
+      "key": "D",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Cinematic Pulse Bass",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.4,
+          "note": 38,
+          "vel": 114
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.4,
+          "note": 38,
+          "vel": 104
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.4,
+          "note": 38,
+          "vel": 110
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.4,
+          "note": 38,
+          "vel": 104
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.4,
+          "note": 34,
+          "vel": 114
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.4,
+          "note": 34,
+          "vel": 104
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.4,
+          "note": 34,
+          "vel": 110
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.4,
+          "note": 34,
+          "vel": 104
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.4,
+          "note": 36,
+          "vel": 114
+        },
+        {
+          "beat": 4.5,
+          "durBeats": 0.4,
+          "note": 36,
+          "vel": 104
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.4,
+          "note": 36,
+          "vel": 110
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.4,
+          "note": 36,
+          "vel": 104
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.4,
+          "note": 33,
+          "vel": 114
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.4,
+          "note": 33,
+          "vel": 104
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.8,
+          "note": 33,
+          "vel": 116
+        }
+      ]
+    },
+    {
+      "id": "cin-bass-02",
+      "title": "Deep Sub Impact Pedals",
+      "category": "bass",
+      "bpm": 96,
+      "key": "D",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Cinematic Sub Impact Bass",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 4,
+          "note": 38,
+          "vel": 118
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 34,
+          "vel": 116
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 36,
+          "vel": 116
+        }
+      ]
+    },
+    {
+      "id": "cin-bass-03",
+      "title": "Cello Low Ostinato",
+      "category": "bass",
+      "bpm": 96,
+      "key": "D",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Cinematic Solo Cello",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 1,
+          "note": 38,
+          "vel": 108
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.5,
+          "note": 45,
+          "vel": 100
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.5,
+          "note": 41,
+          "vel": 102
+        },
+        {
+          "beat": 2,
+          "durBeats": 1,
+          "note": 38,
+          "vel": 108
+        },
+        {
+          "beat": 3,
+          "durBeats": 1,
+          "note": 43,
+          "vel": 104
+        },
+        {
+          "beat": 4,
+          "durBeats": 1,
+          "note": 34,
+          "vel": 108
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.5,
+          "note": 41,
+          "vel": 100
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.5,
+          "note": 38,
+          "vel": 102
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 36,
+          "vel": 108
+        }
+      ]
+    },
+    {
+      "id": "cin-bass-04",
+      "title": "Low Brass Braam Hit",
+      "category": "bass",
+      "bpm": 96,
+      "key": "D",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Cinematic Low Brass Braam",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 3.5,
+          "note": 38,
+          "vel": 122
+        },
+        {
+          "beat": 4,
+          "durBeats": 1.75,
+          "note": 34,
+          "vel": 118
+        },
+        {
+          "beat": 6,
+          "durBeats": 1.75,
+          "note": 33,
+          "vel": 120
+        }
+      ]
+    },
+    {
+      "id": "cin-bass-05",
+      "title": "Heroic Ascending Bass",
+      "category": "bass",
+      "bpm": 96,
+      "key": "D",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Cinematic Pulse Bass",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 38,
+          "vel": 114
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 41,
+          "vel": 114
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 43,
+          "vel": 116
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 45,
+          "vel": 118
+        }
+      ]
+    },
+    {
+      "id": "cin-bass-06",
+      "title": "Dark Suspense Pedal",
+      "category": "bass",
+      "bpm": 96,
+      "key": "D",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Cinematic Sub Impact Bass",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 38,
+          "vel": 116
+        },
+        {
+          "beat": 2,
+          "durBeats": 1.5,
+          "note": 38,
+          "vel": 110
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.5,
+          "note": 39,
+          "vel": 108
+        },
+        {
+          "beat": 4,
+          "durBeats": 2.5,
+          "note": 38,
+          "vel": 116
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 1.5,
+          "note": 33,
+          "vel": 114
+        }
+      ]
+    },
+    {
+      "id": "cin-mel-01",
+      "title": "French Horn Hero Theme",
+      "category": "melody",
+      "bpm": 96,
+      "key": "D",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Cinematic French Horn Section",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 1.5,
+          "note": 62,
+          "vel": 104
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.5,
+          "note": 65,
+          "vel": 98
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 69,
+          "vel": 110
+        },
+        {
+          "beat": 4,
+          "durBeats": 1,
+          "note": 67,
+          "vel": 102
+        },
+        {
+          "beat": 5,
+          "durBeats": 1,
+          "note": 65,
+          "vel": 100
+        },
+        {
+          "beat": 6,
+          "durBeats": 1,
+          "note": 64,
+          "vel": 98
+        },
+        {
+          "beat": 7,
+          "durBeats": 1,
+          "note": 62,
+          "vel": 104
+        }
+      ]
+    },
+    {
+      "id": "cin-mel-02",
+      "title": "Spiccato Action Run",
+      "category": "melody",
+      "bpm": 96,
+      "key": "D",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Cinematic Spiccato Strings",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.5,
+          "note": 62,
+          "vel": 102
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.5,
+          "note": 65,
+          "vel": 98
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.5,
+          "note": 69,
+          "vel": 104
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.5,
+          "note": 65,
+          "vel": 96
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.5,
+          "note": 62,
+          "vel": 102
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.5,
+          "note": 65,
+          "vel": 98
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.5,
+          "note": 67,
+          "vel": 104
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.5,
+          "note": 65,
+          "vel": 96
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.5,
+          "note": 70,
+          "vel": 106
+        },
+        {
+          "beat": 4.5,
+          "durBeats": 0.5,
+          "note": 69,
+          "vel": 100
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.5,
+          "note": 65,
+          "vel": 98
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.5,
+          "note": 69,
+          "vel": 102
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.5,
+          "note": 67,
+          "vel": 100
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.5,
+          "note": 64,
+          "vel": 96
+        },
+        {
+          "beat": 7,
+          "durBeats": 1,
+          "note": 62,
+          "vel": 104
+        }
+      ]
+    },
+    {
+      "id": "cin-mel-03",
+      "title": "Felt Piano Elegy",
+      "category": "melody",
+      "bpm": 96,
+      "key": "D",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Cinematic Felt Grand Piano",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 1.5,
+          "note": 69,
+          "vel": 92
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.5,
+          "note": 67,
+          "vel": 86
+        },
+        {
+          "beat": 2,
+          "durBeats": 1.5,
+          "note": 65,
+          "vel": 94
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.5,
+          "note": 64,
+          "vel": 86
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 62,
+          "vel": 94
+        },
+        {
+          "beat": 6,
+          "durBeats": 1,
+          "note": 65,
+          "vel": 90
+        },
+        {
+          "beat": 7,
+          "durBeats": 1,
+          "note": 64,
+          "vel": 88
+        }
+      ]
+    },
+    {
+      "id": "cin-mel-04",
+      "title": "Celesta Wonder Motif",
+      "category": "melody",
+      "bpm": 96,
+      "key": "D",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Cinematic Celesta Shimmer",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.5,
+          "note": 74,
+          "vel": 94
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.5,
+          "note": 77,
+          "vel": 90
+        },
+        {
+          "beat": 1,
+          "durBeats": 1,
+          "note": 81,
+          "vel": 98
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.5,
+          "note": 79,
+          "vel": 92
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.5,
+          "note": 77,
+          "vel": 88
+        },
+        {
+          "beat": 3,
+          "durBeats": 1,
+          "note": 76,
+          "vel": 92
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.5,
+          "note": 74,
+          "vel": 94
+        },
+        {
+          "beat": 4.5,
+          "durBeats": 0.5,
+          "note": 77,
+          "vel": 90
+        },
+        {
+          "beat": 5,
+          "durBeats": 1,
+          "note": 82,
+          "vel": 98
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 81,
+          "vel": 96
+        }
+      ]
+    },
+    {
+      "id": "cin-mel-05",
+      "title": "Solo Cello Lament",
+      "category": "melody",
+      "bpm": 96,
+      "key": "D",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Cinematic Solo Cello",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 50,
+          "vel": 102
+        },
+        {
+          "beat": 2,
+          "durBeats": 1.5,
+          "note": 53,
+          "vel": 104
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.5,
+          "note": 52,
+          "vel": 96
+        },
+        {
+          "beat": 4,
+          "durBeats": 1.5,
+          "note": 50,
+          "vel": 102
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.5,
+          "note": 48,
+          "vel": 96
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 45,
+          "vel": 100
+        }
+      ]
+    },
+    {
+      "id": "cin-mel-06",
+      "title": "Harp Arpeggio Mist",
+      "category": "melody",
+      "bpm": 96,
+      "key": "D",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Cinematic Orchestral Harp",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.5,
+          "note": 62,
+          "vel": 92
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.5,
+          "note": 65,
+          "vel": 88
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.5,
+          "note": 69,
+          "vel": 94
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.5,
+          "note": 74,
+          "vel": 96
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.5,
+          "note": 69,
+          "vel": 90
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.5,
+          "note": 65,
+          "vel": 86
+        },
+        {
+          "beat": 3,
+          "durBeats": 1,
+          "note": 69,
+          "vel": 92
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.5,
+          "note": 58,
+          "vel": 92
+        },
+        {
+          "beat": 4.5,
+          "durBeats": 0.5,
+          "note": 62,
+          "vel": 88
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.5,
+          "note": 65,
+          "vel": 94
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.5,
+          "note": 70,
+          "vel": 96
+        },
+        {
+          "beat": 6,
+          "durBeats": 1,
+          "note": 67,
+          "vel": 92
+        },
+        {
+          "beat": 7,
+          "durBeats": 1,
+          "note": 64,
+          "vel": 90
+        }
+      ]
+    },
+    {
+      "id": "cin-chd-01",
+      "title": "Dm - Bb - F - C (Epic Hero)",
+      "category": "chords",
+      "bpm": 96,
+      "key": "D",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Cinematic Epic Strings",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 50,
+          "vel": 96
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 96
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 96
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 62,
+          "vel": 96
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 46,
+          "vel": 96
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 50,
+          "vel": 96
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 96
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 58,
+          "vel": 96
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 96
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 96
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 96
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 65,
+          "vel": 96
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 48,
+          "vel": 96
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 52,
+          "vel": 96
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 96
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 96
+        }
+      ]
+    },
+    {
+      "id": "cin-chd-02",
+      "title": "Dm - C - Bb - A (Dramatic)",
+      "category": "chords",
+      "bpm": 96,
+      "key": "D",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Cinematic French Horn Section",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 50,
+          "vel": 98
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 98
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 98
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 48,
+          "vel": 96
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 52,
+          "vel": 96
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 96
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 46,
+          "vel": 96
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 50,
+          "vel": 96
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 96
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 45,
+          "vel": 98
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 49,
+          "vel": 98
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 52,
+          "vel": 98
+        }
+      ]
+    },
+    {
+      "id": "cin-chd-03",
+      "title": "Dm - Gm - Bb - A7",
+      "category": "chords",
+      "bpm": 96,
+      "key": "D",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Cinematic Cathedral Choir",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 50,
+          "vel": 90
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 90
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 90
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 62,
+          "vel": 90
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 90
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 58,
+          "vel": 90
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 62,
+          "vel": 90
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 67,
+          "vel": 90
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 46,
+          "vel": 90
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 50,
+          "vel": 90
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 90
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 58,
+          "vel": 90
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 45,
+          "vel": 92
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 49,
+          "vel": 92
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 52,
+          "vel": 92
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 92
+        }
+      ]
+    },
+    {
+      "id": "cin-chd-04",
+      "title": "Bb - C - Dm (Rising Triumph)",
+      "category": "chords",
+      "bpm": 96,
+      "key": "D",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Cinematic Epic Strings",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 46,
+          "vel": 94
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 50,
+          "vel": 94
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 94
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 58,
+          "vel": 94
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 48,
+          "vel": 96
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 52,
+          "vel": 96
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 96
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 96
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 50,
+          "vel": 100
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 53,
+          "vel": 100
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 57,
+          "vel": 100
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 62,
+          "vel": 100
+        }
+      ]
+    },
+    {
+      "id": "cin-chd-05",
+      "title": "Dm - F - Gm - C",
+      "category": "chords",
+      "bpm": 96,
+      "key": "D",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Cinematic Felt Grand Piano",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 50,
+          "vel": 90
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 90
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 90
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 90
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 90
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 90
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 90
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 58,
+          "vel": 90
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 62,
+          "vel": 90
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 48,
+          "vel": 90
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 52,
+          "vel": 90
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 90
+        }
+      ]
+    },
+    {
+      "id": "cin-chd-06",
+      "title": "Dm9 - Bbmaj7 (Atmospheric)",
+      "category": "chords",
+      "bpm": 96,
+      "key": "D",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Cinematic Horizon Pad",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 4,
+          "note": 50,
+          "vel": 86
+        },
+        {
+          "beat": 0,
+          "durBeats": 4,
+          "note": 53,
+          "vel": 86
+        },
+        {
+          "beat": 0,
+          "durBeats": 4,
+          "note": 57,
+          "vel": 86
+        },
+        {
+          "beat": 0,
+          "durBeats": 4,
+          "note": 60,
+          "vel": 86
+        },
+        {
+          "beat": 0,
+          "durBeats": 4,
+          "note": 64,
+          "vel": 86
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 46,
+          "vel": 86
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 50,
+          "vel": 86
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 53,
+          "vel": 86
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 57,
+          "vel": 86
+        }
+      ]
+    },
+    {
+      "id": "cin-chd-07",
+      "title": "Suspense Tritone Shift",
+      "category": "chords",
+      "bpm": 96,
+      "key": "D",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Cinematic Tension Drone",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 4,
+          "note": 50,
+          "vel": 88
+        },
+        {
+          "beat": 0,
+          "durBeats": 4,
+          "note": 53,
+          "vel": 88
+        },
+        {
+          "beat": 0,
+          "durBeats": 4,
+          "note": 57,
+          "vel": 88
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 50,
+          "vel": 88
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 56,
+          "vel": 88
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 61,
+          "vel": 88
+        }
+      ]
+    },
+    {
+      "id": "cin-chd-08",
+      "title": "Woodwind Chorale",
+      "category": "chords",
+      "bpm": 96,
+      "key": "D",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Cinematic Woodwind Ensemble",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 50,
+          "vel": 90
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 90
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 62,
+          "vel": 90
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 90
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 90
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 65,
+          "vel": 90
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 92
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 62,
+          "vel": 92
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 67,
+          "vel": 92
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 52,
+          "vel": 92
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 92
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 64,
+          "vel": 92
+        }
+      ]
+    }
+  ]
+}

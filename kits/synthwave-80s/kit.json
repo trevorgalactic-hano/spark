@@ -1,0 +1,7821 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "synthwave-80s",
+  "version": "1.0.0",
+  "release": 1,
+  "releaseName": "Release 1 — Essentials & Galactic",
+  "title": "80s Synthwave",
+  "name": "80s Synthwave",
+  "category": "Synthwave & Retro",
+  "description": "Lush analog polysynths, neon brass, rolling octave basses, gated 80s drums, 5 retro drum kits, and 28 synthwave MIDI clips.",
+  "defaultKey": "Am",
+  "defaultTempo": 118,
+  "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+  "sounds": [
+    {
+      "id": "sw80-juno-poly",
+      "name": "Synthwave Juno Polysynth",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.018,
+        "release": 0.48
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "sawtooth",
+            -8,
+            0.44
+          ],
+          [
+            "sawtooth",
+            8,
+            0.44
+          ],
+          [
+            "square",
+            -1200,
+            0.24
+          ]
+        ],
+        "a": 0.018,
+        "d": 0.36,
+        "s": 0.68,
+        "r": 0.48,
+        "fc": 2400,
+        "vib": 0.12
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-neon-brass",
+      "name": "Synthwave Neon Brass",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "winds",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.035,
+        "release": 0.34
+      },
+      "recipe": {
+        "fam": "winds",
+        "waves": [
+          [
+            "sawtooth",
+            -9,
+            0.48
+          ],
+          [
+            "sawtooth",
+            9,
+            0.48
+          ],
+          [
+            "triangle",
+            0,
+            0.25
+          ]
+        ],
+        "a": 0.035,
+        "d": 0.3,
+        "s": 0.72,
+        "r": 0.34,
+        "fc": 2800,
+        "vib": 0.1
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-analog-saw-lead",
+      "name": "Synthwave Analog Saw Lead",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.01,
+        "release": 0.28
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "sawtooth",
+            -6,
+            0.5
+          ],
+          [
+            "sawtooth",
+            6,
+            0.5
+          ]
+        ],
+        "a": 0.01,
+        "d": 0.24,
+        "s": 0.74,
+        "r": 0.28,
+        "fc": 3600,
+        "vib": 0.18
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-outrun-arp",
+      "name": "Synthwave Outrun Arp Pluck",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.004,
+        "release": 0.22
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "sawtooth",
+            0,
+            0.55
+          ],
+          [
+            "square",
+            1200,
+            0.22
+          ]
+        ],
+        "a": 0.004,
+        "d": 0.2,
+        "s": 0.14,
+        "r": 0.22,
+        "fc": 3200,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-chorus-pad",
+      "name": "Synthwave Chorus Pad",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.35,
+        "release": 0.92
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "sawtooth",
+            -12,
+            0.36
+          ],
+          [
+            "sawtooth",
+            12,
+            0.36
+          ],
+          [
+            "triangle",
+            0,
+            0.4
+          ]
+        ],
+        "a": 0.35,
+        "d": 0.55,
+        "s": 0.8,
+        "r": 0.92,
+        "fc": 1650,
+        "vib": 0.16
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-horizon-pad",
+      "name": "Synthwave Horizon Pad",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.42,
+        "release": 1.05
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "triangle",
+            -10,
+            0.45
+          ],
+          [
+            "sine",
+            10,
+            0.45
+          ],
+          [
+            "sawtooth",
+            1200,
+            0.18
+          ]
+        ],
+        "a": 0.42,
+        "d": 0.62,
+        "s": 0.82,
+        "r": 1.05,
+        "fc": 1480,
+        "vib": 0.14
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-fm-ep",
+      "name": "Synthwave FM Electric Piano",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "keys",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.004,
+        "release": 0.55
+      },
+      "recipe": {
+        "fam": "keys",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.66
+          ],
+          [
+            "sine",
+            1200,
+            0.34
+          ],
+          [
+            "triangle",
+            2400,
+            0.14
+          ]
+        ],
+        "a": 0.004,
+        "d": 0.62,
+        "s": 0.32,
+        "r": 0.55,
+        "fc": 3400,
+        "vib": 0.12
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-dx-glass-keys",
+      "name": "Synthwave DX Glass Keys",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "keys",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.005,
+        "release": 0.62
+      },
+      "recipe": {
+        "fam": "keys",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.6
+          ],
+          [
+            "triangle",
+            1200,
+            0.38
+          ],
+          [
+            "sine",
+            1900,
+            0.2
+          ]
+        ],
+        "a": 0.005,
+        "d": 0.54,
+        "s": 0.26,
+        "r": 0.62,
+        "fc": 3800,
+        "vib": 0.08
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-rolling-bass",
+      "name": "Synthwave Rolling Octave Bass",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bass",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.004,
+        "release": 0.16
+      },
+      "recipe": {
+        "fam": "bass",
+        "waves": [
+          [
+            "sawtooth",
+            0,
+            0.58
+          ],
+          [
+            "square",
+            -1200,
+            0.42
+          ]
+        ],
+        "a": 0.004,
+        "d": 0.18,
+        "s": 0.48,
+        "r": 0.16,
+        "fc": 1250,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-moog-sub",
+      "name": "Synthwave Moog Sub Bass",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bass",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.006,
+        "release": 0.26
+      },
+      "recipe": {
+        "fam": "bass",
+        "waves": [
+          [
+            "sawtooth",
+            -4,
+            0.48
+          ],
+          [
+            "triangle",
+            4,
+            0.48
+          ],
+          [
+            "sine",
+            -1200,
+            0.45
+          ]
+        ],
+        "a": 0.006,
+        "d": 0.28,
+        "s": 0.66,
+        "r": 0.26,
+        "fc": 680,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-slap-synth-bass",
+      "name": "Synthwave Slap Synth Bass",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bass",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.003,
+        "release": 0.18
+      },
+      "recipe": {
+        "fam": "bass",
+        "waves": [
+          [
+            "square",
+            0,
+            0.46
+          ],
+          [
+            "sawtooth",
+            1200,
+            0.32
+          ],
+          [
+            "sine",
+            0,
+            0.4
+          ]
+        ],
+        "a": 0.003,
+        "d": 0.16,
+        "s": 0.34,
+        "r": 0.18,
+        "fc": 2200,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-chorus-guitar",
+      "name": "Synthwave Chorus Guitar",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "guitar",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.006,
+        "release": 0.42
+      },
+      "recipe": {
+        "fam": "guitar",
+        "waves": [
+          [
+            "sawtooth",
+            -8,
+            0.38
+          ],
+          [
+            "triangle",
+            8,
+            0.48
+          ]
+        ],
+        "a": 0.006,
+        "d": 0.42,
+        "s": 0.28,
+        "r": 0.42,
+        "fc": 2600,
+        "vib": 0.14
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-solina-strings",
+      "name": "Synthwave Solina Strings",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "strings",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.24,
+        "release": 0.72
+      },
+      "recipe": {
+        "fam": "strings",
+        "waves": [
+          [
+            "sawtooth",
+            -11,
+            0.38
+          ],
+          [
+            "sawtooth",
+            11,
+            0.38
+          ],
+          [
+            "triangle",
+            1200,
+            0.2
+          ]
+        ],
+        "a": 0.24,
+        "d": 0.42,
+        "s": 0.82,
+        "r": 0.72,
+        "fc": 2100,
+        "vib": 0.22
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-arcade-bell",
+      "name": "Synthwave Arcade Bell",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bells",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.003,
+        "release": 0.52
+      },
+      "recipe": {
+        "fam": "bells",
+        "waves": [
+          [
+            "square",
+            0,
+            0.32
+          ],
+          [
+            "sine",
+            1200,
+            0.55
+          ],
+          [
+            "triangle",
+            2400,
+            0.24
+          ]
+        ],
+        "a": 0.003,
+        "d": 0.46,
+        "s": 0.14,
+        "r": 0.52,
+        "fc": 4200,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-keytar-lead",
+      "name": "Synthwave Retro Keytar Lead",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.008,
+        "release": 0.26
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "sawtooth",
+            0,
+            0.54
+          ],
+          [
+            "square",
+            7,
+            0.36
+          ]
+        ],
+        "a": 0.008,
+        "d": 0.2,
+        "s": 0.76,
+        "r": 0.26,
+        "fc": 3800,
+        "vib": 0.24
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-gated-80s-kick",
+      "name": "Synthwave: Gated 80s — kick",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-gated-80s",
+      "drumKitName": "Synthwave: Gated 80s",
+      "pad": "kick",
+      "note": 36,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 152,
+          "f1": 44,
+          "d": 0.26,
+          "p": 0.9
+        },
+        {
+          "k": "n",
+          "d": 0.016,
+          "p": 0.26,
+          "f": "bandpass",
+          "ff": 2800,
+          "q": 1.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-gated-80s-snare",
+      "name": "Synthwave: Gated 80s — snare",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-gated-80s",
+      "drumKitName": "Synthwave: Gated 80s",
+      "pad": "snare",
+      "note": 38,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 235,
+          "f1": 130,
+          "d": 0.14,
+          "p": 0.62
+        },
+        {
+          "k": "n",
+          "d": 0.28,
+          "p": 0.78,
+          "f": "bandpass",
+          "ff": 2200,
+          "q": 0.9
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-gated-80s-clap",
+      "name": "Synthwave: Gated 80s — clap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-gated-80s",
+      "drumKitName": "Synthwave: Gated 80s",
+      "pad": "clap",
+      "note": 39,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.025,
+          "p": 0.55,
+          "f": "bandpass",
+          "ff": 1600,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.028,
+          "p": 0.5,
+          "f": "bandpass",
+          "ff": 1750,
+          "delay": 0.011,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.14,
+          "p": 0.45,
+          "f": "bandpass",
+          "ff": 1500,
+          "delay": 0.022,
+          "q": 1.1
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-gated-80s-hat",
+      "name": "Synthwave: Gated 80s — hat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-gated-80s",
+      "drumKitName": "Synthwave: Gated 80s",
+      "pad": "hat",
+      "note": 42,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.055,
+          "p": 0.32,
+          "ff": 7800
+        },
+        {
+          "k": "n",
+          "d": 0.048,
+          "p": 0.34,
+          "f": "highpass",
+          "ff": 8200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-gated-80s-ohat",
+      "name": "Synthwave: Gated 80s — ohat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-gated-80s",
+      "drumKitName": "Synthwave: Gated 80s",
+      "pad": "ohat",
+      "note": 46,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.34,
+          "p": 0.34,
+          "ff": 7400
+        },
+        {
+          "k": "n",
+          "d": 0.32,
+          "p": 0.32,
+          "f": "highpass",
+          "ff": 7600
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-gated-80s-tom",
+      "name": "Synthwave: Gated 80s — tom",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-gated-80s",
+      "drumKitName": "Synthwave: Gated 80s",
+      "pad": "tom",
+      "note": 45,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 210,
+          "f1": 95,
+          "d": 0.36,
+          "p": 0.76
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 165,
+          "f1": 82,
+          "d": 0.18,
+          "p": 0.3
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-gated-80s-crash",
+      "name": "Synthwave: Gated 80s — crash",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-gated-80s",
+      "drumKitName": "Synthwave: Gated 80s",
+      "pad": "crash",
+      "note": 49,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 410,
+          "d": 0.85,
+          "p": 0.32,
+          "ff": 5800
+        },
+        {
+          "k": "n",
+          "d": 0.9,
+          "p": 0.38,
+          "f": "highpass",
+          "ff": 5200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-gated-80s-ride",
+      "name": "Synthwave: Gated 80s — ride",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-gated-80s",
+      "drumKitName": "Synthwave: Gated 80s",
+      "pad": "ride",
+      "note": 51,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 520,
+          "d": 0.55,
+          "p": 0.28,
+          "ff": 6800
+        },
+        {
+          "k": "n",
+          "d": 0.45,
+          "p": 0.2,
+          "f": "bandpass",
+          "ff": 7800,
+          "q": 2.2
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-gated-80s-rim",
+      "name": "Synthwave: Gated 80s — rim",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-gated-80s",
+      "drumKitName": "Synthwave: Gated 80s",
+      "pad": "rim",
+      "note": 37,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 840,
+          "f1": 420,
+          "d": 0.032,
+          "p": 0.58
+        },
+        {
+          "k": "n",
+          "d": 0.024,
+          "p": 0.35,
+          "f": "bandpass",
+          "ff": 3200,
+          "q": 2.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-gated-80s-shaker",
+      "name": "Synthwave: Gated 80s — shaker",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-gated-80s",
+      "drumKitName": "Synthwave: Gated 80s",
+      "pad": "shaker",
+      "note": 70,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.075,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 6500,
+          "q": 2,
+          "att": 0.012
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-gated-80s-cowbell",
+      "name": "Synthwave: Gated 80s — cowbell",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-gated-80s",
+      "drumKitName": "Synthwave: Gated 80s",
+      "pad": "cowbell",
+      "note": 56,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 540,
+          "f1": 540,
+          "d": 0.16,
+          "p": 0.32,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        },
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 800,
+          "f1": 800,
+          "d": 0.14,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-gated-80s-conga",
+      "name": "Synthwave: Gated 80s — conga",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-gated-80s",
+      "drumKitName": "Synthwave: Gated 80s",
+      "pad": "conga",
+      "note": 63,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 310,
+          "f1": 195,
+          "d": 0.18,
+          "p": 0.65
+        },
+        {
+          "k": "n",
+          "d": 0.02,
+          "p": 0.22,
+          "f": "bandpass",
+          "ff": 1400,
+          "q": 1.8
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-gated-80s-timpani",
+      "name": "Synthwave: Gated 80s — timpani",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-gated-80s",
+      "drumKitName": "Synthwave: Gated 80s",
+      "pad": "timpani",
+      "note": 41,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 135,
+          "f1": 88,
+          "d": 0.58,
+          "p": 0.75
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 202,
+          "f1": 132,
+          "d": 0.32,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-gated-80s-sub808",
+      "name": "Synthwave: Gated 80s — sub808",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-gated-80s",
+      "drumKitName": "Synthwave: Gated 80s",
+      "pad": "sub808",
+      "note": 35,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 110,
+          "f1": 36,
+          "d": 0.72,
+          "p": 0.85
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 74,
+          "f1": 36,
+          "d": 0.35,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-gated-80s-zap",
+      "name": "Synthwave: Gated 80s — zap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-gated-80s",
+      "drumKitName": "Synthwave: Gated 80s",
+      "pad": "zap",
+      "note": 81,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sawtooth",
+          "f0": 1600,
+          "f1": 110,
+          "d": 0.14,
+          "p": 0.42,
+          "f": "lowpass",
+          "ff": 3400
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-linn-classic-kick",
+      "name": "Synthwave: Linn Classic — kick",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-linn-classic",
+      "drumKitName": "Synthwave: Linn Classic",
+      "pad": "kick",
+      "note": 36,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 142,
+          "f1": 48,
+          "d": 0.22,
+          "p": 0.88
+        },
+        {
+          "k": "n",
+          "d": 0.014,
+          "p": 0.24,
+          "f": "bandpass",
+          "ff": 2100,
+          "q": 1.4
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-linn-classic-snare",
+      "name": "Synthwave: Linn Classic — snare",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-linn-classic",
+      "drumKitName": "Synthwave: Linn Classic",
+      "pad": "snare",
+      "note": 38,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 220,
+          "f1": 125,
+          "d": 0.12,
+          "p": 0.55
+        },
+        {
+          "k": "n",
+          "d": 0.18,
+          "p": 0.65,
+          "f": "bandpass",
+          "ff": 2400,
+          "q": 1.2
+        },
+        {
+          "k": "n",
+          "d": 0.09,
+          "p": 0.35,
+          "f": "highpass",
+          "ff": 4800
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-linn-classic-clap",
+      "name": "Synthwave: Linn Classic — clap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-linn-classic",
+      "drumKitName": "Synthwave: Linn Classic",
+      "pad": "clap",
+      "note": 39,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.024,
+          "p": 0.6,
+          "f": "bandpass",
+          "ff": 1750,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.024,
+          "p": 0.54,
+          "f": "bandpass",
+          "ff": 1900,
+          "delay": 0.012,
+          "q": 1.5
+        },
+        {
+          "k": "n",
+          "d": 0.18,
+          "p": 0.5,
+          "f": "bandpass",
+          "ff": 1650,
+          "delay": 0.024,
+          "q": 1
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-linn-classic-hat",
+      "name": "Synthwave: Linn Classic — hat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-linn-classic",
+      "drumKitName": "Synthwave: Linn Classic",
+      "pad": "hat",
+      "note": 42,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.055,
+          "p": 0.32,
+          "ff": 7800
+        },
+        {
+          "k": "n",
+          "d": 0.048,
+          "p": 0.34,
+          "f": "highpass",
+          "ff": 8200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-linn-classic-ohat",
+      "name": "Synthwave: Linn Classic — ohat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-linn-classic",
+      "drumKitName": "Synthwave: Linn Classic",
+      "pad": "ohat",
+      "note": 46,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.34,
+          "p": 0.34,
+          "ff": 7400
+        },
+        {
+          "k": "n",
+          "d": 0.32,
+          "p": 0.32,
+          "f": "highpass",
+          "ff": 7600
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-linn-classic-tom",
+      "name": "Synthwave: Linn Classic — tom",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-linn-classic",
+      "drumKitName": "Synthwave: Linn Classic",
+      "pad": "tom",
+      "note": 45,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 195,
+          "f1": 92,
+          "d": 0.28,
+          "p": 0.72
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 145,
+          "f1": 78,
+          "d": 0.14,
+          "p": 0.25
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-linn-classic-crash",
+      "name": "Synthwave: Linn Classic — crash",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-linn-classic",
+      "drumKitName": "Synthwave: Linn Classic",
+      "pad": "crash",
+      "note": 49,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 410,
+          "d": 0.85,
+          "p": 0.32,
+          "ff": 5800
+        },
+        {
+          "k": "n",
+          "d": 0.9,
+          "p": 0.38,
+          "f": "highpass",
+          "ff": 5200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-linn-classic-ride",
+      "name": "Synthwave: Linn Classic — ride",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-linn-classic",
+      "drumKitName": "Synthwave: Linn Classic",
+      "pad": "ride",
+      "note": 51,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 520,
+          "d": 0.55,
+          "p": 0.28,
+          "ff": 6800
+        },
+        {
+          "k": "n",
+          "d": 0.45,
+          "p": 0.2,
+          "f": "bandpass",
+          "ff": 7800,
+          "q": 2.2
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-linn-classic-rim",
+      "name": "Synthwave: Linn Classic — rim",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-linn-classic",
+      "drumKitName": "Synthwave: Linn Classic",
+      "pad": "rim",
+      "note": 37,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 840,
+          "f1": 420,
+          "d": 0.032,
+          "p": 0.58
+        },
+        {
+          "k": "n",
+          "d": 0.024,
+          "p": 0.35,
+          "f": "bandpass",
+          "ff": 3200,
+          "q": 2.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-linn-classic-shaker",
+      "name": "Synthwave: Linn Classic — shaker",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-linn-classic",
+      "drumKitName": "Synthwave: Linn Classic",
+      "pad": "shaker",
+      "note": 70,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.075,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 6500,
+          "q": 2,
+          "att": 0.012
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-linn-classic-cowbell",
+      "name": "Synthwave: Linn Classic — cowbell",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-linn-classic",
+      "drumKitName": "Synthwave: Linn Classic",
+      "pad": "cowbell",
+      "note": 56,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 540,
+          "f1": 540,
+          "d": 0.16,
+          "p": 0.32,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        },
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 800,
+          "f1": 800,
+          "d": 0.14,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-linn-classic-conga",
+      "name": "Synthwave: Linn Classic — conga",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-linn-classic",
+      "drumKitName": "Synthwave: Linn Classic",
+      "pad": "conga",
+      "note": 63,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 310,
+          "f1": 195,
+          "d": 0.18,
+          "p": 0.65
+        },
+        {
+          "k": "n",
+          "d": 0.02,
+          "p": 0.22,
+          "f": "bandpass",
+          "ff": 1400,
+          "q": 1.8
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-linn-classic-timpani",
+      "name": "Synthwave: Linn Classic — timpani",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-linn-classic",
+      "drumKitName": "Synthwave: Linn Classic",
+      "pad": "timpani",
+      "note": 41,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 135,
+          "f1": 88,
+          "d": 0.58,
+          "p": 0.75
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 202,
+          "f1": 132,
+          "d": 0.32,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-linn-classic-sub808",
+      "name": "Synthwave: Linn Classic — sub808",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-linn-classic",
+      "drumKitName": "Synthwave: Linn Classic",
+      "pad": "sub808",
+      "note": 35,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 110,
+          "f1": 36,
+          "d": 0.72,
+          "p": 0.85
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 74,
+          "f1": 36,
+          "d": 0.35,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-linn-classic-zap",
+      "name": "Synthwave: Linn Classic — zap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-linn-classic",
+      "drumKitName": "Synthwave: Linn Classic",
+      "pad": "zap",
+      "note": 81,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sawtooth",
+          "f0": 1600,
+          "f1": 110,
+          "d": 0.14,
+          "p": 0.42,
+          "f": "lowpass",
+          "ff": 3400
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-outrun-909-kick",
+      "name": "Synthwave: Outrun 909 — kick",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-outrun-909",
+      "drumKitName": "Synthwave: Outrun 909",
+      "pad": "kick",
+      "note": 36,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 172,
+          "f1": 44,
+          "d": 0.28,
+          "p": 0.92
+        },
+        {
+          "k": "n",
+          "d": 0.012,
+          "p": 0.3,
+          "f": "highpass",
+          "ff": 2600
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-outrun-909-snare",
+      "name": "Synthwave: Outrun 909 — snare",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-outrun-909",
+      "drumKitName": "Synthwave: Outrun 909",
+      "pad": "snare",
+      "note": 38,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 220,
+          "f1": 125,
+          "d": 0.12,
+          "p": 0.55
+        },
+        {
+          "k": "n",
+          "d": 0.18,
+          "p": 0.65,
+          "f": "bandpass",
+          "ff": 2400,
+          "q": 1.2
+        },
+        {
+          "k": "n",
+          "d": 0.09,
+          "p": 0.35,
+          "f": "highpass",
+          "ff": 4800
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-outrun-909-clap",
+      "name": "Synthwave: Outrun 909 — clap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-outrun-909",
+      "drumKitName": "Synthwave: Outrun 909",
+      "pad": "clap",
+      "note": 39,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.025,
+          "p": 0.55,
+          "f": "bandpass",
+          "ff": 1600,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.028,
+          "p": 0.5,
+          "f": "bandpass",
+          "ff": 1750,
+          "delay": 0.011,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.14,
+          "p": 0.45,
+          "f": "bandpass",
+          "ff": 1500,
+          "delay": 0.022,
+          "q": 1.1
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-outrun-909-hat",
+      "name": "Synthwave: Outrun 909 — hat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-outrun-909",
+      "drumKitName": "Synthwave: Outrun 909",
+      "pad": "hat",
+      "note": 42,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 420,
+          "d": 0.052,
+          "p": 0.36,
+          "ff": 8400
+        },
+        {
+          "k": "n",
+          "d": 0.05,
+          "p": 0.36,
+          "f": "highpass",
+          "ff": 8800
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-outrun-909-ohat",
+      "name": "Synthwave: Outrun 909 — ohat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-outrun-909",
+      "drumKitName": "Synthwave: Outrun 909",
+      "pad": "ohat",
+      "note": 46,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 420,
+          "d": 0.38,
+          "p": 0.38,
+          "ff": 7800
+        },
+        {
+          "k": "n",
+          "d": 0.36,
+          "p": 0.34,
+          "f": "highpass",
+          "ff": 8000
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-outrun-909-tom",
+      "name": "Synthwave: Outrun 909 — tom",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-outrun-909",
+      "drumKitName": "Synthwave: Outrun 909",
+      "pad": "tom",
+      "note": 45,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 195,
+          "f1": 92,
+          "d": 0.28,
+          "p": 0.72
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 145,
+          "f1": 78,
+          "d": 0.14,
+          "p": 0.25
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-outrun-909-crash",
+      "name": "Synthwave: Outrun 909 — crash",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-outrun-909",
+      "drumKitName": "Synthwave: Outrun 909",
+      "pad": "crash",
+      "note": 49,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 410,
+          "d": 0.85,
+          "p": 0.32,
+          "ff": 5800
+        },
+        {
+          "k": "n",
+          "d": 0.9,
+          "p": 0.38,
+          "f": "highpass",
+          "ff": 5200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-outrun-909-ride",
+      "name": "Synthwave: Outrun 909 — ride",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-outrun-909",
+      "drumKitName": "Synthwave: Outrun 909",
+      "pad": "ride",
+      "note": 51,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 520,
+          "d": 0.55,
+          "p": 0.28,
+          "ff": 6800
+        },
+        {
+          "k": "n",
+          "d": 0.45,
+          "p": 0.2,
+          "f": "bandpass",
+          "ff": 7800,
+          "q": 2.2
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-outrun-909-rim",
+      "name": "Synthwave: Outrun 909 — rim",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-outrun-909",
+      "drumKitName": "Synthwave: Outrun 909",
+      "pad": "rim",
+      "note": 37,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 840,
+          "f1": 420,
+          "d": 0.032,
+          "p": 0.58
+        },
+        {
+          "k": "n",
+          "d": 0.024,
+          "p": 0.35,
+          "f": "bandpass",
+          "ff": 3200,
+          "q": 2.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-outrun-909-shaker",
+      "name": "Synthwave: Outrun 909 — shaker",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-outrun-909",
+      "drumKitName": "Synthwave: Outrun 909",
+      "pad": "shaker",
+      "note": 70,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.075,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 6500,
+          "q": 2,
+          "att": 0.012
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-outrun-909-cowbell",
+      "name": "Synthwave: Outrun 909 — cowbell",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-outrun-909",
+      "drumKitName": "Synthwave: Outrun 909",
+      "pad": "cowbell",
+      "note": 56,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 540,
+          "f1": 540,
+          "d": 0.16,
+          "p": 0.32,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        },
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 800,
+          "f1": 800,
+          "d": 0.14,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-outrun-909-conga",
+      "name": "Synthwave: Outrun 909 — conga",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-outrun-909",
+      "drumKitName": "Synthwave: Outrun 909",
+      "pad": "conga",
+      "note": 63,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 310,
+          "f1": 195,
+          "d": 0.18,
+          "p": 0.65
+        },
+        {
+          "k": "n",
+          "d": 0.02,
+          "p": 0.22,
+          "f": "bandpass",
+          "ff": 1400,
+          "q": 1.8
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-outrun-909-timpani",
+      "name": "Synthwave: Outrun 909 — timpani",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-outrun-909",
+      "drumKitName": "Synthwave: Outrun 909",
+      "pad": "timpani",
+      "note": 41,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 135,
+          "f1": 88,
+          "d": 0.58,
+          "p": 0.75
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 202,
+          "f1": 132,
+          "d": 0.32,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-outrun-909-sub808",
+      "name": "Synthwave: Outrun 909 — sub808",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-outrun-909",
+      "drumKitName": "Synthwave: Outrun 909",
+      "pad": "sub808",
+      "note": 35,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 110,
+          "f1": 36,
+          "d": 0.72,
+          "p": 0.85
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 74,
+          "f1": 36,
+          "d": 0.35,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-outrun-909-zap",
+      "name": "Synthwave: Outrun 909 — zap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-outrun-909",
+      "drumKitName": "Synthwave: Outrun 909",
+      "pad": "zap",
+      "note": 81,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sawtooth",
+          "f0": 1600,
+          "f1": 110,
+          "d": 0.14,
+          "p": 0.42,
+          "f": "lowpass",
+          "ff": 3400
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-neon-arcade-kick",
+      "name": "Synthwave: Neon Arcade — kick",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-neon-arcade",
+      "drumKitName": "Synthwave: Neon Arcade",
+      "pad": "kick",
+      "note": 36,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 155,
+          "f1": 42,
+          "d": 0.26,
+          "p": 0.85
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 95,
+          "f1": 38,
+          "d": 0.12,
+          "p": 0.35
+        },
+        {
+          "k": "n",
+          "d": 0.015,
+          "p": 0.22,
+          "f": "highpass",
+          "ff": 1800
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-neon-arcade-snare",
+      "name": "Synthwave: Neon Arcade — snare",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-neon-arcade",
+      "drumKitName": "Synthwave: Neon Arcade",
+      "pad": "snare",
+      "note": 38,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 260,
+          "f1": 140,
+          "d": 0.12,
+          "p": 0.54
+        },
+        {
+          "k": "n",
+          "d": 0.2,
+          "p": 0.68,
+          "f": "highpass",
+          "ff": 3000
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-neon-arcade-clap",
+      "name": "Synthwave: Neon Arcade — clap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-neon-arcade",
+      "drumKitName": "Synthwave: Neon Arcade",
+      "pad": "clap",
+      "note": 39,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.025,
+          "p": 0.55,
+          "f": "bandpass",
+          "ff": 1600,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.028,
+          "p": 0.5,
+          "f": "bandpass",
+          "ff": 1750,
+          "delay": 0.011,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.14,
+          "p": 0.45,
+          "f": "bandpass",
+          "ff": 1500,
+          "delay": 0.022,
+          "q": 1.1
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-neon-arcade-hat",
+      "name": "Synthwave: Neon Arcade — hat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-neon-arcade",
+      "drumKitName": "Synthwave: Neon Arcade",
+      "pad": "hat",
+      "note": 42,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.055,
+          "p": 0.32,
+          "ff": 7800
+        },
+        {
+          "k": "n",
+          "d": 0.048,
+          "p": 0.34,
+          "f": "highpass",
+          "ff": 8200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-neon-arcade-ohat",
+      "name": "Synthwave: Neon Arcade — ohat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-neon-arcade",
+      "drumKitName": "Synthwave: Neon Arcade",
+      "pad": "ohat",
+      "note": 46,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.34,
+          "p": 0.34,
+          "ff": 7400
+        },
+        {
+          "k": "n",
+          "d": 0.32,
+          "p": 0.32,
+          "f": "highpass",
+          "ff": 7600
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-neon-arcade-tom",
+      "name": "Synthwave: Neon Arcade — tom",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-neon-arcade",
+      "drumKitName": "Synthwave: Neon Arcade",
+      "pad": "tom",
+      "note": 45,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 195,
+          "f1": 92,
+          "d": 0.28,
+          "p": 0.72
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 145,
+          "f1": 78,
+          "d": 0.14,
+          "p": 0.25
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-neon-arcade-crash",
+      "name": "Synthwave: Neon Arcade — crash",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-neon-arcade",
+      "drumKitName": "Synthwave: Neon Arcade",
+      "pad": "crash",
+      "note": 49,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 410,
+          "d": 0.85,
+          "p": 0.32,
+          "ff": 5800
+        },
+        {
+          "k": "n",
+          "d": 0.9,
+          "p": 0.38,
+          "f": "highpass",
+          "ff": 5200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-neon-arcade-ride",
+      "name": "Synthwave: Neon Arcade — ride",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-neon-arcade",
+      "drumKitName": "Synthwave: Neon Arcade",
+      "pad": "ride",
+      "note": 51,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 520,
+          "d": 0.55,
+          "p": 0.28,
+          "ff": 6800
+        },
+        {
+          "k": "n",
+          "d": 0.45,
+          "p": 0.2,
+          "f": "bandpass",
+          "ff": 7800,
+          "q": 2.2
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-neon-arcade-rim",
+      "name": "Synthwave: Neon Arcade — rim",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-neon-arcade",
+      "drumKitName": "Synthwave: Neon Arcade",
+      "pad": "rim",
+      "note": 37,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 840,
+          "f1": 420,
+          "d": 0.032,
+          "p": 0.58
+        },
+        {
+          "k": "n",
+          "d": 0.024,
+          "p": 0.35,
+          "f": "bandpass",
+          "ff": 3200,
+          "q": 2.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-neon-arcade-shaker",
+      "name": "Synthwave: Neon Arcade — shaker",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-neon-arcade",
+      "drumKitName": "Synthwave: Neon Arcade",
+      "pad": "shaker",
+      "note": 70,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.075,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 6500,
+          "q": 2,
+          "att": 0.012
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-neon-arcade-cowbell",
+      "name": "Synthwave: Neon Arcade — cowbell",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-neon-arcade",
+      "drumKitName": "Synthwave: Neon Arcade",
+      "pad": "cowbell",
+      "note": 56,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 540,
+          "f1": 540,
+          "d": 0.16,
+          "p": 0.32,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        },
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 800,
+          "f1": 800,
+          "d": 0.14,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-neon-arcade-conga",
+      "name": "Synthwave: Neon Arcade — conga",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-neon-arcade",
+      "drumKitName": "Synthwave: Neon Arcade",
+      "pad": "conga",
+      "note": 63,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 310,
+          "f1": 195,
+          "d": 0.18,
+          "p": 0.65
+        },
+        {
+          "k": "n",
+          "d": 0.02,
+          "p": 0.22,
+          "f": "bandpass",
+          "ff": 1400,
+          "q": 1.8
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-neon-arcade-timpani",
+      "name": "Synthwave: Neon Arcade — timpani",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-neon-arcade",
+      "drumKitName": "Synthwave: Neon Arcade",
+      "pad": "timpani",
+      "note": 41,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 135,
+          "f1": 88,
+          "d": 0.58,
+          "p": 0.75
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 202,
+          "f1": 132,
+          "d": 0.32,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-neon-arcade-sub808",
+      "name": "Synthwave: Neon Arcade — sub808",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-neon-arcade",
+      "drumKitName": "Synthwave: Neon Arcade",
+      "pad": "sub808",
+      "note": 35,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 110,
+          "f1": 36,
+          "d": 0.72,
+          "p": 0.85
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 74,
+          "f1": 36,
+          "d": 0.35,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-neon-arcade-zap",
+      "name": "Synthwave: Neon Arcade — zap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-neon-arcade",
+      "drumKitName": "Synthwave: Neon Arcade",
+      "pad": "zap",
+      "note": 81,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sawtooth",
+          "f0": 2200,
+          "f1": 140,
+          "d": 0.18,
+          "p": 0.5,
+          "f": "lowpass",
+          "ff": 4200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-vhs-club-kick",
+      "name": "Synthwave: VHS Club — kick",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-vhs-club",
+      "drumKitName": "Synthwave: VHS Club",
+      "pad": "kick",
+      "note": 36,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 148,
+          "f1": 42,
+          "d": 0.25,
+          "p": 0.9
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-vhs-club-snare",
+      "name": "Synthwave: VHS Club — snare",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-vhs-club",
+      "drumKitName": "Synthwave: VHS Club",
+      "pad": "snare",
+      "note": 38,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 220,
+          "f1": 122,
+          "d": 0.15,
+          "p": 0.6
+        },
+        {
+          "k": "n",
+          "d": 0.24,
+          "p": 0.72,
+          "f": "bandpass",
+          "ff": 2000,
+          "q": 1
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-vhs-club-clap",
+      "name": "Synthwave: VHS Club — clap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-vhs-club",
+      "drumKitName": "Synthwave: VHS Club",
+      "pad": "clap",
+      "note": 39,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.025,
+          "p": 0.55,
+          "f": "bandpass",
+          "ff": 1600,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.028,
+          "p": 0.5,
+          "f": "bandpass",
+          "ff": 1750,
+          "delay": 0.011,
+          "q": 1.6
+        },
+        {
+          "k": "n",
+          "d": 0.14,
+          "p": 0.45,
+          "f": "bandpass",
+          "ff": 1500,
+          "delay": 0.022,
+          "q": 1.1
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-vhs-club-hat",
+      "name": "Synthwave: VHS Club — hat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-vhs-club",
+      "drumKitName": "Synthwave: VHS Club",
+      "pad": "hat",
+      "note": 42,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.055,
+          "p": 0.32,
+          "ff": 7800
+        },
+        {
+          "k": "n",
+          "d": 0.048,
+          "p": 0.34,
+          "f": "highpass",
+          "ff": 8200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-vhs-club-ohat",
+      "name": "Synthwave: VHS Club — ohat",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-vhs-club",
+      "drumKitName": "Synthwave: VHS Club",
+      "pad": "ohat",
+      "note": 46,
+      "chokeGroup": "hihat",
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 320,
+          "d": 0.34,
+          "p": 0.34,
+          "ff": 7400
+        },
+        {
+          "k": "n",
+          "d": 0.32,
+          "p": 0.32,
+          "f": "highpass",
+          "ff": 7600
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-vhs-club-tom",
+      "name": "Synthwave: VHS Club — tom",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-vhs-club",
+      "drumKitName": "Synthwave: VHS Club",
+      "pad": "tom",
+      "note": 45,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 195,
+          "f1": 92,
+          "d": 0.28,
+          "p": 0.72
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 145,
+          "f1": 78,
+          "d": 0.14,
+          "p": 0.25
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-vhs-club-crash",
+      "name": "Synthwave: VHS Club — crash",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-vhs-club",
+      "drumKitName": "Synthwave: VHS Club",
+      "pad": "crash",
+      "note": 49,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 410,
+          "d": 0.85,
+          "p": 0.32,
+          "ff": 5800
+        },
+        {
+          "k": "n",
+          "d": 0.9,
+          "p": 0.38,
+          "f": "highpass",
+          "ff": 5200
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-vhs-club-ride",
+      "name": "Synthwave: VHS Club — ride",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-vhs-club",
+      "drumKitName": "Synthwave: VHS Club",
+      "pad": "ride",
+      "note": 51,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "m",
+          "f0": 520,
+          "d": 0.55,
+          "p": 0.28,
+          "ff": 6800
+        },
+        {
+          "k": "n",
+          "d": 0.45,
+          "p": 0.2,
+          "f": "bandpass",
+          "ff": 7800,
+          "q": 2.2
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-vhs-club-rim",
+      "name": "Synthwave: VHS Club — rim",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-vhs-club",
+      "drumKitName": "Synthwave: VHS Club",
+      "pad": "rim",
+      "note": 37,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 840,
+          "f1": 420,
+          "d": 0.032,
+          "p": 0.58
+        },
+        {
+          "k": "n",
+          "d": 0.024,
+          "p": 0.35,
+          "f": "bandpass",
+          "ff": 3200,
+          "q": 2.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-vhs-club-shaker",
+      "name": "Synthwave: VHS Club — shaker",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-vhs-club",
+      "drumKitName": "Synthwave: VHS Club",
+      "pad": "shaker",
+      "note": 70,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "n",
+          "d": 0.075,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 6500,
+          "q": 2,
+          "att": 0.012
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-vhs-club-cowbell",
+      "name": "Synthwave: VHS Club — cowbell",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-vhs-club",
+      "drumKitName": "Synthwave: VHS Club",
+      "pad": "cowbell",
+      "note": 56,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 540,
+          "f1": 540,
+          "d": 0.16,
+          "p": 0.32,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        },
+        {
+          "k": "o",
+          "w": "square",
+          "f0": 800,
+          "f1": 800,
+          "d": 0.14,
+          "p": 0.28,
+          "f": "bandpass",
+          "ff": 840,
+          "q": 3.5
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-vhs-club-conga",
+      "name": "Synthwave: VHS Club — conga",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-vhs-club",
+      "drumKitName": "Synthwave: VHS Club",
+      "pad": "conga",
+      "note": 63,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 310,
+          "f1": 195,
+          "d": 0.18,
+          "p": 0.65
+        },
+        {
+          "k": "n",
+          "d": 0.02,
+          "p": 0.22,
+          "f": "bandpass",
+          "ff": 1400,
+          "q": 1.8
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-vhs-club-timpani",
+      "name": "Synthwave: VHS Club — timpani",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-vhs-club",
+      "drumKitName": "Synthwave: VHS Club",
+      "pad": "timpani",
+      "note": 41,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 135,
+          "f1": 88,
+          "d": 0.58,
+          "p": 0.75
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 202,
+          "f1": 132,
+          "d": 0.32,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-vhs-club-sub808",
+      "name": "Synthwave: VHS Club — sub808",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-vhs-club",
+      "drumKitName": "Synthwave: VHS Club",
+      "pad": "sub808",
+      "note": 35,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sine",
+          "f0": 110,
+          "f1": 36,
+          "d": 0.72,
+          "p": 0.85
+        },
+        {
+          "k": "o",
+          "w": "triangle",
+          "f0": 74,
+          "f1": 36,
+          "d": 0.35,
+          "p": 0.22
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-vhs-club-zap",
+      "name": "Synthwave: VHS Club — zap",
+      "kind": "drum",
+      "type": "synth",
+      "drumKitId": "sw80-vhs-club",
+      "drumKitName": "Synthwave: VHS Club",
+      "pad": "zap",
+      "note": 81,
+      "gain": 0,
+      "pan": 0,
+      "recipe": [
+        {
+          "k": "o",
+          "w": "sawtooth",
+          "f0": 1600,
+          "f1": 110,
+          "d": 0.14,
+          "p": 0.42,
+          "f": "lowpass",
+          "ff": 3400
+        }
+      ],
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    }
+  ],
+  "instruments": [
+    {
+      "id": "sw80-juno-poly",
+      "name": "Synthwave Juno Polysynth",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.018,
+        "release": 0.48
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "sawtooth",
+            -8,
+            0.44
+          ],
+          [
+            "sawtooth",
+            8,
+            0.44
+          ],
+          [
+            "square",
+            -1200,
+            0.24
+          ]
+        ],
+        "a": 0.018,
+        "d": 0.36,
+        "s": 0.68,
+        "r": 0.48,
+        "fc": 2400,
+        "vib": 0.12
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-neon-brass",
+      "name": "Synthwave Neon Brass",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "winds",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.035,
+        "release": 0.34
+      },
+      "recipe": {
+        "fam": "winds",
+        "waves": [
+          [
+            "sawtooth",
+            -9,
+            0.48
+          ],
+          [
+            "sawtooth",
+            9,
+            0.48
+          ],
+          [
+            "triangle",
+            0,
+            0.25
+          ]
+        ],
+        "a": 0.035,
+        "d": 0.3,
+        "s": 0.72,
+        "r": 0.34,
+        "fc": 2800,
+        "vib": 0.1
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-analog-saw-lead",
+      "name": "Synthwave Analog Saw Lead",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.01,
+        "release": 0.28
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "sawtooth",
+            -6,
+            0.5
+          ],
+          [
+            "sawtooth",
+            6,
+            0.5
+          ]
+        ],
+        "a": 0.01,
+        "d": 0.24,
+        "s": 0.74,
+        "r": 0.28,
+        "fc": 3600,
+        "vib": 0.18
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-outrun-arp",
+      "name": "Synthwave Outrun Arp Pluck",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.004,
+        "release": 0.22
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "sawtooth",
+            0,
+            0.55
+          ],
+          [
+            "square",
+            1200,
+            0.22
+          ]
+        ],
+        "a": 0.004,
+        "d": 0.2,
+        "s": 0.14,
+        "r": 0.22,
+        "fc": 3200,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-chorus-pad",
+      "name": "Synthwave Chorus Pad",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.35,
+        "release": 0.92
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "sawtooth",
+            -12,
+            0.36
+          ],
+          [
+            "sawtooth",
+            12,
+            0.36
+          ],
+          [
+            "triangle",
+            0,
+            0.4
+          ]
+        ],
+        "a": 0.35,
+        "d": 0.55,
+        "s": 0.8,
+        "r": 0.92,
+        "fc": 1650,
+        "vib": 0.16
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-horizon-pad",
+      "name": "Synthwave Horizon Pad",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.42,
+        "release": 1.05
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "triangle",
+            -10,
+            0.45
+          ],
+          [
+            "sine",
+            10,
+            0.45
+          ],
+          [
+            "sawtooth",
+            1200,
+            0.18
+          ]
+        ],
+        "a": 0.42,
+        "d": 0.62,
+        "s": 0.82,
+        "r": 1.05,
+        "fc": 1480,
+        "vib": 0.14
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-fm-ep",
+      "name": "Synthwave FM Electric Piano",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "keys",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.004,
+        "release": 0.55
+      },
+      "recipe": {
+        "fam": "keys",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.66
+          ],
+          [
+            "sine",
+            1200,
+            0.34
+          ],
+          [
+            "triangle",
+            2400,
+            0.14
+          ]
+        ],
+        "a": 0.004,
+        "d": 0.62,
+        "s": 0.32,
+        "r": 0.55,
+        "fc": 3400,
+        "vib": 0.12
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-dx-glass-keys",
+      "name": "Synthwave DX Glass Keys",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "keys",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.005,
+        "release": 0.62
+      },
+      "recipe": {
+        "fam": "keys",
+        "waves": [
+          [
+            "sine",
+            0,
+            0.6
+          ],
+          [
+            "triangle",
+            1200,
+            0.38
+          ],
+          [
+            "sine",
+            1900,
+            0.2
+          ]
+        ],
+        "a": 0.005,
+        "d": 0.54,
+        "s": 0.26,
+        "r": 0.62,
+        "fc": 3800,
+        "vib": 0.08
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-rolling-bass",
+      "name": "Synthwave Rolling Octave Bass",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bass",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.004,
+        "release": 0.16
+      },
+      "recipe": {
+        "fam": "bass",
+        "waves": [
+          [
+            "sawtooth",
+            0,
+            0.58
+          ],
+          [
+            "square",
+            -1200,
+            0.42
+          ]
+        ],
+        "a": 0.004,
+        "d": 0.18,
+        "s": 0.48,
+        "r": 0.16,
+        "fc": 1250,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-moog-sub",
+      "name": "Synthwave Moog Sub Bass",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bass",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.006,
+        "release": 0.26
+      },
+      "recipe": {
+        "fam": "bass",
+        "waves": [
+          [
+            "sawtooth",
+            -4,
+            0.48
+          ],
+          [
+            "triangle",
+            4,
+            0.48
+          ],
+          [
+            "sine",
+            -1200,
+            0.45
+          ]
+        ],
+        "a": 0.006,
+        "d": 0.28,
+        "s": 0.66,
+        "r": 0.26,
+        "fc": 680,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-slap-synth-bass",
+      "name": "Synthwave Slap Synth Bass",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bass",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.003,
+        "release": 0.18
+      },
+      "recipe": {
+        "fam": "bass",
+        "waves": [
+          [
+            "square",
+            0,
+            0.46
+          ],
+          [
+            "sawtooth",
+            1200,
+            0.32
+          ],
+          [
+            "sine",
+            0,
+            0.4
+          ]
+        ],
+        "a": 0.003,
+        "d": 0.16,
+        "s": 0.34,
+        "r": 0.18,
+        "fc": 2200,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-chorus-guitar",
+      "name": "Synthwave Chorus Guitar",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "guitar",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.006,
+        "release": 0.42
+      },
+      "recipe": {
+        "fam": "guitar",
+        "waves": [
+          [
+            "sawtooth",
+            -8,
+            0.38
+          ],
+          [
+            "triangle",
+            8,
+            0.48
+          ]
+        ],
+        "a": 0.006,
+        "d": 0.42,
+        "s": 0.28,
+        "r": 0.42,
+        "fc": 2600,
+        "vib": 0.14
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-solina-strings",
+      "name": "Synthwave Solina Strings",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "strings",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.24,
+        "release": 0.72
+      },
+      "recipe": {
+        "fam": "strings",
+        "waves": [
+          [
+            "sawtooth",
+            -11,
+            0.38
+          ],
+          [
+            "sawtooth",
+            11,
+            0.38
+          ],
+          [
+            "triangle",
+            1200,
+            0.2
+          ]
+        ],
+        "a": 0.24,
+        "d": 0.42,
+        "s": 0.82,
+        "r": 0.72,
+        "fc": 2100,
+        "vib": 0.22
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-arcade-bell",
+      "name": "Synthwave Arcade Bell",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "bells",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.003,
+        "release": 0.52
+      },
+      "recipe": {
+        "fam": "bells",
+        "waves": [
+          [
+            "square",
+            0,
+            0.32
+          ],
+          [
+            "sine",
+            1200,
+            0.55
+          ],
+          [
+            "triangle",
+            2400,
+            0.24
+          ]
+        ],
+        "a": 0.003,
+        "d": 0.46,
+        "s": 0.14,
+        "r": 0.52,
+        "fc": 4200,
+        "vib": 0
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-keytar-lead",
+      "name": "Synthwave Retro Keytar Lead",
+      "kind": "instrument",
+      "type": "synth",
+      "category": "synth",
+      "polyphony": 16,
+      "gain": 0,
+      "pan": 0,
+      "envelope": {
+        "attack": 0.008,
+        "release": 0.26
+      },
+      "recipe": {
+        "fam": "synth",
+        "waves": [
+          [
+            "sawtooth",
+            0,
+            0.54
+          ],
+          [
+            "square",
+            7,
+            0.36
+          ]
+        ],
+        "a": 0.008,
+        "d": 0.2,
+        "s": 0.76,
+        "r": 0.26,
+        "fc": 3800,
+        "vib": 0.24
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    }
+  ],
+  "drumKits": [
+    {
+      "id": "sw80-gated-80s",
+      "name": "Synthwave: Gated 80s",
+      "category": "classic",
+      "genre": "80s Synthwave",
+      "bus": {
+        "eq": {
+          "low": 3,
+          "mid": 1,
+          "high": 3
+        },
+        "drive": 0.24,
+        "comp": 3.6,
+        "room": {
+          "type": "gated",
+          "time": 0.52,
+          "mix": 0.26
+        }
+      },
+      "vinyl": false,
+      "chokeGroups": {
+        "hihat": [
+          "hat",
+          "ohat"
+        ]
+      },
+      "pieces": {
+        "kick": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 152,
+            "f1": 44,
+            "d": 0.26,
+            "p": 0.9
+          },
+          {
+            "k": "n",
+            "d": 0.016,
+            "p": 0.26,
+            "f": "bandpass",
+            "ff": 2800,
+            "q": 1.5
+          }
+        ],
+        "snare": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 235,
+            "f1": 130,
+            "d": 0.14,
+            "p": 0.62
+          },
+          {
+            "k": "n",
+            "d": 0.28,
+            "p": 0.78,
+            "f": "bandpass",
+            "ff": 2200,
+            "q": 0.9
+          }
+        ],
+        "clap": [
+          {
+            "k": "n",
+            "d": 0.025,
+            "p": 0.55,
+            "f": "bandpass",
+            "ff": 1600,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.028,
+            "p": 0.5,
+            "f": "bandpass",
+            "ff": 1750,
+            "delay": 0.011,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.14,
+            "p": 0.45,
+            "f": "bandpass",
+            "ff": 1500,
+            "delay": 0.022,
+            "q": 1.1
+          }
+        ],
+        "hat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.055,
+            "p": 0.32,
+            "ff": 7800
+          },
+          {
+            "k": "n",
+            "d": 0.048,
+            "p": 0.34,
+            "f": "highpass",
+            "ff": 8200
+          }
+        ],
+        "ohat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.34,
+            "p": 0.34,
+            "ff": 7400
+          },
+          {
+            "k": "n",
+            "d": 0.32,
+            "p": 0.32,
+            "f": "highpass",
+            "ff": 7600
+          }
+        ],
+        "tom": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 210,
+            "f1": 95,
+            "d": 0.36,
+            "p": 0.76
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 165,
+            "f1": 82,
+            "d": 0.18,
+            "p": 0.3
+          }
+        ],
+        "crash": [
+          {
+            "k": "m",
+            "f0": 410,
+            "d": 0.85,
+            "p": 0.32,
+            "ff": 5800
+          },
+          {
+            "k": "n",
+            "d": 0.9,
+            "p": 0.38,
+            "f": "highpass",
+            "ff": 5200
+          }
+        ],
+        "ride": [
+          {
+            "k": "m",
+            "f0": 520,
+            "d": 0.55,
+            "p": 0.28,
+            "ff": 6800
+          },
+          {
+            "k": "n",
+            "d": 0.45,
+            "p": 0.2,
+            "f": "bandpass",
+            "ff": 7800,
+            "q": 2.2
+          }
+        ],
+        "rim": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 840,
+            "f1": 420,
+            "d": 0.032,
+            "p": 0.58
+          },
+          {
+            "k": "n",
+            "d": 0.024,
+            "p": 0.35,
+            "f": "bandpass",
+            "ff": 3200,
+            "q": 2.5
+          }
+        ],
+        "shaker": [
+          {
+            "k": "n",
+            "d": 0.075,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 6500,
+            "q": 2,
+            "att": 0.012
+          }
+        ],
+        "cowbell": [
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 540,
+            "f1": 540,
+            "d": 0.16,
+            "p": 0.32,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          },
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 800,
+            "f1": 800,
+            "d": 0.14,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          }
+        ],
+        "conga": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 310,
+            "f1": 195,
+            "d": 0.18,
+            "p": 0.65
+          },
+          {
+            "k": "n",
+            "d": 0.02,
+            "p": 0.22,
+            "f": "bandpass",
+            "ff": 1400,
+            "q": 1.8
+          }
+        ],
+        "timpani": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 135,
+            "f1": 88,
+            "d": 0.58,
+            "p": 0.75
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 202,
+            "f1": 132,
+            "d": 0.32,
+            "p": 0.22
+          }
+        ],
+        "sub808": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 110,
+            "f1": 36,
+            "d": 0.72,
+            "p": 0.85
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 74,
+            "f1": 36,
+            "d": 0.35,
+            "p": 0.22
+          }
+        ],
+        "zap": [
+          {
+            "k": "o",
+            "w": "sawtooth",
+            "f0": 1600,
+            "f1": 110,
+            "d": 0.14,
+            "p": 0.42,
+            "f": "lowpass",
+            "ff": 3400
+          }
+        ]
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-linn-classic",
+      "name": "Synthwave: Linn Classic",
+      "category": "classic",
+      "genre": "80s Machine",
+      "bus": {
+        "eq": {
+          "low": 2,
+          "mid": 2,
+          "high": 2
+        },
+        "drive": 0.2,
+        "comp": 3.2,
+        "bits": 12,
+        "room": {
+          "type": "plate",
+          "time": 0.48,
+          "mix": 0.18
+        }
+      },
+      "vinyl": false,
+      "chokeGroups": {
+        "hihat": [
+          "hat",
+          "ohat"
+        ]
+      },
+      "pieces": {
+        "kick": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 142,
+            "f1": 48,
+            "d": 0.22,
+            "p": 0.88
+          },
+          {
+            "k": "n",
+            "d": 0.014,
+            "p": 0.24,
+            "f": "bandpass",
+            "ff": 2100,
+            "q": 1.4
+          }
+        ],
+        "snare": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 220,
+            "f1": 125,
+            "d": 0.12,
+            "p": 0.55
+          },
+          {
+            "k": "n",
+            "d": 0.18,
+            "p": 0.65,
+            "f": "bandpass",
+            "ff": 2400,
+            "q": 1.2
+          },
+          {
+            "k": "n",
+            "d": 0.09,
+            "p": 0.35,
+            "f": "highpass",
+            "ff": 4800
+          }
+        ],
+        "clap": [
+          {
+            "k": "n",
+            "d": 0.024,
+            "p": 0.6,
+            "f": "bandpass",
+            "ff": 1750,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.024,
+            "p": 0.54,
+            "f": "bandpass",
+            "ff": 1900,
+            "delay": 0.012,
+            "q": 1.5
+          },
+          {
+            "k": "n",
+            "d": 0.18,
+            "p": 0.5,
+            "f": "bandpass",
+            "ff": 1650,
+            "delay": 0.024,
+            "q": 1
+          }
+        ],
+        "hat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.055,
+            "p": 0.32,
+            "ff": 7800
+          },
+          {
+            "k": "n",
+            "d": 0.048,
+            "p": 0.34,
+            "f": "highpass",
+            "ff": 8200
+          }
+        ],
+        "ohat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.34,
+            "p": 0.34,
+            "ff": 7400
+          },
+          {
+            "k": "n",
+            "d": 0.32,
+            "p": 0.32,
+            "f": "highpass",
+            "ff": 7600
+          }
+        ],
+        "tom": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 195,
+            "f1": 92,
+            "d": 0.28,
+            "p": 0.72
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 145,
+            "f1": 78,
+            "d": 0.14,
+            "p": 0.25
+          }
+        ],
+        "crash": [
+          {
+            "k": "m",
+            "f0": 410,
+            "d": 0.85,
+            "p": 0.32,
+            "ff": 5800
+          },
+          {
+            "k": "n",
+            "d": 0.9,
+            "p": 0.38,
+            "f": "highpass",
+            "ff": 5200
+          }
+        ],
+        "ride": [
+          {
+            "k": "m",
+            "f0": 520,
+            "d": 0.55,
+            "p": 0.28,
+            "ff": 6800
+          },
+          {
+            "k": "n",
+            "d": 0.45,
+            "p": 0.2,
+            "f": "bandpass",
+            "ff": 7800,
+            "q": 2.2
+          }
+        ],
+        "rim": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 840,
+            "f1": 420,
+            "d": 0.032,
+            "p": 0.58
+          },
+          {
+            "k": "n",
+            "d": 0.024,
+            "p": 0.35,
+            "f": "bandpass",
+            "ff": 3200,
+            "q": 2.5
+          }
+        ],
+        "shaker": [
+          {
+            "k": "n",
+            "d": 0.075,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 6500,
+            "q": 2,
+            "att": 0.012
+          }
+        ],
+        "cowbell": [
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 540,
+            "f1": 540,
+            "d": 0.16,
+            "p": 0.32,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          },
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 800,
+            "f1": 800,
+            "d": 0.14,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          }
+        ],
+        "conga": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 310,
+            "f1": 195,
+            "d": 0.18,
+            "p": 0.65
+          },
+          {
+            "k": "n",
+            "d": 0.02,
+            "p": 0.22,
+            "f": "bandpass",
+            "ff": 1400,
+            "q": 1.8
+          }
+        ],
+        "timpani": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 135,
+            "f1": 88,
+            "d": 0.58,
+            "p": 0.75
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 202,
+            "f1": 132,
+            "d": 0.32,
+            "p": 0.22
+          }
+        ],
+        "sub808": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 110,
+            "f1": 36,
+            "d": 0.72,
+            "p": 0.85
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 74,
+            "f1": 36,
+            "d": 0.35,
+            "p": 0.22
+          }
+        ],
+        "zap": [
+          {
+            "k": "o",
+            "w": "sawtooth",
+            "f0": 1600,
+            "f1": 110,
+            "d": 0.14,
+            "p": 0.42,
+            "f": "lowpass",
+            "ff": 3400
+          }
+        ]
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-outrun-909",
+      "name": "Synthwave: Outrun 909",
+      "category": "pop",
+      "genre": "Outrun 909",
+      "bus": {
+        "eq": {
+          "low": 4,
+          "mid": 0,
+          "high": 3
+        },
+        "drive": 0.28,
+        "comp": 3.8,
+        "room": {
+          "type": "plate",
+          "time": 0.42,
+          "mix": 0.14
+        }
+      },
+      "vinyl": false,
+      "chokeGroups": {
+        "hihat": [
+          "hat",
+          "ohat"
+        ]
+      },
+      "pieces": {
+        "kick": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 172,
+            "f1": 44,
+            "d": 0.28,
+            "p": 0.92
+          },
+          {
+            "k": "n",
+            "d": 0.012,
+            "p": 0.3,
+            "f": "highpass",
+            "ff": 2600
+          }
+        ],
+        "snare": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 220,
+            "f1": 125,
+            "d": 0.12,
+            "p": 0.55
+          },
+          {
+            "k": "n",
+            "d": 0.18,
+            "p": 0.65,
+            "f": "bandpass",
+            "ff": 2400,
+            "q": 1.2
+          },
+          {
+            "k": "n",
+            "d": 0.09,
+            "p": 0.35,
+            "f": "highpass",
+            "ff": 4800
+          }
+        ],
+        "clap": [
+          {
+            "k": "n",
+            "d": 0.025,
+            "p": 0.55,
+            "f": "bandpass",
+            "ff": 1600,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.028,
+            "p": 0.5,
+            "f": "bandpass",
+            "ff": 1750,
+            "delay": 0.011,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.14,
+            "p": 0.45,
+            "f": "bandpass",
+            "ff": 1500,
+            "delay": 0.022,
+            "q": 1.1
+          }
+        ],
+        "hat": [
+          {
+            "k": "m",
+            "f0": 420,
+            "d": 0.052,
+            "p": 0.36,
+            "ff": 8400
+          },
+          {
+            "k": "n",
+            "d": 0.05,
+            "p": 0.36,
+            "f": "highpass",
+            "ff": 8800
+          }
+        ],
+        "ohat": [
+          {
+            "k": "m",
+            "f0": 420,
+            "d": 0.38,
+            "p": 0.38,
+            "ff": 7800
+          },
+          {
+            "k": "n",
+            "d": 0.36,
+            "p": 0.34,
+            "f": "highpass",
+            "ff": 8000
+          }
+        ],
+        "tom": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 195,
+            "f1": 92,
+            "d": 0.28,
+            "p": 0.72
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 145,
+            "f1": 78,
+            "d": 0.14,
+            "p": 0.25
+          }
+        ],
+        "crash": [
+          {
+            "k": "m",
+            "f0": 410,
+            "d": 0.85,
+            "p": 0.32,
+            "ff": 5800
+          },
+          {
+            "k": "n",
+            "d": 0.9,
+            "p": 0.38,
+            "f": "highpass",
+            "ff": 5200
+          }
+        ],
+        "ride": [
+          {
+            "k": "m",
+            "f0": 520,
+            "d": 0.55,
+            "p": 0.28,
+            "ff": 6800
+          },
+          {
+            "k": "n",
+            "d": 0.45,
+            "p": 0.2,
+            "f": "bandpass",
+            "ff": 7800,
+            "q": 2.2
+          }
+        ],
+        "rim": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 840,
+            "f1": 420,
+            "d": 0.032,
+            "p": 0.58
+          },
+          {
+            "k": "n",
+            "d": 0.024,
+            "p": 0.35,
+            "f": "bandpass",
+            "ff": 3200,
+            "q": 2.5
+          }
+        ],
+        "shaker": [
+          {
+            "k": "n",
+            "d": 0.075,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 6500,
+            "q": 2,
+            "att": 0.012
+          }
+        ],
+        "cowbell": [
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 540,
+            "f1": 540,
+            "d": 0.16,
+            "p": 0.32,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          },
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 800,
+            "f1": 800,
+            "d": 0.14,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          }
+        ],
+        "conga": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 310,
+            "f1": 195,
+            "d": 0.18,
+            "p": 0.65
+          },
+          {
+            "k": "n",
+            "d": 0.02,
+            "p": 0.22,
+            "f": "bandpass",
+            "ff": 1400,
+            "q": 1.8
+          }
+        ],
+        "timpani": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 135,
+            "f1": 88,
+            "d": 0.58,
+            "p": 0.75
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 202,
+            "f1": 132,
+            "d": 0.32,
+            "p": 0.22
+          }
+        ],
+        "sub808": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 110,
+            "f1": 36,
+            "d": 0.72,
+            "p": 0.85
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 74,
+            "f1": 36,
+            "d": 0.35,
+            "p": 0.22
+          }
+        ],
+        "zap": [
+          {
+            "k": "o",
+            "w": "sawtooth",
+            "f0": 1600,
+            "f1": 110,
+            "d": 0.14,
+            "p": 0.42,
+            "f": "lowpass",
+            "ff": 3400
+          }
+        ]
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-neon-arcade",
+      "name": "Synthwave: Neon Arcade",
+      "category": "pop",
+      "genre": "Retro Electronic",
+      "bus": {
+        "eq": {
+          "low": 2,
+          "mid": 1,
+          "high": 4
+        },
+        "drive": 0.22,
+        "comp": 3,
+        "bits": 10
+      },
+      "vinyl": false,
+      "chokeGroups": {
+        "hihat": [
+          "hat",
+          "ohat"
+        ]
+      },
+      "pieces": {
+        "kick": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 155,
+            "f1": 42,
+            "d": 0.26,
+            "p": 0.85
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 95,
+            "f1": 38,
+            "d": 0.12,
+            "p": 0.35
+          },
+          {
+            "k": "n",
+            "d": 0.015,
+            "p": 0.22,
+            "f": "highpass",
+            "ff": 1800
+          }
+        ],
+        "snare": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 260,
+            "f1": 140,
+            "d": 0.12,
+            "p": 0.54
+          },
+          {
+            "k": "n",
+            "d": 0.2,
+            "p": 0.68,
+            "f": "highpass",
+            "ff": 3000
+          }
+        ],
+        "clap": [
+          {
+            "k": "n",
+            "d": 0.025,
+            "p": 0.55,
+            "f": "bandpass",
+            "ff": 1600,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.028,
+            "p": 0.5,
+            "f": "bandpass",
+            "ff": 1750,
+            "delay": 0.011,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.14,
+            "p": 0.45,
+            "f": "bandpass",
+            "ff": 1500,
+            "delay": 0.022,
+            "q": 1.1
+          }
+        ],
+        "hat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.055,
+            "p": 0.32,
+            "ff": 7800
+          },
+          {
+            "k": "n",
+            "d": 0.048,
+            "p": 0.34,
+            "f": "highpass",
+            "ff": 8200
+          }
+        ],
+        "ohat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.34,
+            "p": 0.34,
+            "ff": 7400
+          },
+          {
+            "k": "n",
+            "d": 0.32,
+            "p": 0.32,
+            "f": "highpass",
+            "ff": 7600
+          }
+        ],
+        "tom": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 195,
+            "f1": 92,
+            "d": 0.28,
+            "p": 0.72
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 145,
+            "f1": 78,
+            "d": 0.14,
+            "p": 0.25
+          }
+        ],
+        "crash": [
+          {
+            "k": "m",
+            "f0": 410,
+            "d": 0.85,
+            "p": 0.32,
+            "ff": 5800
+          },
+          {
+            "k": "n",
+            "d": 0.9,
+            "p": 0.38,
+            "f": "highpass",
+            "ff": 5200
+          }
+        ],
+        "ride": [
+          {
+            "k": "m",
+            "f0": 520,
+            "d": 0.55,
+            "p": 0.28,
+            "ff": 6800
+          },
+          {
+            "k": "n",
+            "d": 0.45,
+            "p": 0.2,
+            "f": "bandpass",
+            "ff": 7800,
+            "q": 2.2
+          }
+        ],
+        "rim": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 840,
+            "f1": 420,
+            "d": 0.032,
+            "p": 0.58
+          },
+          {
+            "k": "n",
+            "d": 0.024,
+            "p": 0.35,
+            "f": "bandpass",
+            "ff": 3200,
+            "q": 2.5
+          }
+        ],
+        "shaker": [
+          {
+            "k": "n",
+            "d": 0.075,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 6500,
+            "q": 2,
+            "att": 0.012
+          }
+        ],
+        "cowbell": [
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 540,
+            "f1": 540,
+            "d": 0.16,
+            "p": 0.32,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          },
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 800,
+            "f1": 800,
+            "d": 0.14,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          }
+        ],
+        "conga": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 310,
+            "f1": 195,
+            "d": 0.18,
+            "p": 0.65
+          },
+          {
+            "k": "n",
+            "d": 0.02,
+            "p": 0.22,
+            "f": "bandpass",
+            "ff": 1400,
+            "q": 1.8
+          }
+        ],
+        "timpani": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 135,
+            "f1": 88,
+            "d": 0.58,
+            "p": 0.75
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 202,
+            "f1": 132,
+            "d": 0.32,
+            "p": 0.22
+          }
+        ],
+        "sub808": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 110,
+            "f1": 36,
+            "d": 0.72,
+            "p": 0.85
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 74,
+            "f1": 36,
+            "d": 0.35,
+            "p": 0.22
+          }
+        ],
+        "zap": [
+          {
+            "k": "o",
+            "w": "sawtooth",
+            "f0": 2200,
+            "f1": 140,
+            "d": 0.18,
+            "p": 0.5,
+            "f": "lowpass",
+            "ff": 4200
+          }
+        ]
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    },
+    {
+      "id": "sw80-vhs-club",
+      "name": "Synthwave: VHS Club",
+      "category": "classic",
+      "genre": "Italo / VHS",
+      "bus": {
+        "eq": {
+          "low": 3,
+          "mid": 0,
+          "high": 1
+        },
+        "drive": 0.3,
+        "comp": 3.4,
+        "room": {
+          "type": "gated",
+          "time": 0.46,
+          "mix": 0.22
+        }
+      },
+      "vinyl": true,
+      "chokeGroups": {
+        "hihat": [
+          "hat",
+          "ohat"
+        ]
+      },
+      "pieces": {
+        "kick": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 148,
+            "f1": 42,
+            "d": 0.25,
+            "p": 0.9
+          }
+        ],
+        "snare": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 220,
+            "f1": 122,
+            "d": 0.15,
+            "p": 0.6
+          },
+          {
+            "k": "n",
+            "d": 0.24,
+            "p": 0.72,
+            "f": "bandpass",
+            "ff": 2000,
+            "q": 1
+          }
+        ],
+        "clap": [
+          {
+            "k": "n",
+            "d": 0.025,
+            "p": 0.55,
+            "f": "bandpass",
+            "ff": 1600,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.028,
+            "p": 0.5,
+            "f": "bandpass",
+            "ff": 1750,
+            "delay": 0.011,
+            "q": 1.6
+          },
+          {
+            "k": "n",
+            "d": 0.14,
+            "p": 0.45,
+            "f": "bandpass",
+            "ff": 1500,
+            "delay": 0.022,
+            "q": 1.1
+          }
+        ],
+        "hat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.055,
+            "p": 0.32,
+            "ff": 7800
+          },
+          {
+            "k": "n",
+            "d": 0.048,
+            "p": 0.34,
+            "f": "highpass",
+            "ff": 8200
+          }
+        ],
+        "ohat": [
+          {
+            "k": "m",
+            "f0": 320,
+            "d": 0.34,
+            "p": 0.34,
+            "ff": 7400
+          },
+          {
+            "k": "n",
+            "d": 0.32,
+            "p": 0.32,
+            "f": "highpass",
+            "ff": 7600
+          }
+        ],
+        "tom": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 195,
+            "f1": 92,
+            "d": 0.28,
+            "p": 0.72
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 145,
+            "f1": 78,
+            "d": 0.14,
+            "p": 0.25
+          }
+        ],
+        "crash": [
+          {
+            "k": "m",
+            "f0": 410,
+            "d": 0.85,
+            "p": 0.32,
+            "ff": 5800
+          },
+          {
+            "k": "n",
+            "d": 0.9,
+            "p": 0.38,
+            "f": "highpass",
+            "ff": 5200
+          }
+        ],
+        "ride": [
+          {
+            "k": "m",
+            "f0": 520,
+            "d": 0.55,
+            "p": 0.28,
+            "ff": 6800
+          },
+          {
+            "k": "n",
+            "d": 0.45,
+            "p": 0.2,
+            "f": "bandpass",
+            "ff": 7800,
+            "q": 2.2
+          }
+        ],
+        "rim": [
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 840,
+            "f1": 420,
+            "d": 0.032,
+            "p": 0.58
+          },
+          {
+            "k": "n",
+            "d": 0.024,
+            "p": 0.35,
+            "f": "bandpass",
+            "ff": 3200,
+            "q": 2.5
+          }
+        ],
+        "shaker": [
+          {
+            "k": "n",
+            "d": 0.075,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 6500,
+            "q": 2,
+            "att": 0.012
+          }
+        ],
+        "cowbell": [
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 540,
+            "f1": 540,
+            "d": 0.16,
+            "p": 0.32,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          },
+          {
+            "k": "o",
+            "w": "square",
+            "f0": 800,
+            "f1": 800,
+            "d": 0.14,
+            "p": 0.28,
+            "f": "bandpass",
+            "ff": 840,
+            "q": 3.5
+          }
+        ],
+        "conga": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 310,
+            "f1": 195,
+            "d": 0.18,
+            "p": 0.65
+          },
+          {
+            "k": "n",
+            "d": 0.02,
+            "p": 0.22,
+            "f": "bandpass",
+            "ff": 1400,
+            "q": 1.8
+          }
+        ],
+        "timpani": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 135,
+            "f1": 88,
+            "d": 0.58,
+            "p": 0.75
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 202,
+            "f1": 132,
+            "d": 0.32,
+            "p": 0.22
+          }
+        ],
+        "sub808": [
+          {
+            "k": "o",
+            "w": "sine",
+            "f0": 110,
+            "f1": 36,
+            "d": 0.72,
+            "p": 0.85
+          },
+          {
+            "k": "o",
+            "w": "triangle",
+            "f0": 74,
+            "f1": 36,
+            "d": 0.35,
+            "p": 0.22
+          }
+        ],
+        "zap": [
+          {
+            "k": "o",
+            "w": "sawtooth",
+            "f0": 1600,
+            "f1": 110,
+            "d": 0.14,
+            "p": 0.42,
+            "f": "lowpass",
+            "ff": 3400
+          }
+        ]
+      },
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
+    }
+  ],
+  "clips": [
+    {
+      "id": "sw80-drum-01",
+      "title": "Outrun Four-on-the-Floor",
+      "category": "drum-loop",
+      "bpm": 118,
+      "key": "A",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Synthwave: Gated 80s",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 122,
+          "row": "kick"
+        },
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 86,
+          "row": "hat"
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 82,
+          "row": "hat"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 118,
+          "row": "kick"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 120,
+          "row": "snare"
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.25,
+          "note": 46,
+          "vel": 94,
+          "row": "ohat"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 122,
+          "row": "kick"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 86,
+          "row": "hat"
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 82,
+          "row": "hat"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 118,
+          "row": "kick"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 120,
+          "row": "snare"
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.25,
+          "note": 46,
+          "vel": 94,
+          "row": "ohat"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 122,
+          "row": "kick"
+        },
+        {
+          "beat": 4.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 82,
+          "row": "hat"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 118,
+          "row": "kick"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 120,
+          "row": "snare"
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.25,
+          "note": 46,
+          "vel": 94,
+          "row": "ohat"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 122,
+          "row": "kick"
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 82,
+          "row": "hat"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 118,
+          "row": "kick"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 120,
+          "row": "snare"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 45,
+          "vel": 108,
+          "row": "tom"
+        }
+      ]
+    },
+    {
+      "id": "sw80-drum-02",
+      "title": "Gated Power Beat",
+      "category": "drum-loop",
+      "bpm": 118,
+      "key": "A",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Synthwave: Gated 80s",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 124,
+          "row": "kick"
+        },
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 49,
+          "vel": 98,
+          "row": "crash"
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 86,
+          "row": "hat"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 122,
+          "row": "snare"
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 86,
+          "row": "hat"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 120,
+          "row": "kick"
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 116,
+          "row": "kick"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 122,
+          "row": "snare"
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 88,
+          "row": "hat"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 124,
+          "row": "kick"
+        },
+        {
+          "beat": 4.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 86,
+          "row": "hat"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 122,
+          "row": "snare"
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 86,
+          "row": "hat"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 120,
+          "row": "kick"
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.25,
+          "note": 45,
+          "vel": 112,
+          "row": "tom"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 122,
+          "row": "snare"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 45,
+          "vel": 114,
+          "row": "tom"
+        }
+      ]
+    },
+    {
+      "id": "sw80-drum-03",
+      "title": "Linn Disco Drive",
+      "category": "drum-loop",
+      "bpm": 118,
+      "key": "A",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Synthwave: Linn Classic",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 120,
+          "row": "kick"
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.25,
+          "note": 46,
+          "vel": 92,
+          "row": "ohat"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 118,
+          "row": "kick"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 39,
+          "vel": 116,
+          "row": "clap"
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.25,
+          "note": 46,
+          "vel": 92,
+          "row": "ohat"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 120,
+          "row": "kick"
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.25,
+          "note": 46,
+          "vel": 92,
+          "row": "ohat"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 118,
+          "row": "kick"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 39,
+          "vel": 116,
+          "row": "clap"
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.25,
+          "note": 46,
+          "vel": 92,
+          "row": "ohat"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 120,
+          "row": "kick"
+        },
+        {
+          "beat": 4.5,
+          "durBeats": 0.25,
+          "note": 46,
+          "vel": 92,
+          "row": "ohat"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 118,
+          "row": "kick"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 39,
+          "vel": 116,
+          "row": "clap"
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.25,
+          "note": 46,
+          "vel": 92,
+          "row": "ohat"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 120,
+          "row": "kick"
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.25,
+          "note": 46,
+          "vel": 92,
+          "row": "ohat"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 118,
+          "row": "kick"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 39,
+          "vel": 118,
+          "row": "clap"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 56,
+          "vel": 102,
+          "row": "cowbell"
+        }
+      ]
+    },
+    {
+      "id": "sw80-drum-04",
+      "title": "Neon 909 Pulse",
+      "category": "drum-loop",
+      "bpm": 118,
+      "key": "A",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Synthwave: Outrun 909",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 124,
+          "row": "kick"
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 88,
+          "row": "hat"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 120,
+          "row": "kick"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 116,
+          "row": "snare"
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 88,
+          "row": "hat"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 124,
+          "row": "kick"
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.25,
+          "note": 46,
+          "vel": 96,
+          "row": "ohat"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 120,
+          "row": "kick"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 116,
+          "row": "snare"
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 88,
+          "row": "hat"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 124,
+          "row": "kick"
+        },
+        {
+          "beat": 4.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 88,
+          "row": "hat"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 120,
+          "row": "kick"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 116,
+          "row": "snare"
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 88,
+          "row": "hat"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 124,
+          "row": "kick"
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.25,
+          "note": 46,
+          "vel": 96,
+          "row": "ohat"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 120,
+          "row": "kick"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 118,
+          "row": "snare"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 39,
+          "vel": 112,
+          "row": "clap"
+        }
+      ]
+    },
+    {
+      "id": "sw80-drum-05",
+      "title": "Arcade Tom Fill",
+      "category": "drum-loop",
+      "bpm": 118,
+      "key": "A",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Synthwave: Neon Arcade",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 120,
+          "row": "kick"
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 84,
+          "row": "hat"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 118,
+          "row": "snare"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 118,
+          "row": "kick"
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.25,
+          "note": 81,
+          "vel": 98,
+          "row": "zap"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 118,
+          "row": "snare"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 120,
+          "row": "kick"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 118,
+          "row": "snare"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 45,
+          "vel": 114,
+          "row": "tom"
+        },
+        {
+          "beat": 6.25,
+          "durBeats": 0.25,
+          "note": 45,
+          "vel": 108,
+          "row": "tom"
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.25,
+          "note": 45,
+          "vel": 114,
+          "row": "tom"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 45,
+          "vel": 116,
+          "row": "tom"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 120,
+          "row": "snare"
+        }
+      ]
+    },
+    {
+      "id": "sw80-drum-06",
+      "title": "VHS Slow Cruiser",
+      "category": "drum-loop",
+      "bpm": 118,
+      "key": "A",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Synthwave: VHS Club",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 120,
+          "row": "kick"
+        },
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 82,
+          "row": "hat"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 80,
+          "row": "hat"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 120,
+          "row": "snare"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 39,
+          "vel": 108,
+          "row": "clap"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 82,
+          "row": "hat"
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 114,
+          "row": "kick"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 82,
+          "row": "hat"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 116,
+          "row": "kick"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 120,
+          "row": "snare"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 42,
+          "vel": 84,
+          "row": "hat"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 46,
+          "vel": 92,
+          "row": "ohat"
+        }
+      ]
+    },
+    {
+      "id": "sw80-drum-07",
+      "title": "Midnight Highway Ride",
+      "category": "drum-loop",
+      "bpm": 118,
+      "key": "A",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Synthwave: Linn Classic",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 122,
+          "row": "kick"
+        },
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 51,
+          "vel": 88,
+          "row": "ride"
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.25,
+          "note": 51,
+          "vel": 80,
+          "row": "ride"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 118,
+          "row": "snare"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 51,
+          "vel": 88,
+          "row": "ride"
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.25,
+          "note": 51,
+          "vel": 80,
+          "row": "ride"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 120,
+          "row": "kick"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 51,
+          "vel": 88,
+          "row": "ride"
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 114,
+          "row": "kick"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 118,
+          "row": "snare"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 51,
+          "vel": 88,
+          "row": "ride"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 122,
+          "row": "kick"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 51,
+          "vel": 88,
+          "row": "ride"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 118,
+          "row": "snare"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 51,
+          "vel": 88,
+          "row": "ride"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 120,
+          "row": "kick"
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.25,
+          "note": 51,
+          "vel": 84,
+          "row": "ride"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 120,
+          "row": "snare"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 49,
+          "vel": 96,
+          "row": "crash"
+        }
+      ]
+    },
+    {
+      "id": "sw80-drum-08",
+      "title": "Electro Clap Stomp",
+      "category": "drum-loop",
+      "bpm": 118,
+      "key": "A",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Synthwave: Outrun 909",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 122,
+          "row": "kick"
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 82,
+          "row": "shaker"
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.25,
+          "note": 39,
+          "vel": 118,
+          "row": "clap"
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 82,
+          "row": "shaker"
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 120,
+          "row": "kick"
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 84,
+          "row": "shaker"
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.25,
+          "note": 39,
+          "vel": 118,
+          "row": "clap"
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.25,
+          "note": 37,
+          "vel": 104,
+          "row": "rim"
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 122,
+          "row": "kick"
+        },
+        {
+          "beat": 4.5,
+          "durBeats": 0.25,
+          "note": 70,
+          "vel": 82,
+          "row": "shaker"
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.25,
+          "note": 39,
+          "vel": 118,
+          "row": "clap"
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 112,
+          "row": "kick"
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.25,
+          "note": 36,
+          "vel": 120,
+          "row": "kick"
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.25,
+          "note": 46,
+          "vel": 94,
+          "row": "ohat"
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.25,
+          "note": 39,
+          "vel": 120,
+          "row": "clap"
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.25,
+          "note": 38,
+          "vel": 114,
+          "row": "snare"
+        }
+      ]
+    },
+    {
+      "id": "sw80-bass-01",
+      "title": "Rolling 8th-Note Am",
+      "category": "bass",
+      "bpm": 118,
+      "key": "A",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Synthwave Rolling Octave Bass",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.4,
+          "note": 45,
+          "vel": 114
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.4,
+          "note": 45,
+          "vel": 104
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.4,
+          "note": 45,
+          "vel": 112
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.4,
+          "note": 45,
+          "vel": 104
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.4,
+          "note": 41,
+          "vel": 114
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.4,
+          "note": 41,
+          "vel": 104
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.4,
+          "note": 41,
+          "vel": 112
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.4,
+          "note": 41,
+          "vel": 104
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.4,
+          "note": 48,
+          "vel": 114
+        },
+        {
+          "beat": 4.5,
+          "durBeats": 0.4,
+          "note": 48,
+          "vel": 104
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.4,
+          "note": 48,
+          "vel": 112
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.4,
+          "note": 48,
+          "vel": 104
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.4,
+          "note": 43,
+          "vel": 114
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.4,
+          "note": 43,
+          "vel": 104
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.4,
+          "note": 43,
+          "vel": 112
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.4,
+          "note": 43,
+          "vel": 104
+        }
+      ]
+    },
+    {
+      "id": "sw80-bass-02",
+      "title": "Octave Disco Pump",
+      "category": "bass",
+      "bpm": 118,
+      "key": "A",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Synthwave Rolling Octave Bass",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.4,
+          "note": 45,
+          "vel": 116
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.4,
+          "note": 57,
+          "vel": 106
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.4,
+          "note": 45,
+          "vel": 114
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.4,
+          "note": 57,
+          "vel": 106
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.4,
+          "note": 41,
+          "vel": 116
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.4,
+          "note": 53,
+          "vel": 106
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.4,
+          "note": 41,
+          "vel": 114
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.4,
+          "note": 53,
+          "vel": 106
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.4,
+          "note": 43,
+          "vel": 116
+        },
+        {
+          "beat": 4.5,
+          "durBeats": 0.4,
+          "note": 55,
+          "vel": 106
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.4,
+          "note": 43,
+          "vel": 114
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.4,
+          "note": 55,
+          "vel": 106
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.4,
+          "note": 40,
+          "vel": 116
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.4,
+          "note": 52,
+          "vel": 106
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.4,
+          "note": 40,
+          "vel": 114
+        },
+        {
+          "beat": 7.5,
+          "durBeats": 0.4,
+          "note": 52,
+          "vel": 106
+        }
+      ]
+    },
+    {
+      "id": "sw80-bass-03",
+      "title": "Moog Midnight Sub",
+      "category": "bass",
+      "bpm": 118,
+      "key": "A",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Synthwave Moog Sub Bass",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 45,
+          "vel": 114
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 41,
+          "vel": 112
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 43,
+          "vel": 112
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 40,
+          "vel": 114
+        }
+      ]
+    },
+    {
+      "id": "sw80-bass-04",
+      "title": "Slap Funk 80s",
+      "category": "bass",
+      "bpm": 118,
+      "key": "A",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Synthwave Slap Synth Bass",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.5,
+          "note": 45,
+          "vel": 118
+        },
+        {
+          "beat": 0.75,
+          "durBeats": 0.5,
+          "note": 45,
+          "vel": 106
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.5,
+          "note": 57,
+          "vel": 112
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.75,
+          "note": 48,
+          "vel": 114
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.75,
+          "note": 43,
+          "vel": 112
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.5,
+          "note": 41,
+          "vel": 116
+        },
+        {
+          "beat": 4.75,
+          "durBeats": 0.5,
+          "note": 41,
+          "vel": 106
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.5,
+          "note": 53,
+          "vel": 112
+        },
+        {
+          "beat": 6,
+          "durBeats": 1,
+          "note": 43,
+          "vel": 114
+        },
+        {
+          "beat": 7,
+          "durBeats": 1,
+          "note": 40,
+          "vel": 114
+        }
+      ]
+    },
+    {
+      "id": "sw80-bass-05",
+      "title": "Driving Pedaltone",
+      "category": "bass",
+      "bpm": 118,
+      "key": "A",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Synthwave Rolling Octave Bass",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.4,
+          "note": 45,
+          "vel": 114
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.4,
+          "note": 45,
+          "vel": 102
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.4,
+          "note": 45,
+          "vel": 110
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.4,
+          "note": 45,
+          "vel": 102
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.4,
+          "note": 45,
+          "vel": 114
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.4,
+          "note": 45,
+          "vel": 102
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.4,
+          "note": 45,
+          "vel": 110
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.4,
+          "note": 48,
+          "vel": 106
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.4,
+          "note": 41,
+          "vel": 114
+        },
+        {
+          "beat": 4.5,
+          "durBeats": 0.4,
+          "note": 41,
+          "vel": 102
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.4,
+          "note": 41,
+          "vel": 110
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.4,
+          "note": 41,
+          "vel": 102
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.4,
+          "note": 43,
+          "vel": 114
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.4,
+          "note": 43,
+          "vel": 102
+        },
+        {
+          "beat": 7,
+          "durBeats": 0.8,
+          "note": 45,
+          "vel": 116
+        }
+      ]
+    },
+    {
+      "id": "sw80-bass-06",
+      "title": "Neon Syncopated Pulse",
+      "category": "bass",
+      "bpm": 118,
+      "key": "A",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Synthwave Moog Sub Bass",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 1,
+          "note": 45,
+          "vel": 116
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.5,
+          "note": 45,
+          "vel": 106
+        },
+        {
+          "beat": 2,
+          "durBeats": 1,
+          "note": 48,
+          "vel": 114
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.5,
+          "note": 43,
+          "vel": 108
+        },
+        {
+          "beat": 4,
+          "durBeats": 1,
+          "note": 41,
+          "vel": 116
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.5,
+          "note": 41,
+          "vel": 106
+        },
+        {
+          "beat": 6,
+          "durBeats": 1.5,
+          "note": 43,
+          "vel": 114
+        }
+      ]
+    },
+    {
+      "id": "sw80-mel-01",
+      "title": "Outrun Sunset Lead",
+      "category": "melody",
+      "bpm": 118,
+      "key": "A",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Synthwave Analog Saw Lead",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 1,
+          "note": 69,
+          "vel": 104
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.5,
+          "note": 72,
+          "vel": 98
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 1.5,
+          "note": 76,
+          "vel": 108
+        },
+        {
+          "beat": 3,
+          "durBeats": 1,
+          "note": 74,
+          "vel": 100
+        },
+        {
+          "beat": 4,
+          "durBeats": 1,
+          "note": 72,
+          "vel": 102
+        },
+        {
+          "beat": 5,
+          "durBeats": 1,
+          "note": 71,
+          "vel": 98
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 69,
+          "vel": 104
+        }
+      ]
+    },
+    {
+      "id": "sw80-mel-02",
+      "title": "Neon Arp Sequence",
+      "category": "melody",
+      "bpm": 118,
+      "key": "A",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Synthwave Outrun Arp Pluck",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.5,
+          "note": 69,
+          "vel": 98
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.5,
+          "note": 72,
+          "vel": 94
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.5,
+          "note": 76,
+          "vel": 100
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.5,
+          "note": 81,
+          "vel": 104
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.5,
+          "note": 76,
+          "vel": 96
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.5,
+          "note": 72,
+          "vel": 92
+        },
+        {
+          "beat": 3,
+          "durBeats": 0.5,
+          "note": 76,
+          "vel": 98
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.5,
+          "note": 72,
+          "vel": 92
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.5,
+          "note": 65,
+          "vel": 98
+        },
+        {
+          "beat": 4.5,
+          "durBeats": 0.5,
+          "note": 69,
+          "vel": 94
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.5,
+          "note": 72,
+          "vel": 100
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.5,
+          "note": 77,
+          "vel": 104
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.5,
+          "note": 74,
+          "vel": 98
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 0.5,
+          "note": 71,
+          "vel": 94
+        },
+        {
+          "beat": 7,
+          "durBeats": 1,
+          "note": 67,
+          "vel": 98
+        }
+      ]
+    },
+    {
+      "id": "sw80-mel-03",
+      "title": "Keytar Hero Riff",
+      "category": "melody",
+      "bpm": 118,
+      "key": "A",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Synthwave Retro Keytar Lead",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.75,
+          "note": 76,
+          "vel": 106
+        },
+        {
+          "beat": 0.75,
+          "durBeats": 0.75,
+          "note": 79,
+          "vel": 104
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 1,
+          "note": 81,
+          "vel": 110
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.5,
+          "note": 79,
+          "vel": 100
+        },
+        {
+          "beat": 3,
+          "durBeats": 1,
+          "note": 76,
+          "vel": 104
+        },
+        {
+          "beat": 4,
+          "durBeats": 1,
+          "note": 74,
+          "vel": 102
+        },
+        {
+          "beat": 5,
+          "durBeats": 1,
+          "note": 72,
+          "vel": 100
+        },
+        {
+          "beat": 6,
+          "durBeats": 0.5,
+          "note": 74,
+          "vel": 102
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 1.5,
+          "note": 76,
+          "vel": 108
+        }
+      ]
+    },
+    {
+      "id": "sw80-mel-04",
+      "title": "Arcade Bell Counter",
+      "category": "melody",
+      "bpm": 118,
+      "key": "A",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Synthwave Arcade Bell",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.5,
+          "note": 81,
+          "vel": 96
+        },
+        {
+          "beat": 1,
+          "durBeats": 0.5,
+          "note": 76,
+          "vel": 92
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.5,
+          "note": 79,
+          "vel": 96
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 0.5,
+          "note": 76,
+          "vel": 90
+        },
+        {
+          "beat": 3,
+          "durBeats": 1,
+          "note": 72,
+          "vel": 94
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.5,
+          "note": 77,
+          "vel": 96
+        },
+        {
+          "beat": 5,
+          "durBeats": 0.5,
+          "note": 76,
+          "vel": 92
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.5,
+          "note": 74,
+          "vel": 94
+        },
+        {
+          "beat": 6.5,
+          "durBeats": 1.5,
+          "note": 71,
+          "vel": 92
+        }
+      ]
+    },
+    {
+      "id": "sw80-mel-05",
+      "title": "FM EP Dreamy Hook",
+      "category": "melody",
+      "bpm": 118,
+      "key": "A",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Synthwave FM Electric Piano",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 1.5,
+          "note": 72,
+          "vel": 96
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.5,
+          "note": 74,
+          "vel": 90
+        },
+        {
+          "beat": 2,
+          "durBeats": 1.5,
+          "note": 76,
+          "vel": 98
+        },
+        {
+          "beat": 3.5,
+          "durBeats": 0.5,
+          "note": 74,
+          "vel": 90
+        },
+        {
+          "beat": 4,
+          "durBeats": 1.5,
+          "note": 72,
+          "vel": 96
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.5,
+          "note": 71,
+          "vel": 90
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 69,
+          "vel": 96
+        }
+      ]
+    },
+    {
+      "id": "sw80-mel-06",
+      "title": "Chorus Guitar Top",
+      "category": "melody",
+      "bpm": 118,
+      "key": "A",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Synthwave Chorus Guitar",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.5,
+          "note": 69,
+          "vel": 96
+        },
+        {
+          "beat": 0.5,
+          "durBeats": 0.5,
+          "note": 76,
+          "vel": 94
+        },
+        {
+          "beat": 1,
+          "durBeats": 1,
+          "note": 72,
+          "vel": 98
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.5,
+          "note": 74,
+          "vel": 94
+        },
+        {
+          "beat": 2.5,
+          "durBeats": 1.5,
+          "note": 76,
+          "vel": 100
+        },
+        {
+          "beat": 4,
+          "durBeats": 1,
+          "note": 72,
+          "vel": 96
+        },
+        {
+          "beat": 5,
+          "durBeats": 1,
+          "note": 71,
+          "vel": 94
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 69,
+          "vel": 98
+        }
+      ]
+    },
+    {
+      "id": "sw80-chd-01",
+      "title": "Am - F - C - G (Outrun Anthem)",
+      "category": "chords",
+      "bpm": 118,
+      "key": "A",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Synthwave Juno Polysynth",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 94
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 94
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 64,
+          "vel": 94
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 94
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 94
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 94
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 48,
+          "vel": 94
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 52,
+          "vel": 94
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 94
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 94
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 94
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 59,
+          "vel": 94
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 62,
+          "vel": 94
+        }
+      ]
+    },
+    {
+      "id": "sw80-chd-02",
+      "title": "Am - G - F - E (Neon Drama)",
+      "category": "chords",
+      "bpm": 118,
+      "key": "A",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Synthwave Neon Brass",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 98
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 98
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 64,
+          "vel": 98
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 96
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 59,
+          "vel": 96
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 62,
+          "vel": 96
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 96
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 96
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 96
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 52,
+          "vel": 98
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 56,
+          "vel": 98
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 59,
+          "vel": 98
+        }
+      ]
+    },
+    {
+      "id": "sw80-chd-03",
+      "title": "F - G - Am - C (Heroic)",
+      "category": "chords",
+      "bpm": 118,
+      "key": "A",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Synthwave Chorus Pad",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 90
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 90
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 90
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 90
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 59,
+          "vel": 90
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 62,
+          "vel": 90
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 92
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 92
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 64,
+          "vel": 92
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 92
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 64,
+          "vel": 92
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 67,
+          "vel": 92
+        }
+      ]
+    },
+    {
+      "id": "sw80-chd-04",
+      "title": "Am7 - Dm7 - G7 - Cmaj7",
+      "category": "chords",
+      "bpm": 118,
+      "key": "A",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Synthwave FM Electric Piano",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 92
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 92
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 64,
+          "vel": 92
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 67,
+          "vel": 92
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 50,
+          "vel": 92
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 92
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 92
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 92
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 92
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 59,
+          "vel": 92
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 62,
+          "vel": 92
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 65,
+          "vel": 92
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 48,
+          "vel": 92
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 52,
+          "vel": 92
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 92
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 59,
+          "vel": 92
+        }
+      ]
+    },
+    {
+      "id": "sw80-chd-05",
+      "title": "Am - Em - F - G",
+      "category": "chords",
+      "bpm": 118,
+      "key": "A",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Synthwave Solina Strings",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 90
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 90
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 64,
+          "vel": 90
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 52,
+          "vel": 88
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 88
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 59,
+          "vel": 88
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 90
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 90
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 90
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 92
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 59,
+          "vel": 92
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 62,
+          "vel": 92
+        }
+      ]
+    },
+    {
+      "id": "sw80-chd-06",
+      "title": "Dm - Am - F - G",
+      "category": "chords",
+      "bpm": 118,
+      "key": "A",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Synthwave Juno Polysynth",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 50,
+          "vel": 94
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 94
+        },
+        {
+          "beat": 0,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 94
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 94
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 94
+        },
+        {
+          "beat": 2,
+          "durBeats": 2,
+          "note": 64,
+          "vel": 94
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 53,
+          "vel": 94
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 57,
+          "vel": 94
+        },
+        {
+          "beat": 4,
+          "durBeats": 2,
+          "note": 60,
+          "vel": 94
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 55,
+          "vel": 94
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 59,
+          "vel": 94
+        },
+        {
+          "beat": 6,
+          "durBeats": 2,
+          "note": 62,
+          "vel": 94
+        }
+      ]
+    },
+    {
+      "id": "sw80-chd-07",
+      "title": "80s Brass Stabs",
+      "category": "chords",
+      "bpm": 118,
+      "key": "A",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Synthwave Neon Brass",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 0.75,
+          "note": 57,
+          "vel": 102
+        },
+        {
+          "beat": 0,
+          "durBeats": 0.75,
+          "note": 60,
+          "vel": 102
+        },
+        {
+          "beat": 0,
+          "durBeats": 0.75,
+          "note": 64,
+          "vel": 102
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.5,
+          "note": 57,
+          "vel": 96
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.5,
+          "note": 60,
+          "vel": 96
+        },
+        {
+          "beat": 1.5,
+          "durBeats": 0.5,
+          "note": 64,
+          "vel": 96
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.75,
+          "note": 53,
+          "vel": 102
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.75,
+          "note": 57,
+          "vel": 102
+        },
+        {
+          "beat": 2,
+          "durBeats": 0.75,
+          "note": 60,
+          "vel": 102
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.75,
+          "note": 55,
+          "vel": 102
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.75,
+          "note": 59,
+          "vel": 102
+        },
+        {
+          "beat": 4,
+          "durBeats": 0.75,
+          "note": 62,
+          "vel": 102
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.5,
+          "note": 55,
+          "vel": 96
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.5,
+          "note": 59,
+          "vel": 96
+        },
+        {
+          "beat": 5.5,
+          "durBeats": 0.5,
+          "note": 62,
+          "vel": 96
+        },
+        {
+          "beat": 6,
+          "durBeats": 1.25,
+          "note": 57,
+          "vel": 104
+        },
+        {
+          "beat": 6,
+          "durBeats": 1.25,
+          "note": 60,
+          "vel": 104
+        },
+        {
+          "beat": 6,
+          "durBeats": 1.25,
+          "note": 64,
+          "vel": 104
+        }
+      ]
+    },
+    {
+      "id": "sw80-chd-08",
+      "title": "Horizon Lush Swells",
+      "category": "chords",
+      "bpm": 118,
+      "key": "A",
+      "mode": "minor",
+      "meter": [
+        4,
+        4
+      ],
+      "lengthBeats": 8,
+      "targetSound": "Synthwave Horizon Pad",
+      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+      "notes": [
+        {
+          "beat": 0,
+          "durBeats": 4,
+          "note": 57,
+          "vel": 86
+        },
+        {
+          "beat": 0,
+          "durBeats": 4,
+          "note": 60,
+          "vel": 86
+        },
+        {
+          "beat": 0,
+          "durBeats": 4,
+          "note": 64,
+          "vel": 86
+        },
+        {
+          "beat": 0,
+          "durBeats": 4,
+          "note": 67,
+          "vel": 86
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 53,
+          "vel": 86
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 57,
+          "vel": 86
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 60,
+          "vel": 86
+        },
+        {
+          "beat": 4,
+          "durBeats": 4,
+          "note": 64,
+          "vel": 86
+        }
+      ]
+    }
+  ]
+}

@@ -225,9 +225,20 @@
     opts = opts || {};
     var eng = engine();
     if (eng && typeof eng.download === 'function') {
-      return Promise.resolve(eng.download(kitId, opts)).then(function (kit) {
-        installedIds[kitId] = (kit && kit.version) || '1.0.0';
-        return kit;
+      var passOpts = {
+        onProgress: opts.onProgress,
+        onFileProgress: opts.onFileProgress,
+        signal: opts.signal,
+        version: opts.version
+      };
+      return Promise.resolve(eng.download(kitId, passOpts)).then(function (res) {
+        return refreshInstalledIndex().then(function () {
+          // If engine returns metadata instead of parsed kit, load the kit so callers get the kit object
+          if (res && (Array.isArray(res.sounds) || Array.isArray(res.instruments) || Array.isArray(res.drumKits))) {
+            return res;
+          }
+          return load(kitId).then(function (kit) { return kit || res; });
+        });
       });
     }
     return list().then(function (manifest) {
@@ -265,10 +276,10 @@
     });
   }
 
-  function load(kitId) {
+  function load(kitId, opts) {
     var eng = engine();
     if (eng && typeof eng.load === 'function') {
-      return Promise.resolve(eng.load(kitId));
+      return Promise.resolve(eng.load(kitId, opts));
     }
     return idbGet(STORE_KITS, String(kitId)).then(function (row) {
       if (!row || !row.data) return null;
@@ -282,12 +293,41 @@
     if (eng && typeof eng.remove === 'function') {
       return Promise.resolve(eng.remove(kitId)).then(function (res) {
         delete installedIds[kitId];
-        return res;
+        return refreshInstalledIndex().then(function () { return res; });
       });
     }
     return idbDelete(STORE_KITS, String(kitId)).then(function () {
       delete installedIds[kitId];
-      return true;
+      return refreshInstalledIndex().then(function () { return true; });
+    });
+  }
+
+  function resolveProjectKits(refs, opts) {
+    var eng = engine();
+    if (eng && typeof eng.resolveProjectKits === 'function') {
+      return Promise.resolve(eng.resolveProjectKits(refs, opts));
+    }
+    // Minimal fallback when kit-store-engine.js is not loaded
+    var tracks = [];
+    if (Array.isArray(refs)) tracks = refs;
+    else if (refs && Array.isArray(refs.tracks)) tracks = refs.tracks;
+    return refreshInstalledIndex().then(function () {
+      var missing = [], onDevice = [], outdated = [];
+      var seen = Object.create(null);
+      tracks.forEach(function (t) {
+        var r = (t && t.kitRef) ? t.kitRef : t;
+        if (!r || !r.kitId || seen[r.kitId]) return;
+        seen[r.kitId] = true;
+        var iv = installedIds[r.kitId] || null;
+        if (!iv) missing.push({ kitId: r.kitId, status: 'missing', versionsNeeded: r.kitVersion ? [r.kitVersion] : [] });
+        else if (r.kitVersion && iv !== r.kitVersion) {
+          var o = { kitId: r.kitId, status: 'outdated', installedVersion: iv, versionsNeeded: [r.kitVersion] };
+          outdated.push(o); onDevice.push(o);
+        } else {
+          onDevice.push({ kitId: r.kitId, status: 'on-device', installedVersion: iv, versionsNeeded: r.kitVersion ? [r.kitVersion] : [] });
+        }
+      });
+      return { missing: missing, outdated: outdated, onDevice: onDevice, refs: [] };
     });
   }
 
@@ -383,6 +423,7 @@
     load: load,
     remove: remove,
     listInstalled: listInstalled,
+    resolveProjectKits: resolveProjectKits,
     getStorageUsage: getStorageUsage,
     importUserKit: importUserKit,
     listUserKits: listUserKits,

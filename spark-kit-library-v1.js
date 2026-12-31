@@ -664,11 +664,14 @@
         btn.setAttribute('data-skl-missing-dl', m.kitId);
         btn.textContent = 'Download ' + label;
         btn.addEventListener('click', function () {
+          state._missingDownloading = true;
           btn.disabled = true;
           btn.textContent = 'Downloading ' + label + '...';
           downloadAndRegister(m.kitId).then(function () {
+            state._missingDownloading = false;
             checkProjectKits();
           }).catch(function (err) {
+            state._missingDownloading = false;
             btn.disabled = false;
             btn.textContent = 'Retry Download ' + label;
             showError(err && err.message ? err.message : 'Download failed.');
@@ -698,6 +701,23 @@
   function checkProjectKits(snap) {
     var res = findMissingProjectKits(snap);
     renderMissingKitBanner(res);
+    var target = snap || { tracks: (L() && typeof L().getTracks === 'function') ? (L().getTracks() || []) : [] };
+    var hasAnyRef = Array.isArray(target.tracks) && target.tracks.some(function (t) { return !!(t && t.kitRef && t.kitRef.kitId); });
+    var ld = loader();
+    if (hasAnyRef && ld && typeof ld.resolveProjectKits === 'function') {
+      ld.resolveProjectKits(target).then(function (resolved) {
+        if (!resolved) return;
+        var mapped = {
+          missing: (resolved.missing || []).map(function (m) {
+            return { kitId: m.kitId, kitVersion: (m.versionsNeeded && m.versionsNeeded[0]) || m.manifestVersion || '1.0.0' };
+          }),
+          updates: (resolved.outdated || []).map(function (u) {
+            return { kitId: u.kitId, pinnedVersion: (u.versionsNeeded && u.versionsNeeded[0]) || u.installedVersion, latestVersion: u.manifestVersion || u.installedVersion, title: u.kitId };
+          })
+        };
+        if (!state._missingDownloading) renderMissingKitBanner(mapped);
+      }).catch(function () {});
+    }
     return res;
   }
 

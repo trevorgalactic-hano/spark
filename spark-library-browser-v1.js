@@ -235,48 +235,45 @@
   }
   function kitBytes(k) { return k.totalBytes || k.sizeBytes || 0; }
 
-  /* progress: watch streamed bytes of kit downloads without changing the loader */
-  var progressHooked = false;
-  function hookProgress() {
-    if (progressHooked || !window.fetch) return;
-    progressHooked = true;
-    var orig = window.fetch;
-    window.fetch = function (input, init) {
-      var url = typeof input === 'string' ? input : (input && input.url) || '';
-      var p = orig.apply(this, arguments);
-      var m = /\/kits\/([^\/\?#]+)\/kit\.json/.exec(url);
-      if (!m) return p;
-      var kitId = decodeURIComponent(m[1]);
-      return p.then(function (res) {
-        if (!state.progress[kitId] || !res.ok || !res.body || !window.Response) return res;
-        var total = +(res.headers.get('content-length') || 0) || (manifestKit(kitId) ? kitBytes(manifestKit(kitId)) : 0);
-        var loaded = 0;
-        var reader = res.body.getReader();
-        var stream = new ReadableStream({
-          pull: function (controller) {
-            return reader.read().then(function (r) {
-              if (r.done) { controller.close(); return; }
-              loaded += r.value.byteLength;
-              var pr = state.progress[kitId];
-              if (pr) { pr.loaded = loaded; pr.total = total; pr.ratio = total ? Math.min(0.99, loaded / total) : null; renderProgressOnly(kitId); }
-              controller.enqueue(r.value);
-            });
-          }
-        });
-        return new Response(stream, { status: res.status, statusText: res.statusText, headers: res.headers });
-      });
-    };
+  /* progress comes from the kit loader/store, which includes bytes saved before a resumed download */
+  function cancelDownload(kitId) {
+    var pr = state.progress[kitId];
+    if (!pr || !pr.controller) return false;
+    pr.controller.abort();
+    return true;
   }
 
-  function downloadKit(kitId) {
+  function downloadKit(kitId, opts) {
     var KL = kitLib();
     if (state.progress[kitId]) return Promise.resolve(false);
+    opts = opts || {};
     delete state.failed[kitId];
-    state.progress[kitId] = { loaded: 0, total: 0, ratio: 0 };
-    hookProgress();
+    var controller = window.AbortController ? new AbortController() : null;
+    var pr = { loaded: 0, total: 0, ratio: 0, controller: controller };
+    if (controller && opts.signal) {
+      if (opts.signal.aborted) controller.abort();
+      else opts.signal.addEventListener('abort', function () { controller.abort(); }, { once: true });
+    }
+    state.progress[kitId] = pr;
     renderAllKitViews();
-    var p = KL && KL.downloadKit ? KL.downloadKit(kitId) : (loader() ? loader().download(kitId) : Promise.reject(new Error('Kit loader unavailable.')));
-    return p.then(function () {
+    function updateProgress(info) {
+      if (!info || state.progress[kitId] !== pr || (controller && controller.signal.aborted)) return;
+      var loaded = Math.max(0, +info.loaded || 0), total = Math.max(0, +info.total || 0);
+      var ratio = typeof info.ratio === 'number' && isFinite(info.ratio) ? info.ratio : (total ? loaded / total : 0);
+      pr.loaded = loaded; pr.total = total;
+      pr.ratio = Math.max(0, Math.min(0.99, ratio));
+      renderProgressOnly(kitId);
+    }
+    var downloadOpts = {
+      onProgress: updateProgress,
+      onFileProgress: function (file, info) { if (info) updateProgress(info); },
+      signal: controller ? controller.signal : opts.signal
+    };
+    var p;
+    try {
+      p = KL && KL.downloadKit ? KL.downloadKit(kitId, updateProgress, downloadOpts) : (loader() ? loader().download(kitId, downloadOpts) : Promise.reject(new Error('Kit loader unavailable.')));
+    } catch (e) { p = Promise.reject(e); }
+    return Promise.resolve(p).then(function () {
       var ld = loader();
       if (!ld || !ld.listInstalled) return;
       /* Only a stored, explicitly requested download counts as Downloaded. */
@@ -297,7 +294,9 @@
     }).catch(function (err) {
       delete state.progress[kitId];
       var msg = err && err.message ? err.message : 'Download failed.';
-      if (navigator.onLine === false || /Failed to fetch|NetworkError|Load failed|network/i.test(msg)) msg = 'Download failed. Check your connection and try again.';
+      var cancelled = err && (err.name === 'AbortError' || err.code === 'ABORTED');
+      if (cancelled) msg = 'Download cancelled. Retry to resume where it stopped.';
+      else if (navigator.onLine === false || /Failed to fetch|NetworkError|Load failed|network/i.test(msg)) msg = 'Download failed. Check your connection and try again.';
       state.failed[kitId] = msg;
       renderAllKitViews(); refreshPickerIfOpen(); refreshKitChooserIfOpen();
       return false;
@@ -306,6 +305,7 @@
 
   /* ======================= preview (one at a time) ======================= */
   function stopPreview() {
+    state.previewToken = null;
     state.previewTimers.forEach(function (id) { clearTimeout(id); });
     state.previewTimers = [];
     state.previewAudio.forEach(function (n) { try { n.stop(); } catch (e) {} });
@@ -325,46 +325,76 @@
       if (row) row.classList.toggle('slb-playing', on);
     });
   }
+  var PREVIEW_ERROR = 'Preview is unavailable right now because the master audio output is not ready. Please try again.';
+  function failPreview(message) {
+    stopPreview();
+    toast(message || PREVIEW_ERROR);
+  }
+  function previewToken() {
+    var token = {};
+    state.previewToken = token;
+    return token;
+  }
   function previewKit(kitId) {
     var id = 'kit:' + kitId;
     if (state.previewId === id) { stopPreview(); return; }
     stopPreview();
     state.previewId = id;
+    var token = previewToken();
     updatePreviewButtons();
-    try { if (kitLib() && kitLib().previewKit) kitLib().previewKit(kitId); } catch (e) {}
+    function failed() {
+      if (state.previewToken === token) failPreview('Could not play this preview. Please check the audio output and try again.');
+    }
+    try {
+      if (!kitLib() || !kitLib().previewKit) { failed(); return; }
+      Promise.resolve(kitLib().previewKit(kitId)).then(function (result) {
+        if (result === false) failed();
+      }, failed);
+    } catch (e) { failed(); return; }
     state.previewTimers.push(setTimeout(function () { if (state.previewId === id) { state.previewId = null; updatePreviewButtons(); } }, 1400));
   }
+  window.addEventListener('spark:kit-preview-error', function (e) {
+    failPreview(e.detail && e.detail.message);
+  });
   function midiHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
   function previewClip(kitId, clip) {
     var id = 'clip:' + clip.id;
     if (state.previewId === id) { stopPreview(); return; }
     stopPreview();
     state.previewId = id;
+    var token = previewToken();
     updatePreviewButtons();
     var L = lab();
     if (state.installed[kitId] && kitLib() && kitLib().previewMidiClip) {
-      try { kitLib().previewMidiClip(kitId, clip.id); } catch (e) {}
+      try {
+        var result = kitLib().previewMidiClip(kitId, clip.id);
+        if (result === false || result == null) { failPreview('Could not play this preview. Please check the audio output and try again.'); return; }
+      } catch (e) { failPreview(); return; }
     } else {
       /* not downloaded: audition with a plain tone so nothing is installed */
+      var output;
+      var ctx;
       try {
-        var ctx = L && L.ac && L.ac();
-        if (ctx) {
-          var bpm = clip.bpm || 120, beat = 60 / bpm, end = 0;
-          (clip.notes || []).forEach(function (n) {
-            var o = ctx.createOscillator(), g = ctx.createGain();
-            var t0 = ctx.currentTime + 0.03 + (n.beat || 0) * beat;
-            var dur = Math.max(0.08, (n.durBeats || 0.5) * beat);
-            o.type = clip.category === 'drum-loop' ? 'triangle' : 'sawtooth';
-            o.frequency.value = clip.category === 'drum-loop' ? (n.note === 36 ? 60 : 220) : midiHz(n.note || 60);
-            g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.12, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-            o.connect(g); g.connect(kitLib().previewOutput(ctx)); o.start(t0); o.stop(t0 + dur + 0.05);
-            state.previewAudio.push(o);
-            end = Math.max(end, (n.beat || 0) * beat + dur);
-          });
-          state.previewTimers.push(setTimeout(function () { if (state.previewId === id) { state.previewId = null; updatePreviewButtons(); } }, (end + 0.3) * 1000));
-          return;
-        }
-      } catch (e) {}
+        ctx = L && L.ac && L.ac();
+        output = ctx && kitLib() && kitLib().previewOutput ? kitLib().previewOutput(ctx) : null;
+      } catch (e) { output = null; }
+      if (!output) { failPreview(); return; }
+      try {
+        var bpm = clip.bpm || 120, beat = 60 / bpm, end = 0;
+        (clip.notes || []).forEach(function (n) {
+          var o = ctx.createOscillator(), g = ctx.createGain();
+          state.previewAudio.push(o);
+          var t0 = ctx.currentTime + 0.03 + (n.beat || 0) * beat;
+          var dur = Math.max(0.08, (n.durBeats || 0.5) * beat);
+          o.type = clip.category === 'drum-loop' ? 'triangle' : 'sawtooth';
+          o.frequency.value = clip.category === 'drum-loop' ? (n.note === 36 ? 60 : 220) : midiHz(n.note || 60);
+          g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.12, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          o.connect(g); g.connect(output); o.start(t0); o.stop(t0 + dur + 0.05);
+          end = Math.max(end, (n.beat || 0) * beat + dur);
+        });
+        state.previewTimers.push(setTimeout(function () { if (state.previewId === id) { state.previewId = null; updatePreviewButtons(); } }, (end + 0.3) * 1000));
+        return;
+      } catch (e) { failPreview(); return; }
     }
     var bpm2 = clip.bpm || 120;
     var len = (clip.lengthBeats || 8) * 60 / bpm2;
@@ -658,6 +688,12 @@
     if (pr) {
       var pg = progressEl(kitId);
       wrap.appendChild(pg);
+      if (pr.controller) {
+        var cancelDl = el('button', { type: 'button', class: 'slb-btn', 'data-slb-cancel-download': kitId, 'aria-label': 'Cancel download of ' + ((manifestKit(kitId) || {}).title || kitId) }, 'Cancel');
+        cancelDl.addEventListener('click', function (e) { e.stopPropagation(); cancelDownload(kitId); cancelDl.disabled = true; });
+        wrap.style.flexWrap = 'wrap';
+        wrap.appendChild(cancelDl);
+      }
       return wrap;
     }
     if (state.installed[kitId]) {
@@ -810,14 +846,16 @@
     var active = document.activeElement && document.activeElement.id === 'slbKitSearch';
     p.innerHTML = '';
     var all = drumKitList();
-    var h = head('Drum Kits', all.filter(function (k) { return k.available; }).length + ' kits');
+    var q = state.kitQ.trim().toLowerCase();
+    function m(k) { return !q || (k.name + ' ' + (k.genre || '') + ' ' + catLabel(k.cat)).toLowerCase().indexOf(q) >= 0; }
+    /* One list for the title and All Kits: playable kits plus downloadable kits shown in the chooser. */
+    var allMatching = all.filter(m);
+    var h = head('Drum Kits', allMatching.length + (allMatching.length === 1 ? ' kit' : ' kits'));
     h.appendChild(closeBtn('slbKitChooser'));
     p.appendChild(h);
-    var q = state.kitQ.trim().toLowerCase();
     var tools = el('div', { class: 'slb-tools' });
     tools.appendChild(searchBox('Search drum kits', state.kitQ, function (v) { state.kitQ = v; renderKitChooser(); var s = $('slbKitSearch'); if (s) s.focus(); }, 'slbKitSearch'));
-    function m(k) { return !q || (k.name + ' ' + (k.genre || '') + ' ' + catLabel(k.cat)).toLowerCase().indexOf(q) >= 0; }
-    var chips = [{ id: 'all', name: 'All Kits', count: all.filter(m).length }];
+    var chips = [{ id: 'all', name: 'All Kits', count: allMatching.length }];
     drumCats().forEach(function (c) { var n = all.filter(function (k) { return k.cat === c.id && m(k); }).length; if (all.some(function (k) { return k.cat === c.id; })) chips.push({ id: c.id, name: c.label, count: n }); });
     if (all.some(function (k) { return !k.available; }) || lazyKits().length) chips.push({ id: 'download', name: 'In Sound Kits', count: all.filter(function (k) { return !k.available && m(k); }).length });
     tools.appendChild(chipRow(chips, state.kitCat, function (id) { state.kitCat = id; renderKitChooser(); }, 'Drum kit categories'));
@@ -1366,8 +1404,11 @@
 
   var hooksReady = false, observerReady = false;
   function boot() {
-    var css = document.createElement('link');
-    if (!$('slbStyles')) {
+    var existingStyles = false;
+    Array.prototype.forEach.call(document.querySelectorAll('link[rel="stylesheet"]'), function (link) {
+      if (new URL(link.href, document.baseURI).pathname === '/spark-library-browser-v1.css') existingStyles = true;
+    });
+    if (!$('slbStyles') && !existingStyles) {
       var l = el('link', { id: 'slbStyles', rel: 'stylesheet', href: '/spark-library-browser-v1.css?v=1' });
       document.head.appendChild(l);
     }
@@ -1391,6 +1432,7 @@
     openKitChooser: openKitChooser,
     openLibrary: openLibrary,
     downloadKit: downloadKit,
+    cancelDownload: cancelDownload,
     addClipToLayer: function (kitId, clipId, rowKey) {
       var kd = state.kitData[kitId];
       var clip = kd && (kd.clips || []).filter(function (c) { return c.id === clipId; })[0];

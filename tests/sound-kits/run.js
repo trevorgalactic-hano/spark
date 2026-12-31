@@ -421,15 +421,234 @@ async function run(device, base) {
     return opened;
   });
 
+  let fresh = null;
+  try {
+    fresh = await open();
+    const fp = fresh.page;
+    await check('unavailable preview output shows an error and resets preview buttons', async () => {
+      const out = [];
+      for (const mode of ['throw', 'null', 'missing', 'kit']) {
+        const r = await fp.evaluate(async mode => {
+          const wait = ms => new Promise(r => setTimeout(r, ms));
+          const lib = window.sparkKitLibraryV1;
+          const original = lib.previewOutput;
+          const ctx = window.galaSparkLab.ac(); if (ctx.state !== 'running') await ctx.resume();
+          window.sparkLibraryBrowserV1.stopPreview();
+          window.sparkLibraryBrowserV1.openLibrary(mode === 'kit' ? { tab:'catalog' } : { detail:'lofi' });
+          await wait(700);
+          const sel = mode === 'kit' ? '#slbLibrary [data-slb-preview="kit:lofi"]' : '#slbLibrary [data-slb-preview^="clip:"]';
+          const btn = document.querySelector(sel);
+          if (!btn) throw new Error('Missing preview button: ' + sel);
+          const old = document.getElementById('slbToast'); if (old) old.remove();
+          window.__routes = []; window.__captureRoutes = true;
+          const br = window.galaSparkAlbumBridgeV11, sd = window.galaSparkDeepSpace;
+          const originalMaster = br && br.masterIn, originalTap = sd && sd.masterTap;
+          if (mode === 'kit') { if (br) br.masterIn = () => null; if (sd) sd.masterTap = () => null; }
+          else if (mode === 'missing') lib.previewOutput = undefined;
+          else if (mode === 'null') lib.previewOutput = () => null;
+          else lib.previewOutput = () => { throw new Error('Master audio output is not available.'); };
+          try {
+            btn.click();
+            const end = performance.now() + 3000;
+            while (!document.getElementById('slbToast') && performance.now() < end) await wait(25);
+            const toast = document.getElementById('slbToast');
+            const rect = toast && toast.getBoundingClientRect();
+            const current = document.querySelector(sel);
+            return { mode, message:toast ? toast.textContent : '', visible:!!(rect && rect.width && rect.height),
+              pressed:current && current.getAttribute('aria-pressed'), text:current && current.textContent,
+              previewId:window.sparkLibraryBrowserV1.state().previewId,
+              playing:document.querySelectorAll('#slbLibrary .slb-playing').length,
+              direct:window.__routes.filter(x => x.dest instanceof AudioDestinationNode).length };
+          } finally {
+            lib.previewOutput = original;
+            if (mode === 'kit') { if (br) br.masterIn = originalMaster; if (sd) sd.masterTap = originalTap; }
+            window.__captureRoutes = false;
+          }
+        }, mode);
+        assert.match(r.message, /Preview is unavailable/i, JSON.stringify(r));
+        assert(r.visible, JSON.stringify(r));
+        assert.equal(r.pressed, 'false', JSON.stringify(r));
+        assert.equal(r.text, mode === 'kit' ? '▶ Preview' : '▶ Play', JSON.stringify(r));
+        assert.equal(r.previewId, null, JSON.stringify(r));
+        assert.equal(r.playing, 0, JSON.stringify(r));
+        assert.equal(r.direct, 0, JSON.stringify(r));
+        out.push(r);
+      }
+      const recovered = await fp.evaluate(async () => {
+        window.sparkLibraryBrowserV1.openLibrary({ detail:'lofi' });
+        await new Promise(r => setTimeout(r, 400));
+        const btn = document.querySelector('#slbLibrary [data-slb-preview^="clip:"]');
+        btn.click();
+        const on = btn.getAttribute('aria-pressed');
+        window.sparkLibraryBrowserV1.stopPreview();
+        return { on, off:btn.getAttribute('aria-pressed') };
+      });
+      assert.deepEqual(recovered, { on:'true', off:'false' });
+      return out.map(x => x.mode);
+    });
+
+    const installedDrum = new Set();
+    let initialDrums = [];
+    const expectedDrums = manifest.kits.flatMap(k => k.inventory.drumKits.map(d => d.name));
+    async function countSnapshot(stage) {
+      const r = await fp.evaluate(async () => {
+        for (const o of document.querySelectorAll('.slb-overlay')) o.hidden = true;
+        window.sparkLibraryBrowserV1.openKitChooser();
+        await new Promise(r => setTimeout(r, 500));
+        const o = document.getElementById('slbKitChooser');
+        const parse = s => Number((String(s || '').match(/\d+/) || [NaN])[0]);
+        const rows = [...o.querySelectorAll('[data-slb-kit]')];
+        return {
+          title:parse(o.querySelector('.slb-head h2 .slb-sub')?.textContent),
+          chip:parse(o.querySelector('[data-slb-cat="all"] .slb-n')?.textContent),
+          rows:rows.map(b => b.dataset.slbKit),
+          playable:[...o.querySelectorAll('.slb-item:not(.slb-notdl) [data-slb-kit]')].map(b => b.dataset.slbKit),
+          available:window.sparkDrumKitsV1.kits(),
+          installed:(await window.sparkKitLoader.listInstalled()).map(k => k.id)
+        };
+      });
+      if (stage === 'before') initialDrums = r.available.slice();
+      const expected = new Set([...initialDrums, ...expectedDrums]);
+      assert.equal(r.title, r.chip, stage + ': title and All Kits differ');
+      assert.equal(r.title, expected.size, stage + ': count differs from catalog');
+      assert.equal(r.rows.length, expected.size, stage + ': rendered rows differ');
+      assert.deepEqual([...r.rows].sort(), [...expected].sort());
+      assert.deepEqual([...r.playable].sort(), [...new Set([...initialDrums, ...installedDrum])].sort(), stage + ': playable kits differ');
+      return { stage, title:r.title, chip:r.chip, playable:r.playable.length, installed:r.installed };
+    }
+
+    await check('drum kit chooser title and All Kits count match before downloading', () => countSnapshot('before'));
+
+    await check('engine progress displays and cancelled download resumes with saved bytes', async () => {
+      const kit = manifest.kits.find(k => k.id === 'trap');
+      const firstBytes = Math.floor(kit.totalBytes * 0.6);
+      const resumedBytes = Math.floor(kit.totalBytes * 0.8);
+      controlled = { id:'trap', log:[], responses:[], firstBytes, resumedBytes, attempt:0 };
+      try {
+        await fp.evaluate(() => {
+          for (const o of document.querySelectorAll('.slb-overlay')) o.hidden = true;
+          window.sparkLibraryBrowserV1.openLibrary({ tab:'catalog' });
+          window.__fetchBeforeDownload = window.fetch;
+          window.__downloadCallbacks = [];
+          const ld = window.sparkKitLoader;
+          window.__originalDownload = ld.download;
+          ld.download = function (id, opts) {
+            const copy = Object.assign({}, opts);
+            for (const key of ['onProgress', 'onFileProgress']) {
+              copy[key] = function (...args) {
+                const info = key === 'onProgress' ? args[0] : args[1];
+                window.__downloadCallbacks.push({ key, loaded:info && info.loaded, total:info && info.total, phase:info && info.phase });
+                if (opts && typeof opts[key] === 'function') return opts[key](...args);
+              };
+            }
+            return window.__originalDownload.call(this, id, copy);
+          };
+        });
+        await fp.waitForTimeout(500);
+        const card = '[data-slb-kit-card="trap"]';
+        await fp.locator(card + ' [data-slb-download]').evaluate(b => b.click());
+        async function waitProgress(bytes) {
+          const pct = Math.round(bytes / kit.totalBytes * 100);
+          await fp.waitForFunction(({card,pct}) => {
+            const p = document.querySelector(card + ' [data-slb-progress]');
+            return p && Number(p.getAttribute('aria-valuenow')) === pct;
+          }, {card,pct});
+          return fp.locator(card + ' [data-slb-progress]').evaluate(p => ({ text:p.textContent, now:Number(p.getAttribute('aria-valuenow')), visible:p.getBoundingClientRect().width > 0 }));
+        }
+        const first = await waitProgress(firstBytes);
+        assert(first.visible && first.now > 0 && first.now < 100, JSON.stringify(first));
+        assert.equal(await fp.evaluate(() => window.fetch === window.__fetchBeforeDownload), true);
+
+        const cancel = fp.locator(card + ' [data-slb-cancel-download="trap"]');
+        const size = await cancel.evaluate(b => { const r=b.getBoundingClientRect(); return {w:r.width,h:r.height}; });
+        assert(size.w >= 43.5 && size.h >= 43.5, JSON.stringify(size));
+        await cancel.evaluate(b => b.click());
+        await fp.waitForSelector(card + ' [data-slb-download="trap"]');
+        const cancelled = await fp.evaluate(async () => ({
+          installed:(await window.sparkKitLoader.listInstalled()).map(k => k.id),
+          failed:window.sparkLibraryBrowserV1.state().failed.trap,
+          progress:document.querySelectorAll('[data-slb-progress="trap"]').length
+        }));
+        assert.deepEqual(cancelled.installed, []);
+        assert.match(cancelled.failed, /cancelled/i);
+        assert.equal(cancelled.progress, 0);
+        for (const res of controlled.responses) res.destroy();
+        await fp.evaluate(() => { window.__downloadCallbacks = []; });
+
+        await fp.locator(card + ' [data-slb-download="trap"]').evaluate(b => b.click());
+        const resumed = await waitProgress(resumedBytes);
+        assert(resumed.visible && resumed.now > first.now, JSON.stringify({first,resumed}));
+        const callbacks = await fp.evaluate(() => window.__downloadCallbacks);
+        assert.equal(callbacks[0].loaded, firstBytes, JSON.stringify(callbacks));
+        assert(callbacks.some(c => c.key === 'onProgress') && callbacks.some(c => c.key === 'onFileProgress'), JSON.stringify(callbacks));
+        assert.equal(controlled.log.length, 2, JSON.stringify(controlled.log));
+        assert.equal(controlled.log[1].range, 'bytes=' + firstBytes + '-');
+        assert.equal(controlled.log[1].status, 206);
+        assert.equal(await fp.evaluate(() => window.fetch === window.__fetchBeforeDownload), true);
+
+        controlled.responses[controlled.responses.length - 1].end(controlled.remainder);
+        await fp.waitForFunction(() => window.sparkLibraryBrowserV1.state().installed.includes('trap'));
+        for (const d of kit.inventory.drumKits) installedDrum.add(d.name);
+        return { first, resumed, range:controlled.log[1], cancelSize:size };
+      } finally {
+        if (controlled) for (const res of controlled.responses) if (!res.writableEnded) res.destroy();
+        controlled = null;
+        await fp.evaluate(() => {
+          if (window.__originalDownload) window.sparkKitLoader.download = window.__originalDownload;
+          delete window.__originalDownload;
+        });
+      }
+    });
+
+    await check('drum kit chooser title and All Kits count match after partial and full downloads', async () => {
+      const out = [await countSnapshot('partial')];
+      await fp.evaluate(async ids => {
+        for (const o of document.querySelectorAll('.slb-overlay')) o.hidden = true;
+        window.sparkLibraryBrowserV1.openLibrary({ tab:'catalog' });
+        for (const id of ids) {
+          if (!(await window.sparkLibraryBrowserV1.downloadKit(id))) throw new Error('Download failed: ' + id);
+        }
+      }, manifest.kits.map(k => k.id).filter(id => id !== 'trap'));
+      for (const n of expectedDrums) installedDrum.add(n);
+      out.push(await countSnapshot('after'));
+      const search = await fp.evaluate(() => {
+        const s = document.getElementById('slbKitSearch');
+        s.value = 'Trap: ATL Midnight'; s.dispatchEvent(new Event('input', {bubbles:true}));
+        const o = document.getElementById('slbKitChooser');
+        return { title:o.querySelector('.slb-head h2 .slb-sub').textContent, chip:o.querySelector('[data-slb-cat="all"] .slb-n').textContent, rows:o.querySelectorAll('[data-slb-kit]').length };
+      });
+      assert.deepEqual(search, {title:'  1 kit',chip:'1',rows:1});
+      return out;
+    });
+  } finally {
+    if (fresh) await fresh.ctx.close();
+  }
+
   await check('zero off-site requests',async()=>assert.deepEqual(external,[]));
   await browser.close();
   return results;
 }
 
 const requests=[];
+let controlled=null;
 (async()=>{
  const srv=http.createServer((req,res)=>{
    const p=decodeURIComponent((req.url||'/').split('?')[0]);requests.push(p);
+   if(controlled&&p==='/kits/'+controlled.id+'/kit.json'){
+     const c=controlled,buf=fs.readFileSync(path.join(ROOT,p));
+     c.attempt++;
+     const range=req.headers.range||null;
+     const start=range?Number(/^bytes=(\d+)-$/.exec(range)[1]):0;
+     const status=range?206:200;
+     c.log.push({range,status});c.responses.push(res);
+     const headers={'Content-Type':'application/json','Content-Length':buf.length-start,'Cache-Control':'no-store'};
+     if(range)headers['Content-Range']='bytes '+start+'-'+(buf.length-1)+'/'+buf.length;
+     res.writeHead(status,headers);
+     const until=c.attempt===1?c.firstBytes:c.resumedBytes;
+     c.remainder=buf.subarray(until);
+     res.write(buf.subarray(start,until));
+     return;
+   }
    let f=path.join(ROOT,p==='/'?'index.html':p);
    if(p==='/gala-infinity.json'){res.writeHead(200,{'Content-Type':'application/json'});res.end('{}');return;}
    if(!f.startsWith(ROOT)||!fs.existsSync(f)){res.writeHead(404);res.end('not found');return;}

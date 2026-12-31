@@ -187,3 +187,9 @@ body:has(.slb-overlay:not([hidden])) #surGroupP.sur-fixed-phone{visibility:hidde
 #slbLibrary #sklImportName{flex:1 1 180px;min-width:0;width:100%}
 #slbLibrary .slb-import input[type=file]{max-width:100%;min-width:0;color:#F3EAD8}
 #slbLibrary [data-slb="import-error"][hidden]{display:none!important}
+
+/* Keep the cyan accent inherited from the global h2::after rule clear of dialog titles.
+   The heading font extends beyond its compact line box, so give the title and accent separate rows. */
+.slb-overlay .slb-head h2.slb-title{line-height:1.5;padding:2px 0 1px}
+.slb-overlay .slb-head h2.slb-title::after{display:block;position:static;width:44px;height:2px;margin:7px 0 0;border-radius:2px}
+.slb-overlay .slb-head .slb-sub{margin-left:8px}

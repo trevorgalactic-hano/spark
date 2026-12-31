@@ -355,6 +355,11 @@
     }
   }
 
+  function reportPreviewFailure(message) {
+    stopPreview();
+    try { window.dispatchEvent(new CustomEvent('spark:kit-preview-error', { detail: { message: message } })); } catch (_e) {}
+  }
+
   function schedulePreviewStep(delayMs, fn) {
     var tid = setTimeout(function () {
       try { fn(); } catch (_e) {}
@@ -453,7 +458,11 @@
     out.gain.exponentialRampToValueAtTime(0.0001, now + durSec + r);
     flt.connect(out);
     var master = null;
-    try { master = previewOutput(ctx); } catch (_e) { showError('Could not preview: master audio output is not available.'); return; }
+    try { master = previewOutput(ctx); } catch (_e) {
+      showError('Could not preview: master audio output is not available.');
+      reportPreviewFailure('Preview is unavailable right now because the master audio output is not ready. Please try again.');
+      return;
+    }
     out.connect(master);
     def.waves.forEach(function (w) {
       var o = ctx.createOscillator();
@@ -793,10 +802,11 @@
   }
 
   /* ==================== DOWNLOAD / REMOVE HELPERS ==================== */
-  function downloadAndRegister(kitId, onProgress) {
+  function downloadAndRegister(kitId, onProgress, opts) {
     var ld = loader();
     if (!ld) return Promise.reject(new Error('Kit loader unavailable.'));
-    return ld.download(kitId, { onProgress: onProgress }).then(function (kit) {
+    opts = opts || {};
+    return ld.download(kitId, { onProgress: onProgress, onFileProgress: opts.onFileProgress, signal: opts.signal }).then(function (kit) {
       registerKitIntoSpark(kit);
       renderModalBody();
       updateStorageReadout();

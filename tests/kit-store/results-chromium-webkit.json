@@ -1,0 +1,458 @@
+[
+  {
+    "browser": "chromium",
+    "results": [
+      {
+        "step": "list",
+        "pass": true,
+        "detail": {
+          "version": "1.0.0",
+          "onDevice": false,
+          "upToDate": false,
+          "facadeSeesEngine": true
+        }
+      },
+      {
+        "step": "resolveProjectKits (missing)",
+        "pass": true,
+        "detail": {
+          "missing": [
+            "test-kit"
+          ],
+          "status": "missing"
+        }
+      },
+      {
+        "step": "download with progress",
+        "pass": true,
+        "detail": {
+          "events": 30,
+          "monotonic": true,
+          "finalLoaded": 320446,
+          "total": 320446,
+          "filesSeen": [
+            "test-kit/kit.json",
+            "test-kit/bass.bin",
+            "test-kit/hat.bin"
+          ],
+          "bassBytes": 300000,
+          "fileRequests": [
+            "/kits/test-kit/kit.json 200",
+            "/kits/test-kit/bass.bin 200",
+            "/kits/test-kit/hat.bin 200"
+          ]
+        }
+      },
+      {
+        "step": "kit-loader facade delegates",
+        "pass": true,
+        "detail": {
+          "onDevice": true,
+          "sync": false,
+          "id": "test-kit",
+          "installed": [
+            {
+              "id": "test-kit",
+              "version": "1.0.0",
+              "title": "Test Kit",
+              "release": 1,
+              "bytes": 320446,
+              "downloadedAt": 1798682526034,
+              "storedVersions": [
+                "1.0.0"
+              ]
+            }
+          ],
+          "usage": {
+            "totalBytes": 320446,
+            "kitBytes": 320446,
+            "userKitBytes": 0,
+            "kitCount": 1,
+            "userKitCount": 0
+          },
+          "list": 1
+        }
+      },
+      {
+        "step": "cache hit after reload, no refetch",
+        "pass": true,
+        "detail": {
+          "loaded": true,
+          "hatBytes": 20000,
+          "again": "test-kit",
+          "onDevice": true,
+          "upToDate": true,
+          "kitFileRequestsAfterReload": 0
+        }
+      },
+      {
+        "step": "outdated-kit update fetches only changed files",
+        "pass": true,
+        "detail": {
+          "listedUpdateAvailable": true,
+          "installedBefore": "1.0.0",
+          "newVersion": "1.1.0",
+          "reused": [
+            "test-kit/bass.bin"
+          ],
+          "requests": [
+            "/kits/test-kit/kit.json 200",
+            "/kits/test-kit/hat.bin 200"
+          ],
+          "oldVersionKept": true,
+          "oldHatBytes": 20000,
+          "storedVersions": [
+            "1.0.0",
+            "1.1.0"
+          ]
+        }
+      },
+      {
+        "step": "resolveProjectKits",
+        "pass": true,
+        "detail": {
+          "statuses": [
+            "on-device",
+            "on-device",
+            "missing"
+          ],
+          "pinnedOldVersionStatus": "on-device",
+          "unknownVersionStatus": "outdated",
+          "soundFound": [
+            true,
+            true,
+            null
+          ],
+          "missing": [
+            "ghost-kit"
+          ],
+          "onDevice": [
+            "test-kit"
+          ]
+        }
+      },
+      {
+        "step": "remove frees storage",
+        "pass": true,
+        "detail": {
+          "res": {
+            "kitId": "test-kit",
+            "removed": true,
+            "filesRemoved": 6,
+            "partialsRemoved": 0,
+            "versionsRemoved": [
+              "1.0.0",
+              "1.1.0"
+            ]
+          },
+          "onDevice": false,
+          "load": null,
+          "usage": {
+            "kitBytes": 0,
+            "stagedBytes": 0,
+            "partialBytes": 0,
+            "totalBytes": 0,
+            "kitCount": 0,
+            "backend": "indexeddb"
+          }
+        }
+      },
+      {
+        "step": "interrupted download then resume (AbortSignal, Range)",
+        "pass": true,
+        "detail": {
+          "cancelError": "AbortError",
+          "cmsg": "Kit download cancelled. | undefined",
+          "partialBytesAfterCancel": 114688,
+          "completedKitBytesAfterCancel": 0,
+          "requestsBeforeCancel": [
+            "/kits/test-kit/kit.json 200 sent=446",
+            "/kits/test-kit/bass.bin 200 sent=114688"
+          ],
+          "resumeRequests": [
+            "/kits/test-kit/bass.bin 206 range=bytes=114688- from=114688",
+            "/kits/test-kit/hat.bin 200 range=null from=0"
+          ],
+          "kitBytesAfter": 320446
+        }
+      },
+      {
+        "step": "server connection drop then resume",
+        "pass": true,
+        "detail": {
+          "firstError": "NETWORK",
+          "partialBytesAfterDrop": 131072,
+          "resumeRequests": [
+            "/kits/test-kit/bass.bin 206 range=bytes=131072-",
+            "/kits/test-kit/hat.bin 200 range=null"
+          ]
+        }
+      },
+      {
+        "step": "resume without Range support restarts the file",
+        "pass": true,
+        "detail": {
+          "cancelError": "AbortError",
+          "resumeRequests": [
+            "/kits/test-kit/bass.bin 200 range=bytes=114688-",
+            "/kits/test-kit/hat.bin 200 range=null"
+          ]
+        }
+      },
+      {
+        "step": "hash mismatch rejection",
+        "pass": true,
+        "detail": {
+          "error": {
+            "code": "HASH_MISMATCH",
+            "path": "test-kit/hat.bin"
+          },
+          "onDeviceAfterMismatch": false,
+          "partialBytesAfterMismatch": 0,
+          "retryAfterFix": {
+            "id": "test-kit",
+            "onDevice": true
+          }
+        }
+      },
+      {
+        "step": "off-origin base URL refused",
+        "pass": true,
+        "detail": {
+          "result": "OFF_ORIGIN",
+          "offOriginRequestsSeen": 0
+        }
+      }
+    ],
+    "pageErrors": [],
+    "offOriginRequests": []
+  },
+  {
+    "browser": "webkit",
+    "results": [
+      {
+        "step": "list",
+        "pass": true,
+        "detail": {
+          "version": "1.0.0",
+          "onDevice": false,
+          "upToDate": false,
+          "facadeSeesEngine": true
+        }
+      },
+      {
+        "step": "resolveProjectKits (missing)",
+        "pass": true,
+        "detail": {
+          "missing": [
+            "test-kit"
+          ],
+          "status": "missing"
+        }
+      },
+      {
+        "step": "download with progress",
+        "pass": true,
+        "detail": {
+          "events": 46,
+          "monotonic": true,
+          "finalLoaded": 320446,
+          "total": 320446,
+          "filesSeen": [
+            "test-kit/kit.json",
+            "test-kit/bass.bin",
+            "test-kit/hat.bin"
+          ],
+          "bassBytes": 300000,
+          "fileRequests": [
+            "/kits/test-kit/kit.json 200",
+            "/kits/test-kit/bass.bin 200",
+            "/kits/test-kit/hat.bin 200"
+          ]
+        }
+      },
+      {
+        "step": "kit-loader facade delegates",
+        "pass": true,
+        "detail": {
+          "onDevice": true,
+          "sync": false,
+          "id": "test-kit",
+          "installed": [
+            {
+              "id": "test-kit",
+              "version": "1.0.0",
+              "title": "Test Kit",
+              "release": 1,
+              "bytes": 320446,
+              "downloadedAt": 1798682527960,
+              "storedVersions": [
+                "1.0.0"
+              ]
+            }
+          ],
+          "usage": {
+            "totalBytes": 320446,
+            "kitBytes": 320446,
+            "userKitBytes": 0,
+            "kitCount": 1,
+            "userKitCount": 0
+          },
+          "list": 1
+        }
+      },
+      {
+        "step": "cache hit after reload, no refetch",
+        "pass": true,
+        "detail": {
+          "loaded": true,
+          "hatBytes": 20000,
+          "again": "test-kit",
+          "onDevice": true,
+          "upToDate": true,
+          "kitFileRequestsAfterReload": 0
+        }
+      },
+      {
+        "step": "outdated-kit update fetches only changed files",
+        "pass": true,
+        "detail": {
+          "listedUpdateAvailable": true,
+          "installedBefore": "1.0.0",
+          "newVersion": "1.1.0",
+          "reused": [
+            "test-kit/bass.bin"
+          ],
+          "requests": [
+            "/kits/test-kit/kit.json 200",
+            "/kits/test-kit/hat.bin 200"
+          ],
+          "oldVersionKept": true,
+          "oldHatBytes": 20000,
+          "storedVersions": [
+            "1.0.0",
+            "1.1.0"
+          ]
+        }
+      },
+      {
+        "step": "resolveProjectKits",
+        "pass": true,
+        "detail": {
+          "statuses": [
+            "on-device",
+            "on-device",
+            "missing"
+          ],
+          "pinnedOldVersionStatus": "on-device",
+          "unknownVersionStatus": "outdated",
+          "soundFound": [
+            true,
+            true,
+            null
+          ],
+          "missing": [
+            "ghost-kit"
+          ],
+          "onDevice": [
+            "test-kit"
+          ]
+        }
+      },
+      {
+        "step": "remove frees storage",
+        "pass": true,
+        "detail": {
+          "res": {
+            "kitId": "test-kit",
+            "removed": true,
+            "filesRemoved": 6,
+            "partialsRemoved": 0,
+            "versionsRemoved": [
+              "1.0.0",
+              "1.1.0"
+            ]
+          },
+          "onDevice": false,
+          "load": null,
+          "usage": {
+            "kitBytes": 0,
+            "stagedBytes": 0,
+            "partialBytes": 0,
+            "totalBytes": 0,
+            "kitCount": 0,
+            "backend": "indexeddb"
+          }
+        }
+      },
+      {
+        "step": "interrupted download then resume (AbortSignal, Range)",
+        "pass": true,
+        "detail": {
+          "cancelError": "AbortError",
+          "cmsg": "Kit download cancelled. | undefined",
+          "partialBytesAfterCancel": 106496,
+          "completedKitBytesAfterCancel": 0,
+          "requestsBeforeCancel": [
+            "/kits/test-kit/kit.json 200 sent=446",
+            "/kits/test-kit/bass.bin 200 sent=114688"
+          ],
+          "resumeRequests": [
+            "/kits/test-kit/bass.bin 206 range=bytes=106496- from=106496",
+            "/kits/test-kit/hat.bin 200 range=null from=0"
+          ],
+          "kitBytesAfter": 320446
+        }
+      },
+      {
+        "step": "server connection drop then resume",
+        "pass": true,
+        "detail": {
+          "firstError": "NETWORK",
+          "partialBytesAfterDrop": 131072,
+          "resumeRequests": [
+            "/kits/test-kit/bass.bin 206 range=bytes=131072-",
+            "/kits/test-kit/hat.bin 200 range=null"
+          ]
+        }
+      },
+      {
+        "step": "resume without Range support restarts the file",
+        "pass": true,
+        "detail": {
+          "cancelError": "AbortError",
+          "resumeRequests": [
+            "/kits/test-kit/bass.bin 200 range=bytes=106496-",
+            "/kits/test-kit/hat.bin 200 range=null"
+          ]
+        }
+      },
+      {
+        "step": "hash mismatch rejection",
+        "pass": true,
+        "detail": {
+          "error": {
+            "code": "HASH_MISMATCH",
+            "path": "test-kit/hat.bin"
+          },
+          "onDeviceAfterMismatch": false,
+          "partialBytesAfterMismatch": 0,
+          "retryAfterFix": {
+            "id": "test-kit",
+            "onDevice": true
+          }
+        }
+      },
+      {
+        "step": "off-origin base URL refused",
+        "pass": true,
+        "detail": {
+          "result": "OFF_ORIGIN",
+          "offOriginRequestsSeen": 0
+        }
+      }
+    ],
+    "pageErrors": [],
+    "offOriginRequests": []
+  }
+]

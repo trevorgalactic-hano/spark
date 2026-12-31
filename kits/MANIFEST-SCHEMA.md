@@ -1,8 +1,8 @@
 # Spark Sound Kit Library — Manifest & Kit Schema
 
 Owner: Spark Instruments & Sound (Totally New Technologies)
+Coordinated with: Spark Audio Engine (`kits/kit-store-engine.js`), Spark Design, Spark QA
 Schema Version: `1.0.0`
-Branch / Coordination: `instruments-drum-kits` (shared with Spark Audio Engine, Spark Design, Spark QA)
 
 ## 1. Overview & Hosting Model
 
@@ -12,44 +12,56 @@ The loader's base URL is configurable via `window.sparkKitLoader.setBaseUrl(url)
 
 ```
 kits/
-  manifest.json            # Master catalog of available releases & kits
+  manifest.json            # Master catalog of releases & downloadable kits
   MANIFEST-SCHEMA.md       # This schema specification
-  HOW-TO-ADD-A-KIT.md      # Guide for adding a new kit
+  HOW-TO-ADD-A-KIT.md      # Guide for publishing a new kit
   RELEASES.md              # Multi-release roadmap (Releases 1–3)
-  kit-loader.js            # Small, swappable download/cache/load layer
+  kit-loader.js            # Thin facade (delegates to kits/kit-store-engine.js when present)
   <kit-id>/
-    kit.json               # Kit definition (instruments, drum kits, MIDI loops & progressions)
-    [optional audio files] # Only if a future kit includes lazy-loaded CC0/royalty-free samples
+    kit.json               # Kit definition (sounds, drumKits, MIDI clips)
+    [optional audio files] # Only for future kits with lazy-loaded CC0/royalty-free samples
 ```
 
-## 2. `kits/manifest.json` Schema
+## 2. `kits/manifest.json` Schema (Library)
 
 ```json
 {
   "schemaVersion": "1.0.0",
+  "libraryVersion": "1.0.0",
   "release": 1,
   "releaseName": "Release 1 — Essentials & Galactic",
   "updatedAt": "2026-12-30",
   "releases": [
     {
-      "release": 1,
-      "releaseName": "Release 1 — Essentials & Galactic",
+      "id": "release-1",
+      "version": 1,
+      "title": "Release 1 — Essentials & Galactic",
+      "date": "2026-12-30",
       "status": "available"
     }
   ],
   "kits": [
     {
       "id": "trap",
-      "name": "Trap",
-      "category": "Hip-Hop & Trap",
+      "version": "1.0.0",
       "release": 1,
       "releaseName": "Release 1 — Essentials & Galactic",
-      "version": "1.0.0",
-      "description": "Hard-hitting 808s, dark bells, leads, pads, and 5 studio trap drum kits plus 28 royalty-free MIDI loops & progressions.",
+      "title": "Trap",
+      "name": "Trap",
+      "category": "Hip-Hop & Trap",
+      "description": "Hard-hitting 808s, dark bells, leads, pads, 5 studio trap drum kits, and 28 royalty-free MIDI clips.",
       "defaultKey": "Cm",
       "defaultTempo": 140,
-      "sizeBytes": 18420,
       "path": "trap/kit.json",
+      "files": [
+        {
+          "path": "trap/kit.json",
+          "bytes": 18420,
+          "sha256": "<64-hex-chars computed at build time>"
+        }
+      ],
+      "totalBytes": 18420,
+      "sizeBytes": 18420,
       "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
       "counts": {
         "instruments": 15,
@@ -59,160 +71,116 @@ kits/
         "midiMelodies": 6,
         "midiChords": 8
       },
-      "tags": ["trap", "808", "hip-hop", "dark"]
+      "tags": ["trap", "808", "hip-hop"]
     }
   ]
 }
 ```
 
-### Top-level fields (`manifest.json`)
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `schemaVersion` | string | Yes | Semver of this schema (`"1.0.0"`). |
-| `release` | number | Yes | Latest available release number (e.g. `1`). |
-| `releaseName` | string | Yes | Human-readable label for the latest release. |
-| `updatedAt` | string | Yes | ISO date (`YYYY-MM-DD`). |
-| `releases` | array | No | Optional list of release objects (`{ release, releaseName, status }`) for UI grouping/filtering. |
-| `kits` | array | Yes | Array of kit summary entries (see below). |
-
-### Kit Summary Entry fields (`kits[]`)
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `id` | string | Yes | Unique kebab-case identifier (matches folder name, e.g. `"trap"`). Stable forever once published. |
-| `name` | string | Yes | Display name in the Library UI. |
-| `category` | string | Yes | Primary genre/category label. |
-| `release` | number | Yes | Release number this kit belongs to (`1`, `2`, `3`, ...). |
-| `releaseName` | string | Yes | Human-readable release name. |
-| `version` | string | Yes | Per-kit semver string (`"1.0.0"`). Incrementing lets the loader detect updates. |
-| `description` | string | Yes | Short description shown on the kit card. |
-| `defaultKey` | string | Yes | Default musical key (e.g. `"Cm"`, `"Am"`, `"F"`, `"Dm"`). |
-| `defaultTempo` | number | Yes | Default BPM (e.g. `140`, `82`, `118`). |
-| `sizeBytes` | number | Yes | Byte size of `kit.json` plus any kit assets, shown in the Library UI. |
-| `path` | string | Yes | Relative path from the loader base URL to the kit JSON (e.g. `"trap/kit.json"`). |
-| `license` | string | Yes | Clear license string (must be original synthesis, CC0, or royalty-free allowing commercial use). |
-| `counts` | object | Yes | `{ instruments, drumKits, midiDrums, midiBass, midiMelodies, midiChords }`. |
-| `tags` | string[] | No | Optional search/filter tags. |
+### Required Library Fields
+- `libraryVersion` (semver string), `schemaVersion` (`"1.0.0"`)
+- `release` (number, latest available release), `releaseName` (string), `updatedAt` (ISO date)
+- `releases[]`: `{ id, version, title, date, status? }`
+- `kits[]`:
+  - `id` (stable kebab-case string), `version` (semver string), `release` (number), `releaseName` (string), `title` (string)
+  - `files[]`: `{ path, bytes, sha256 }` for **every downloadable file including `kit.json`** — computed automatically by a build script, never hand-written.
+  - `totalBytes` (number, exact sum of `files[].bytes`)
+  - `path` (relative path to `kit.json`), `category`, `description`, `defaultKey`, `defaultTempo`, `license`, `counts`, `tags`
 
 ## 3. `kits/<kit-id>/kit.json` Schema
 
+### Sound Entry (`sounds[]`)
+Every playable sound (melodic instrument or drum piece) uses this common shape:
 ```json
 {
-  "schemaVersion": "1.0.0",
-  "id": "trap",
-  "name": "Trap",
-  "category": "Hip-Hop & Trap",
-  "release": 1,
-  "releaseName": "Release 1 — Essentials & Galactic",
-  "version": "1.0.0",
-  "defaultKey": "Cm",
-  "defaultTempo": 140,
-  "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
-  "instruments": [
-    {
-      "id": "trap-sub-808",
-      "name": "Trap Sub 808",
-      "category": "bass",
-      "fam": "bass",
-      "waves": [["sine", 0, 0.85], ["triangle", -1200, 0.35]],
-      "a": 0.005,
-      "d": 0.38,
-      "s": 0.62,
-      "r": 0.42,
-      "fc": 320,
-      "vib": 0,
-      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
-    }
-  ],
-  "drumKits": [
-    {
-      "id": "trap-atl-midnight",
-      "name": "Trap: ATL Midnight",
-      "category": "hiphop",
-      "genre": "Trap",
-      "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
-      "bus": { "eq": { "low": 4, "mid": -1, "high": 2 }, "drive": 0.28, "comp": 3.5, "room": { "type": "room", "time": 0.35, "mix": 0.08 } },
-      "vinyl": false,
-      "pieces": {
-        "kick": [ { "k": "o", "w": "sine", "f0": 155, "f1": 40, "d": 0.28, "p": 0.9 } ],
-        "snare": [],
-        "clap": [],
-        "hat": [],
-        "ohat": [],
-        "tom": [],
-        "crash": [],
-        "ride": [],
-        "rim": [],
-        "shaker": [],
-        "cowbell": [],
-        "conga": [],
-        "timpani": [],
-        "sub808": [],
-        "zap": []
-      }
-    }
-  ],
-  "midi": {
-    "drums": [
-      {
-        "id": "trap-drum-01",
-        "name": "Midnight Hi-Hat Roll",
-        "bars": 2,
-        "defaultKey": "Cm",
-        "defaultTempo": 140,
-        "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
-        "hits": [
-          { "beat": 0, "row": "kick", "vel": 120 },
-          { "beat": 2, "row": "snare", "vel": 116 }
-        ]
-      }
-    ],
-    "bass": [
-      {
-        "id": "trap-bass-01",
-        "name": "808 Bounce C Minor",
-        "bars": 2,
-        "defaultKey": "Cm",
-        "defaultTempo": 140,
-        "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
-        "notes": [
-          { "beat": 0, "midi": 36, "len": 1.5, "vel": 115 }
-        ]
-      }
-    ],
-    "melodies": [],
-    "chords": []
-  }
+  "id": "trap-sub-808",
+  "name": "Trap Sub 808",
+  "kind": "instrument",
+  "type": "synth",
+  "category": "bass",
+  "polyphony": 16,
+  "gain": 0,
+  "pan": 0,
+  "envelope": { "attack": 0.005, "release": 0.42 },
+  "recipe": {
+    "fam": "bass",
+    "waves": [["sine", 0, 0.85], ["triangle", -1200, 0.35]],
+    "a": 0.005, "d": 0.38, "s": 0.62, "r": 0.42, "fc": 320, "vib": 0
+  },
+  "license": "Royalty-free for Spark users, original by Spark Instruments & Sound"
 }
 ```
 
-### Drum Piece Layer Recipe Format (`pieces.<piece>[]`)
-Compatible with `spark-drum-kits-v1.js` (`__sdk2` studio drum synthesizer):
-- Oscillator layer: `{ "k": "o", "w": "sine"|"triangle"|"sawtooth"|"square", "f0": Hz, "f1": Hz, "d": sec, "p": peak, "delay"?: sec, "att"?: sec, "f"?: filterType, "ff"?: Hz, "q"?: Q }`
-- Noise layer: `{ "k": "n", "d": sec, "p": peak, "f": "bandpass"|"highpass"|"lowpass"|"peaking", "ff": Hz, "q"?: Q, "delay"?: sec, "att"?: sec }`
-- Metallic/FM layer: `{ "k": "m", "f0": Hz, "d": sec, "p": peak, "ff"?: Hz, "delay"?: sec }`
+For drum sounds (`kind: "drum"`), include:
+- `drumKitId`, `drumKitName`
+- `pad` (e.g. `"kick"`, `"snare"`, `"hat"`, `"ohat"`, `"clap"`, `"tom"`, `"crash"`, `"ride"`, `"rim"`)
+- `note` (GM MIDI note number, e.g. `36` kick, `38` snare, `39` clap, `42` closed hat, `46` open hat)
+- `chokeGroup` (string, optional — **closed/pedal hat and open hat share `"chokeGroup": "hihat"` in every drum kit**)
+- `gain` (dB), `pan` (`-1..1`), optional `polyphony`, optional `envelope: { attack, release }`
+- For `type: "synth"`: `recipe` (opaque to `kit-store-engine.js`, rendered by Spark's synth / `__sdk2` drum synthesizer)
+- For `type: "sample"`: `zones[]` with optional per-sample fields:
+  ```json
+  {
+    "file": "samples/kick-01.wav",
+    "rootNote": 36,
+    "keyRange": [36, 36],
+    "velRange": [1, 127],
+    "rrGroup": 1,
+    "loop": { "start": 0, "end": 0 },
+    "tune": 0,
+    "gain": 0,
+    "size": 44100,
+    "sha256": "<64-hex-chars>"
+  }
+  ```
 
-Required minimum pieces per drum kit: `kick`, `snare`, `clap`, `hat`, `ohat`, `tom`, `crash`, `ride`, `rim` (plus optional `shaker`, `cowbell`, `conga`, `timpani`, `sub808`, `zap`).
+Kit JSON also includes `drumKits[]` grouping the full 15-piece drum kits (`{ id, name, category, genre, bus, vinyl, chokeGroups: { hihat: ["hat", "ohat"] }, pieces, license }`) for fast registration into `galaSparkLab.drumKits`.
 
-### Melodic Instrument Format (`instruments[]`)
-Compatible with `galaSparkLab.registerInst(name, def, meta)`. Voice graphs are never instantiated at load time — only when a note is triggered — and all Web Audio nodes disconnect on `ended`.
+### MIDI Clips (`clips[]`)
+```json
+{
+  "id": "trap-drum-01",
+  "title": "Midnight Hi-Hat Roll",
+  "category": "drum-loop",
+  "bpm": 140,
+  "key": "C",
+  "mode": "minor",
+  "meter": [4, 4],
+  "lengthBeats": 8,
+  "targetSound": "Trap: ATL Midnight",
+  "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
+  "notes": [
+    { "beat": 0, "durBeats": 0.25, "note": 36, "vel": 120, "row": "kick" }
+  ]
+}
+```
+- `category`: `"drum-loop" | "bass" | "chords" | "melody"`
+- `bpm`, `key`, `mode`, `meter: [num, den]`, `lengthBeats`, optional `targetSound`
+- `notes[]`: `{ beat, durBeats, note, vel, row? }` (or `file` pointing to a relative `.mid` file)
 
-### MIDI Format (`midi.drums[]`, `midi.bass[]`, `midi.melodies[]`, `midi.chords[]`)
-- `beat`: 0-based beat offset within the clip (quarter note = `1.0`, sixteenth = `0.25`).
-- `midi`: integer MIDI note number (`0..127`) in the item's `defaultKey`. When previewed or dropped onto a track, Spark transposes melodic/bass/chord notes by the semitone delta between `defaultKey` and the current project key, and renders/commits at the current project tempo.
-- `len`: duration in beats.
-- `vel`: velocity `1..127`.
-- Drum hits use `row` matching Spark's drum piece names (`kick`, `snare`, `clap`, `hat`, `ohat`, `tom`, `crash`, `ride`, `rim`, `shaker`, `cowbell`, `conga`, `timpani`, `sub808`, `zap`).
+## 4. Project Layer Reference
 
-## 4. Loader Interface (`kits/kit-loader.js`)
+Layers using a downloaded kit sound store:
+```json
+"kitRef": {
+  "kitId": "trap",
+  "kitVersion": "1.0.0",
+  "soundId": "trap-sub-808"
+}
+```
+- Existing projects without `kitRef` (built-in sounds) continue working unchanged with zero prompts.
+- If `kitId` is not on device, Spark prompts to download it with a Download button.
+- If `kitId` is on device with a newer manifest version than `kitVersion`, Spark keeps the project pinned and shows an **Update available** badge.
 
-Spark Audio Engine can optimize caching, prefetching, or storage backends behind `window.sparkKitLoader` without modifying instrument definitions or UI:
+## 5. Loader Facade (`kits/kit-loader.js`)
 
-- `getBaseUrl()` / `setBaseUrl(url)` — get/set same-origin or custom manifest root (default `"/kits"`).
-- `list({ forceRefresh })` — fetches `<baseUrl>/manifest.json` (falls back to cached manifest when offline), validates structure, returns `{ schemaVersion, release, releaseName, releases, kits }`.
-- `isOnDevice(kitId)` — `Promise<boolean>` (plus synchronous `isOnDeviceSync(kitId)` after init).
-- `download(kitId, { onProgress })` — fetches `<baseUrl>/<entry.path>`, validates JSON, persists to IndexedDB (`sparkSoundKitLibraryV1`), returns the kit object.
-- `load(kitId)` — loads a downloaded kit definition from device storage (works 100% offline).
-- `remove(kitId)` — deletes a downloaded kit from device storage and updates usage stats.
-- `listInstalled()` — returns installed kit metadata array.
-- `getStorageUsage()` — returns `{ totalBytes, kitBytes, userKitBytes, kitCount, userKitCount }`.
-- `importUserKit({ id, name, pads })` / `listUserKits()` / `loadUserKit(id)` / `removeUserKit(id)` — device-only storage for user-imported local audio drum kits (never uploaded).
+`window.sparkKitLoader` is a thin facade that delegates to `window.sparkKitStoreEngine` (`kits/kit-store-engine.js`) when present, and falls back to a minimal built-in IndexedDB store otherwise:
+- `getBaseUrl()` / `setBaseUrl(url)`
+- `list({ forceRefresh })`
+- `isOnDevice(kitId)` / `isOnDeviceSync(kitId)`
+- `download(kitId, { onProgress })`
+- `load(kitId)`
+- `remove(kitId)`
+- `listInstalled()`
+- `getStorageUsage()`
+- `importUserKit(kit)` / `listUserKits()` / `loadUserKit(id)` / `removeUserKit(id)` (device-only user audio kits; never uploaded)

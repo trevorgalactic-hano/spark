@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0.0",
+  "libraryVersion": "1.0.0",
+  "release": 1,
+  "releaseName": "Release 1 — Essentials & Galactic",
+  "updatedAt": "2026-12-30",
+  "releases": [
+    {
+      "id": "release-1",
+      "version": 1,
+      "title": "Release 1 — Essentials & Galactic",
+      "date": "2026-12-30",
+      "status": "available"
+    }
+  ],
+  "kits": []
+}

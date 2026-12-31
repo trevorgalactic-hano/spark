@@ -486,6 +486,33 @@
     }, Math.round((durSec + r + 0.15) * 1000));
   }
 
+  /* Shared by preview and every MIDI clip add/drop path. Notes stay in musical beats,
+     so the Arranger plays them at the project's tempo, just like the preview. */
+  function prepareMidiClip(kitId, clip, sourceKit) {
+    var kit = sourceKit || state.installedKits[kitId] || {};
+    var isDrum = clip.category === 'drum-loop';
+    var projKey = getProjectKey();
+    var semi = isDrum ? 0 : transposeSemis(clip.key || kit.defaultKey || 'C', projKey);
+    return {
+      isDrum: isDrum,
+      bpm: getProjectBpm(),
+      projectKey: projKey,
+      transposeSemitones: semi,
+      lengthBeats: clip.lengthBeats || 8,
+      notes: (clip.notes || []).map(function (n) {
+        var out = { beat: n.beat || 0, durBeats: n.durBeats || 0.5, vel: n.vel || (isDrum ? 112 : 100) };
+        if (isDrum) {
+          out.row = n.row || GM_TO_ROW[n.note] || 'kick';
+          out.midi = n.note;
+        } else {
+          out.midi = Math.max(24, Math.min(108, (n.note || 60) + semi));
+          out.row = n.row || GM_TO_ROW[n.note] || 'kick';
+        }
+        return out;
+      })
+    };
+  }
+
   function previewMidiClip(kitId, clipId) {
     stopPreview();
     var kit = state.installedKits[kitId];
@@ -493,10 +520,11 @@
     var clip = kit.clips.find(function (c) { return c.id === clipId; });
     if (!clip) return null;
 
-    var bpm = getProjectBpm();
-    var projKey = getProjectKey();
+    var prepared = prepareMidiClip(kitId, clip, kit);
+    var bpm = prepared.bpm;
+    var projKey = prepared.projectKey;
     var beatMs = (60 / bpm) * 1000;
-    var semi = clip.category === 'drum-loop' ? 0 : transposeSemis(clip.key || kit.defaultKey || 'C', projKey);
+    var semi = prepared.transposeSemitones;
     var lab = L();
     var ctx = getAudioCtx();
     state.previewActiveId = 'clip:' + clipId;
@@ -513,16 +541,16 @@
       : ((kit.instruments && kit.instruments[0] && kit.instruments[0].name) || null);
 
     var maxEndMs = 0;
-    (clip.notes || []).forEach(function (n) {
-      var atMs = (n.beat || 0) * beatMs;
-      var durSec = Math.max(0.08, (n.durBeats || 0.5) * (60 / bpm));
+    prepared.notes.forEach(function (n) {
+      var atMs = n.beat * beatMs;
+      var durSec = Math.max(0.08, n.durBeats * (60 / bpm));
       if (atMs + durSec * 1000 > maxEndMs) maxEndMs = atMs + durSec * 1000;
       schedulePreviewStep(atMs, function () {
         if (isDrum) {
-          var row = n.row || GM_TO_ROW[n.note] || 'kick';
+          var row = n.row;
           if (lab && lab.perfDrum) lab.perfDrum(row);
         } else {
-          var midi = Math.max(24, Math.min(108, (n.note || 60) + semi));
+          var midi = n.midi;
           if (lab && lab.perfKey && instName) {
             lab.perfKey(midi, instName);
           } else if (ctx && kit.instruments && kit.instruments[0]) {
@@ -581,9 +609,10 @@
       return { ok: false, error: 'Arranger clip engine is not ready.' };
     }
 
-    var projKey = getProjectKey();
-    var isDrum = clip.category === 'drum-loop';
-    var semi = isDrum ? 0 : transposeSemis(clip.key || kit.defaultKey || 'C', projKey);
+    var prepared = prepareMidiClip(kitId, clip, kit);
+    var projKey = prepared.projectKey;
+    var isDrum = prepared.isDrum;
+    var semi = prepared.transposeSemitones;
     var startBeat = 0;
     try {
       if (typeof ag.getPlayheadBeat === 'function') startBeat = Math.max(0, Math.round(ag.getPlayheadBeat() * 4) / 4);
@@ -591,19 +620,19 @@
 
     var absNotes = [];
     var absDrums = [];
-    (clip.notes || []).forEach(function (n) {
+    prepared.notes.forEach(function (n) {
       if (isDrum) {
         absDrums.push({
-          beat: startBeat + (n.beat || 0),
-          row: n.row || GM_TO_ROW[n.note] || 'kick',
-          vel: n.vel || 112
+          beat: startBeat + n.beat,
+          row: n.row,
+          vel: n.vel
         });
       } else {
         absNotes.push({
-          beat: startBeat + (n.beat || 0),
-          midi: Math.max(24, Math.min(108, (n.note || 60) + semi)),
-          len: Math.max(0.25, n.durBeats || 0.5),
-          vel: n.vel || 100
+          beat: startBeat + n.beat,
+          midi: n.midi,
+          len: Math.max(0.25, n.durBeats),
+          vel: n.vel
         });
       }
     });
@@ -645,6 +674,18 @@
     var row = getSelectedLayerRow();
     var tr = row && row.tr;
     if (!tr) return;
+    if (tr.kitRef) {
+      var current = tr.role === 'drums' ? (tr.drumKit || tr.inst) : tr.inst;
+      // Syncing the picker to this layer must keep its saved, pinned kit reference,
+      // including when that kit is not downloaded on this device.
+      if (current && soundName === current) return;
+      if (!soundName && current) {
+        var loaderNow = loader();
+        var installed = !!state.installedKits[tr.kitRef.kitId] ||
+          !!(loaderNow && loaderNow.isOnDeviceSync && loaderNow.isOnDeviceSync(tr.kitRef.kitId));
+        if (!installed) return;
+      }
+    }
     if (ref) {
       tr.kitRef = { kitId: ref.kitId, kitVersion: ref.kitVersion, soundId: ref.soundId };
     } else if (tr.kitRef) {
@@ -654,8 +695,13 @@
 
   function findMissingProjectKits(snap) {
     var tracks = [];
-    if (snap && Array.isArray(snap.tracks)) tracks = snap.tracks;
-    else if (L() && typeof L().getTracks === 'function') tracks = L().getTracks() || [];
+    if (snap && Array.isArray(snap.tracks)) tracks = snap.tracks.slice();
+    else if (L() && typeof L().getTracks === 'function') tracks = (L().getTracks() || []).slice();
+    if (snap && snap.prod && Array.isArray(snap.prod.tracks)) tracks = tracks.concat(snap.prod.tracks);
+    else if (!snap && L() && typeof L().getSONG === 'function') {
+      var song = L().getSONG();
+      if (song && Array.isArray(song.tracks)) tracks = tracks.concat(song.tracks);
+    }
 
     var missingMap = Object.create(null);
     var updateMap = Object.create(null);
@@ -1403,13 +1449,24 @@
     return Promise.all([p1, p2]);
   }
 
+  var offlineKitsRestored = false, pendingProjectCheck = null;
+  window.addEventListener('spark:project-loaded', function (ev) {
+    var snap = ev && ev.detail && ev.detail.snap;
+    if (!offlineKitsRestored) { pendingProjectCheck = { snap: snap }; return; }
+    checkProjectKits(snap);
+  });
+
   function boot() {
     mountTriggerButton();
     restoreOfflineKits().then(function () {
-      checkProjectKits();
-    });
-    window.addEventListener('spark:project-loaded', function (ev) {
-      checkProjectKits(ev && ev.detail && ev.detail.snap);
+      offlineKitsRestored = true;
+      if (pendingProjectCheck) {
+        var pending = pendingProjectCheck;
+        pendingProjectCheck = null;
+        checkProjectKits(pending.snap);
+      } else if (!window.sparkProjectsV1 || !window.sparkProjectsV1.notifyLoaded) {
+        checkProjectKits();
+      }
     });
     document.addEventListener('change', function (e) {
       if (e.target && e.target.id === 'playVoice') stampActiveTrackKitRef(e.target.value);
@@ -1439,6 +1496,13 @@
     removeKit: removeAndUnregister,
     previewKit: previewKit,
     previewMidiClip: previewMidiClip,
+    prepareMidiClip: function (kitId, clip) {
+      var kit = state.installedKits[kitId];
+      if (!kit && state.manifest && Array.isArray(state.manifest.kits)) {
+        kit = state.manifest.kits.find(function (k) { return k.id === kitId; });
+      }
+      return prepareMidiClip(kitId, clip, kit || {});
+    },
     stopPreview: stopPreview,
     dropMidiClip: dropMidiClipToSelectedLayer,
     checkProjectKits: checkProjectKits,

@@ -385,6 +385,205 @@ async function run(device, base) {
     return r.length+' cases';
   });
 
+
+  await check('library clip add, pointer drop, HTML drop and legacy drop transpose to the project key and tempo', async () => {
+    const r = await page.evaluate(async () => {
+      const L=window.galaSparkLab, SD=window.galaSparkDeepSpace, AG=window.sparkArrangerGridV1;
+      const wait=ms=>new Promise(r=>setTimeout(r,ms));
+      for(const o of document.querySelectorAll('.slb-overlay'))o.hidden=true;
+      const rows=SD.rows();
+      const piano=rows.filter(r=>r.tr&&r.tr.inst==='Honky-Tonk Piano').pop();
+      const drums=rows.filter(r=>r.tr&&r.tr.role==='drums'&&(r.tr.drumKit==='Boom 808'||r.tr.inst==='Boom 808')).pop();
+      if(!piano||!drums)throw new Error('Test layers missing');
+      const key=r=>SD.rowKey?SD.rowKey(r):r.kind+':'+r.idx;
+      const kit=await window.sparkKitLoader.load('lofi');
+      const melody=kit.clips.find(c=>c.id==='lofi-mel-01');
+      const drum=kit.clips.find(c=>c.category==='drum-loop');
+      const original=JSON.stringify(melody.notes);
+      const P=L.getP(), before={key:P.key,tempo:P.tempo};
+      const commit=AG.commitRecordedClip;
+      let captured=[];
+      AG.commitRecordedClip=function(row,start,dur,notes,hits){
+        const made=commit.apply(this,arguments);
+        captured.push({start,dur,notes:made?made.notes.map(n=>({...n})):null});
+        return made;
+      };
+      const out=[];
+      const target=document.createElement('div');
+      target.style.cssText='position:fixed;left:2px;top:2px;width:60px;height:60px;z-index:2147483647';
+      document.body.appendChild(target);
+      async function trigger(mode,clip,row){
+        window.sparkKitLibraryV1.stopPreview();
+        window.sparkLibraryBrowserV1.stopPreview();
+        AG.selectLayer(key(row),{clearClip:true});
+        if(mode==='legacy')return window.sparkKitLibraryV1.dropMidiClip('lofi',clip.id);
+        window.sparkLibraryBrowserV1.openLibrary({detail:'lofi'});
+        let el=null;
+        for(let i=0;i<30&&!el;i++){await wait(50);el=document.querySelector('#slbLibrary [data-slb-clip="'+clip.id+'"]');}
+        if(!el)throw new Error('Clip row not found: '+clip.id);
+        target.setAttribute('data-row',key(row));
+        if(mode==='add'){
+          el.querySelector('[data-slb-add-clip]').click();
+        }else if(mode==='pointer'){
+          const grip=el.querySelector('.slb-bars');
+          const opts={bubbles:true,cancelable:true,pointerId:1,pointerType:'mouse',button:0};
+          grip.dispatchEvent(new PointerEvent('pointerdown',{...opts,clientX:100,clientY:100}));
+          window.dispatchEvent(new PointerEvent('pointermove',{...opts,clientX:130,clientY:130}));
+          await wait(20);
+          document.getElementById('slbLibrary').style.pointerEvents='none';
+          window.dispatchEvent(new PointerEvent('pointerup',{...opts,clientX:20,clientY:20}));
+        }else if(mode==='drop'){
+          const dt=new DataTransfer();dt.setData('text/plain','slb-clip:lofi:'+clip.id);
+          target.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt,clientX:20,clientY:20}));
+        }
+        document.getElementById('slbLibrary').hidden=true;
+        document.getElementById('slbLibrary').style.pointerEvents='';
+      }
+      try{
+        for(const [name,idx,tempo] of [['C',0,96],['G',7,120],['D',2,144]]){
+          const ks=document.getElementById('keySel');ks.value=String(idx);ks.dispatchEvent(new Event('change',{bubbles:true}));
+          const te=document.getElementById('tempo');te.value=String(tempo);te.dispatchEvent(new Event('input',{bubbles:true}));te.dispatchEvent(new Event('change',{bubbles:true}));
+          P.key=idx;P.tempo=tempo;
+          // The key readout that preview reads is updated by the studio's display tick.
+          if(SD.tickReadouts)SD.tickReadouts();
+          await wait(400);
+          const pitches=[];
+          const perf=L.perfKey;
+          L.perfKey=function(midi){pitches.push(midi);return undefined;};
+          let preview;
+          try{
+            preview=window.sparkKitLibraryV1.previewMidiClip('lofi',melody.id);
+            await wait(150);
+            window.sparkKitLibraryV1.stopPreview();
+          }finally{L.perfKey=perf;}
+          for(const mode of ['add','pointer','drop','legacy']){
+            captured=[];
+            await trigger(mode,melody,piano);
+            const prepared=window.sparkKitLibraryV1.prepareMidiClip('lofi',melody);
+            out.push({name,tempo,mode,kind:'melody',captured,preview,firstPreview:pitches[0]??null,stepDur:window.galaSparkAlbumBridgeV11.stepDur(),preparedBpm:prepared.bpm});
+          }
+          for(const mode of ['add','pointer','drop','legacy']){
+            captured=[];
+            await trigger(mode,drum,drums);
+            const dp=window.sparkKitLibraryV1.previewMidiClip('lofi',drum.id);
+            window.sparkKitLibraryV1.stopPreview();
+            out.push({name,tempo,mode,kind:'drum',captured,preview:dp});
+          }
+          captured=[];
+          await trigger('add',drum,piano);
+          out.push({name,tempo,mode:'add-to-melodic-layer',kind:'drum-on-piano',captured});
+        }
+      }finally{
+        AG.commitRecordedClip=commit;target.remove();
+        P.key=before.key;P.tempo=before.tempo;
+        for(const o of document.querySelectorAll('.slb-overlay'))o.hidden=true;
+      }
+      return {out,melody:{notes:melody.notes.map(n=>({beat:n.beat,dur:n.durBeats,note:n.note})),length:melody.lengthBeats},
+        drum:drum.notes.map(n=>({beat:n.beat||0,note:n.note,row:n.row||null})),unchanged:original===JSON.stringify(melody.notes)};
+    });
+    const expected={C:[64,67,69,67,64,62,60],G:[71,74,76,74,71,69,67],D:[66,69,71,69,66,64,62]};
+    assert(r.unchanged,'Source clip was mutated');
+    const drumRows={};
+    for(const x of r.out){
+      assert.equal(x.captured.length,1,x.name+' '+x.mode+' '+x.kind+' '+JSON.stringify(x.captured));
+      const c=x.captured[0];assert(c.notes,JSON.stringify(x));
+      if(x.kind==='melody'){
+        assert.deepEqual(c.notes.map(n=>n.midi),expected[x.name],x.name+' '+x.mode);
+        assert.equal(x.preview.bpm,x.tempo);
+        assert.equal(x.preparedBpm,x.tempo);
+        assert.equal(69+x.preview.transposeSemitones,expected[x.name][0],x.name+' preview');
+        assert.notEqual(x.firstPreview,null,x.name+' preview played no notes');
+        assert.deepEqual(c.notes.map(n=>n.beat),r.melody.notes.map(n=>n.beat));
+        assert.deepEqual(c.notes.map(n=>n.len),r.melody.notes.map(n=>Math.max(0.25,n.dur)));
+        // Recorded MIDI stays in beats; the project clock sets the actual playback speed.
+        const sixteenth=60/x.tempo/4;
+        assert(Math.abs(x.stepDur-sixteenth)<1e-6||Math.abs(x.stepDur*4-60/x.tempo)<1e-6, String(x.stepDur));
+      }else if(x.kind==='drum'){
+        assert.equal(x.preview.transposeSemitones,0);
+        const got=c.notes.map(n=>({beat:n.beat,row:n.row}));
+        assert.equal(got.length,r.drum.length);
+        assert.deepEqual(got.map(n=>n.beat),r.drum.map(n=>n.beat));
+        if(!drumRows[x.mode])drumRows[x.mode]=got;
+        else assert.deepEqual(got,drumRows[x.mode]);
+        r.drum.forEach((n,i)=>{if(n.row)assert.equal(got[i].row,n.row);});
+      }else{
+        assert.deepEqual(c.notes.map(n=>n.midi),r.drum.map(n=>n.note));
+      }
+    }
+    return {cases:r.out.length,keys:Object.keys(expected)};
+  });
+
+  await check('300 clap and hi-hat hits through the studio drum path have no silent hits', async () => {
+    const r=await page.evaluate(async()=>{
+      const L=window.galaSparkLab, B=window.galaSparkAlbumBridgeV11;
+      const kits=['TR-808 Classic','Phonk Cowbell','Jazz Cafe Brushes','Trap: ATL Midnight','Lo-Fi: Dusty Cassette'];
+      const previous=L.getDrumKit(), out=[], failures=[];
+      const proto=AudioBufferSourceNode.prototype, start=proto.start;
+      try{
+        for(const kit of kits){
+          if(!L.drumKits[kit]){failures.push('Missing kit '+kit);continue;}
+          L.setDrumKit(kit);
+          for(const pad of ['clap','hat']){
+            // Each hit gets its own output channel, so reverb from an earlier hit cannot mask a silent one.
+            const sr=24000, off=new OfflineAudioContext(30,Math.ceil(sr*1.5),sr);
+            const merger=off.createChannelMerger(30);
+            merger.channelInterpretation='discrete';
+            merger.connect(off.destination);
+            const starts=[];
+            proto.start=function(when,offset,...rest){
+              if(this.context===off)starts.push({when,offset:offset||0,duration:this.buffer&&this.buffer.duration});
+              return start.call(this,when,offset,...rest);
+            };
+            const times=[];
+            for(let i=0;i<30;i++){
+              const t=0.01+((i*0.0137)%0.3);
+              times.push(t);
+              const g=off.createGain();g.connect(merger,0,i);
+              B.withVoice(off,g,()=>B.playDrum(pad,t,0.8));
+            }
+            const buf=await off.startRendering();
+            proto.start=start;
+            let silent=0,minPeak=Infinity;
+            times.forEach((t,i)=>{
+              const data=buf.getChannelData(i);
+              let peak=0;
+              for(let j=Math.floor(t*sr);j<data.length;j++)peak=Math.max(peak,Math.abs(data[j]));
+              minPeak=Math.min(minPeak,peak);
+              if(!(peak>0.0005)){silent++;failures.push(kit+' '+pad+' hit '+i+' peak '+peak);}
+            });
+            const bad=starts.filter(s=>!s.duration||s.duration<2||s.offset<0||s.offset>=s.duration);
+            const layers=L.drumKits[kit][pad]||[];
+            if(layers.some(l=>l.k==='n')&&!starts.length)failures.push(kit+' '+pad+' no noise sources');
+            if(bad.length)failures.push(kit+' '+pad+' invalid noise offsets '+JSON.stringify(bad.slice(0,3)));
+            out.push({kit,pad,hits:30,silent,minPeak:+minPeak.toFixed(4),buffer:starts[0]&&starts[0].duration,
+              oldOutOfRange:starts.filter(s=>s.offset>=0.5).length});
+          }
+        }
+        // Compatibility: callers may still supply a shorter noise buffer.
+        for(const short of [0.25,0.5]){
+          const sr=24000,off=new OfflineAudioContext(1,sr*2,sr);
+          const nb=off.createBuffer(1,sr*short,sr),d=nb.getChannelData(0);
+          for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+          const starts=[];
+          proto.start=function(when,offset,...rest){if(this.context===off)starts.push(offset||0);return start.call(this,when,offset,...rest);};
+          for(let i=0;i<10;i++)window.sparkDrumKitsV1.play('TR-808 Classic','clap',0.01+i*0.18,0.8,off,off.destination,nb);
+          proto.start=start;
+          if(!starts.length||starts.some(o=>o<0||o>=short))failures.push('Short buffer '+short+' offsets '+JSON.stringify(starts));
+          const rendered=(await off.startRendering()).getChannelData(0);
+          for(let i=0;i<10;i++){
+            let peak=0;const a=Math.floor((0.01+i*0.18)*sr);
+            for(let j=a;j<a+0.1*sr;j++)peak=Math.max(peak,Math.abs(rendered[j]));
+            if(!(peak>0.0005))failures.push('Short buffer '+short+' silent hit '+i);
+          }
+        }
+      }finally{proto.start=start;L.setDrumKit(previous);}
+      return {out,failures};
+    });
+    assert.deepEqual(r.failures,[]);
+    assert.equal(r.out.length,10);
+    return {hits:r.out.reduce((n,x)=>n+x.hits,0),silent:r.out.reduce((n,x)=>n+x.silent,0),
+      buffers:[...new Set(r.out.map(x=>x.buffer).filter(x=>x!=null))],offsetsPastOldBuffer:r.out.reduce((n,x)=>n+x.oldOutOfRange,0)};
+  });
   await check('existing saved projects open without a missing-kit prompt', async () => {
     const dir='/workspace/spark-instruments-qa/fixtures';
     await ctx.close();
@@ -624,6 +823,243 @@ async function run(device, base) {
     if (fresh) await fresh.ctx.close();
   }
 
+
+  await check('every project-load path shows the missing-kit prompt above the tour', async () => {
+    const f=await open();
+    const pg=f.page, seen=[];
+    try{
+      await f.ctx.addInitScript(() => {
+        window.__projectLoads=[];
+        window.addEventListener('spark:project-loaded',e=>window.__projectLoads.push(e.detail&&e.detail.source));
+      });
+      await pg.reload({waitUntil:'load',timeout:60000});
+      const ready=async()=>{
+        await pg.waitForFunction(()=>window.galaSparkLab&&window.sparkProjectsV1&&window.sparkKitLibraryV1&&window.sparkLibraryBrowserV1);
+        await pg.waitForTimeout(1200);
+      };
+      await ready();
+
+      const project={
+        format:'spark-project-v1',
+        project:{title:'Missing kit regression',P:{key:0,scale:'Major',prog:'I–V–vi–IV (pop)',tempo:96},
+          tracks:[{id:'missing1',name:'Keys',role:'keys',inst:'Lo-Fi Dusty Rhodes',vol:0.8,mute:false,solo:false,events:[[0,60]],
+            kitRef:{kitId:'lofi',kitVersion:'1.0.1',soundId:'x'}}],kit:'Spark Kit'}
+      };
+      const clear=()=>pg.evaluate(async()=>{
+        window.dispatchEvent(new CustomEvent('spark:project-loaded',{detail:{snap:{tracks:[]}}}));
+        await new Promise(r=>setTimeout(r,300));
+        const e=document.getElementById('slbMissing');if(e)e.remove();
+        window.__projectLoads=[];
+      });
+      const expectPrompt=async(label,reload=false)=>{
+        if(reload)await ready();
+        try{await pg.waitForSelector('#slbMissing',{timeout:10000});}
+        catch(e){throw new Error(label+': missing-kit prompt did not appear; '+JSON.stringify(await pg.evaluate(()=>({
+          loads:window.__projectLoads,tracks:window.galaSparkLab.getTracks().map(t=>({inst:t.inst,kitRef:t.kitRef}))}))));}
+        await pg.waitForTimeout(300);
+        const r=await pg.evaluate(()=>{
+          const box=document.getElementById('slbMissing'),btn=box&&box.querySelector('[data-slb="missing-download"]');
+          for(const id of ['ftShade','ftRing','ftCard']){const e=document.getElementById(id);if(e)e.remove();}
+          const shade=document.createElement('div');shade.id='ftShade';
+          shade.style.cssText='position:fixed;inset:0;z-index:2147482000';document.body.appendChild(shade);
+          const rect=btn.getBoundingClientRect(),hit=document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2);
+          const out={text:box.textContent,hit:!!hit&&btn.contains(hit),z:Number(getComputedStyle(box).zIndex),loads:window.__projectLoads.slice()};
+          shade.remove();
+          return out;
+        });
+        assert(r.text.toLowerCase().includes('lo-fi'),label+' '+JSON.stringify(r));
+        assert(r.hit&&r.z>2147482000,label+' '+JSON.stringify(r));
+        assert(r.loads.length>0,label+' did not emit spark:project-loaded '+JSON.stringify(r));
+        if(label!=='engine openFile deferred'){
+          const refs=await pg.evaluate(()=>window.galaSparkLab.getTracks().map(t=>t.kitRef&&t.kitRef.kitId).filter(Boolean));
+          assert.deepEqual(refs,['lofi'],label+' removed the saved kit reference');
+        }
+        seen.push(label);
+      };
+
+      const importMissing=()=>pg.evaluate(p=>{
+        const r=window.sparkProjectsV1.importSparkJson(JSON.stringify(p));
+        if(!r.ok)throw new Error(r.error);
+        return window.sparkProjectsV1.getActiveId();
+      },project);
+
+      await clear();
+      const importedId=await importMissing();
+      await expectPrompt('Projects import');
+
+      await pg.evaluate(()=>window.sparkProjectsV1.createProject({title:'Clean song'}));
+      await pg.waitForFunction(()=>!document.getElementById('slbMissing'));
+      await clear();
+      await pg.evaluate(id=>window.sparkProjectsV1.openProject(id),importedId);
+      await expectPrompt('Projects open');
+
+      await pg.evaluate(()=>{window.galaSparkLab.saveProj();window.sparkProjectsV1.saveActiveNow({skipCloud:true});});
+      await pg.reload({waitUntil:'load',timeout:60000});
+      await expectPrompt('autosave restore',true);
+
+      // Create an engine file from the imported song, then switch to a clean song.
+      const bytes=await pg.evaluate(()=>{
+        const u=window.sparkEngineDec10.project.exportFile({name:'Missing kit engine file'});
+        let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s);
+      });
+      await pg.evaluate(()=>window.sparkProjectsV1.createProject({title:'Clean song before engine open'}));
+      await pg.waitForFunction(()=>!document.getElementById('slbMissing'));
+      await clear();
+      await Promise.all([
+        pg.waitForNavigation({waitUntil:'load',timeout:60000}),
+        pg.evaluate(b64=>{
+          const u=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+          return window.sparkEngineDec10.project.openFile(u);
+        },bytes)
+      ]);
+      await expectPrompt('engine openFile with reload',true);
+
+      await pg.evaluate(()=>window.sparkProjectsV1.createProject({title:'Clean song before deferred open'}));
+      await pg.waitForFunction(()=>!document.getElementById('slbMissing'));
+      await clear();
+      await pg.evaluate(async b64=>{
+        const u=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+        await window.sparkEngineDec10.project.openFile(u,{reload:false});
+      },bytes);
+      await expectPrompt('engine openFile deferred');
+      await pg.reload({waitUntil:'load',timeout:60000});
+      await expectPrompt('engine openFile deferred reload',true);
+
+      await pg.evaluate(()=>window.sparkProjectsV1.createProject({title:'Clean song before jam'}));
+      await pg.waitForFunction(()=>!document.getElementById('slbMissing'));
+      await clear();
+      await Promise.all([
+        pg.waitForNavigation({waitUntil:'load',timeout:60000}),
+        pg.evaluate(p=>{
+          window.GALA_SPARK_JAM_V1.openFile(new File([JSON.stringify({format:'SPARK-JAM',version:1,title:'Missing kit jam',project:p.project})],'test.jam'));
+        },project)
+      ]);
+      await expectPrompt('.jam open',true);
+
+      await pg.evaluate(()=>window.sparkProjectsV1.createProject({title:'Clean song before cloud'}));
+      await pg.waitForFunction(()=>!document.getElementById('slbMissing'));
+      await clear();
+      const cloud=await pg.evaluate(async p=>{
+        // Cloud responses are local mocks; no network request leaves the browser.
+        const original=window.fetch;
+        const id=window.sparkProjectsV1.getActiveId();
+        const now=Date.now()+60000;
+        const cloudSnap={...p.project,id,title:'Cloud missing kit',createdAt:now,updatedAt:now};
+        cloudSnap.tracks=cloudSnap.tracks.map(t=>({...t,events:[[0,60]]}));
+        // Use a separate cloud-only project as well as an active-project update.
+        const makeDoc=s=>({fields:{
+          id:{stringValue:s.id},title:{stringValue:s.title},
+          createdAt:{integerValue:String(s.createdAt)},updatedAt:{integerValue:String(s.updatedAt)},
+          payload:{stringValue:JSON.stringify({P:s.P,tracks:s.tracks,kit:s.kit,timelineBars:8,meter:'4/4'})}
+        }});
+        const other={...cloudSnap,id:'cloud-only-missing',title:'Cloud-only missing kit'};
+        const oldSession=localStorage.getItem('spark-firebase-auth-session-v1');
+        localStorage.setItem('spark-firebase-auth-session-v1',JSON.stringify({idToken:'local-test',refreshToken:'local-test',localId:'local-user',expiresAt:Date.now()+864e5}));
+        let mode='other';
+        window.fetch=function(url,opts){
+          const u=String(url&&url.url||url);
+          if(u.startsWith('https://firestore.googleapis.com/')){
+            const method=(opts&&opts.method)||'GET';
+            if(method==='GET'&&u.includes('/projects?'))return Promise.resolve(new Response(JSON.stringify({documents:[makeDoc(mode==='active'?cloudSnap:other)]}),{status:200,headers:{'Content-Type':'application/json'}}));
+            if(method==='GET')return Promise.resolve(new Response(JSON.stringify(makeDoc(cloudSnap)),{status:200}));
+            return Promise.resolve(new Response('{}',{status:200}));
+          }
+          return original.apply(this,arguments);
+        };
+        try{
+          // Pull a project that exists only in the mocked cloud, then open it.
+          mode='other';
+          const status=await window.sparkProjectsV1.syncNow({silent:true});
+          // Evict its local body so opening it must fetch the song from the cloud.
+          for(const k of Object.keys(localStorage)){
+            if(k.endsWith(other.id)){
+              try{const v=JSON.parse(localStorage.getItem(k));if(v&&v.id===other.id&&Array.isArray(v.tracks))localStorage.removeItem(k);}catch(_){}
+            }
+          }
+          const previousFetch=window.fetch;
+          window.fetch=function(url,opts){
+            const u=String(url&&url.url||url);
+            if(u.startsWith('https://firestore.googleapis.com/')&&u.endsWith('/'+other.id)){
+              return Promise.resolve(new Response(JSON.stringify(makeDoc(other)),{status:200}));
+            }
+            return previousFetch.apply(this,arguments);
+          };
+          await window.sparkProjectsV1.openProject(other.id);
+          return {status,id:other.id,loads:window.__projectLoads.slice()};
+        }finally{
+          window.fetch=original;
+          if(oldSession===null)localStorage.removeItem('spark-firebase-auth-session-v1');else localStorage.setItem('spark-firebase-auth-session-v1',oldSession);
+        }
+      },project);
+      assert(cloud.loads.length>0,'cloud sync '+JSON.stringify(cloud));
+      await expectPrompt('cloud project restore');
+      return seen;
+    }finally{await f.ctx.close();}
+  });
+
+  await check('axe-core: library, kit chooser and instrument picker', async () => {
+    const axePath=[process.env.AXE_PATH,'/tmp/spark-axe-copy/axe.min.js','/workspace/cap-social/app/node_modules/axe-core/axe.min.js'].filter(Boolean).find(p=>fs.existsSync(p))
+      || (()=>{try{return require.resolve('axe-core/axe.min.js');}catch(_){return null;}})();
+    const r=await page.evaluate(async source=>{
+      if(source&&!window.axe){(0,eval)(source);}
+      const out=[];
+      const views=[
+        ['slbLibrary',()=>window.sparkLibraryBrowserV1.openLibrary({tab:'catalog'})],
+        ['slbKitChooser',()=>window.sparkLibraryBrowserV1.openKitChooser()],
+        ['slbPicker',()=>window.sparkLibraryBrowserV1.openPicker()]
+      ];
+      for(const [id,show] of views){
+        for(const o of document.querySelectorAll('.slb-overlay'))o.hidden=true;
+        await show();await new Promise(r=>setTimeout(r,600));
+        const root=document.getElementById(id);
+        const controls=[...root.querySelectorAll('button, input, select, [role=button]')].filter(e=>{
+          const q=e.getBoundingClientRect(),s=getComputedStyle(e);
+          return q.width>0&&q.height>0&&s.visibility!=='hidden'&&s.display!=='none';
+        });
+        const small=controls.filter(e=>{const q=e.getBoundingClientRect();return q.width<43.5||q.height<43.5;})
+          .map(e=>({text:(e.getAttribute('aria-label')||e.textContent||'').trim().slice(0,60),w:+e.getBoundingClientRect().width.toFixed(1),h:+e.getBoundingClientRect().height.toFixed(1)}));
+        let violations=[],incomplete=[],passed=[];
+        if(window.axe){
+          const a=await window.axe.run(root,{rules:{'label-content-name-mismatch':{enabled:true}},resultTypes:['violations','incomplete','passes']});
+          const brief=v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target.join(' ')).slice(0,12),count:v.nodes.length});
+          violations=a.violations.map(brief);incomplete=a.incomplete.filter(v=>v.id==='label-content-name-mismatch').map(brief);
+          passed=a.passes.filter(v=>v.id==='label-content-name-mismatch').map(v=>v.nodes.length);
+        }
+        out.push({id,controls:controls.length,small,violations,incomplete,passed});
+      }
+      for(const o of document.querySelectorAll('.slb-overlay'))o.hidden=true;
+      window.sparkLibraryBrowserV1.openLibrary({tab:'catalog'});
+      await new Promise(r=>setTimeout(r,300));
+      const cards=[...document.querySelectorAll('#slbLibrary button[data-slb-detail]')].map(b=>({
+        visible:b.innerText.replace(/\s+/g,' ').trim(),label:b.getAttribute('aria-label')
+      }));
+      document.getElementById('slbLibrary').hidden=true;
+      return {out,cards,axe:window.axe?window.axe.version:null};
+    },axePath?fs.readFileSync(axePath,'utf8'):null);
+    assert(r.cards.length>0);
+    const cardNames=await (async()=>{
+      await pgOpenLibrary();
+      const loc=page.locator('#slbLibrary button[data-slb-detail]');
+      const names=[];
+      for(let i=0;i<await loc.count();i++)names.push(await loc.nth(i).ariaSnapshot());
+      await page.evaluate(()=>{document.getElementById('slbLibrary').hidden=true;});
+      return names;
+    })();
+    async function pgOpenLibrary(){
+      await page.evaluate(()=>window.sparkLibraryBrowserV1.openLibrary({tab:'catalog'}));
+      await page.waitForTimeout(300);
+    }
+    const norm=s=>s.replace(/\s+/g,' ').trim().toLowerCase();
+    r.cards.forEach((c,i)=>{
+      assert(norm(c.label||cardNames[i]||'').includes(norm(c.visible).slice(0,Math.min(norm(c.visible).length,40))),JSON.stringify({c,name:cardNames[i]}));
+      assert(norm(c.label||cardNames[i]||'').includes(norm(c.visible)),JSON.stringify({c,name:cardNames[i]}));
+    });
+    const violations=r.out.flatMap(v=>v.violations.map(x=>({view:v.id,...x})));
+    assert.deepEqual(violations,[],JSON.stringify(violations));
+    assert.deepEqual(r.out.flatMap(v=>v.small.map(s=>({view:v.id,...s}))),[]);
+    assert(r.axe,'axe-core is required; set AXE_PATH to axe.min.js');
+    return {axe:r.axe,views:r.out.map(v=>({view:v.id,controls:v.controls,violations:v.violations.length,labelPasses:v.passed[0]||0,incomplete:v.incomplete.length}))};
+  });
   await check('zero off-site requests',async()=>assert.deepEqual(external,[]));
   await browser.close();
   return results;

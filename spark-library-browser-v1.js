@@ -380,14 +380,15 @@
       } catch (e) { output = null; }
       if (!output) { failPreview(); return; }
       try {
-        var bpm = clip.bpm || 120, beat = 60 / bpm, end = 0;
-        (clip.notes || []).forEach(function (n) {
+        var prepared = applyProjectKey(kitId, clip);
+        var bpm = prepared.bpm, beat = 60 / bpm, end = 0;
+        prepared.notes.forEach(function (n) {
           var o = ctx.createOscillator(), g = ctx.createGain();
           state.previewAudio.push(o);
           var t0 = ctx.currentTime + 0.03 + (n.beat || 0) * beat;
           var dur = Math.max(0.08, (n.durBeats || 0.5) * beat);
           o.type = clip.category === 'drum-loop' ? 'triangle' : 'sawtooth';
-          o.frequency.value = clip.category === 'drum-loop' ? (n.note === 36 ? 60 : 220) : midiHz(n.note || 60);
+          o.frequency.value = clip.category === 'drum-loop' ? (n.midi === 36 ? 60 : 220) : midiHz(n.midi);
           g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.12, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
           o.connect(g); g.connect(output); o.start(t0); o.stop(t0 + dur + 0.05);
           end = Math.max(end, (n.beat || 0) * beat + dur);
@@ -396,7 +397,7 @@
         return;
       } catch (e) { failPreview(); return; }
     }
-    var bpm2 = clip.bpm || 120;
+    var bpm2 = applyProjectKey(kitId, clip).bpm;
     var len = (clip.lengthBeats || 8) * 60 / bpm2;
     state.previewTimers.push(setTimeout(function () { if (state.previewId === id) { state.previewId = null; updatePreviewButtons(); } }, (len + 0.6) * 1000));
   }
@@ -876,11 +877,11 @@
         b.style.setProperty('--slb-c', '#FF9F7A');
         b.appendChild(el('span', { class: 'slb-dot', 'aria-hidden': 'true' }));
         b.appendChild(el('span', { class: 'slb-name' }, k.name));
-        if (k.available) b.appendChild(el('span', { class: 'slb-meta' }, k.genre || catLabel(k.cat)));
+        if (k.available) { b.appendChild(document.createTextNode(' ')); b.appendChild(el('span', { class: 'slb-meta' }, k.genre || catLabel(k.cat))); }
         else b.appendChild(el('span', { class: 'slb-tag' }, k.kitTitle || 'Sound Kit'));
         li.appendChild(b);
         if (k.available) {
-          if (k.name === cur) { b.setAttribute('aria-current', 'true'); b.setAttribute('aria-label', k.name + ', current kit'); }
+          if (k.name === cur) { b.setAttribute('aria-current', 'true'); b.setAttribute('aria-label', k.name + ', ' + (k.genre || catLabel(k.cat)) + ', current kit'); }
           b.addEventListener('click', function () { chooseKit(k.name); renderKitChooser(true); });
         } else {
           b.addEventListener('click', function () { closeOverlay('slbKitChooser'); openLibrary({ detail: k.kitId }); });
@@ -1014,13 +1015,21 @@
   }
   function kitCard(k) {
     var card = el('article', { class: 'slb-card' + (state.installed[k.id] ? ' slb-installed' : ''), 'data-slb-kit-card': k.id });
-    var main = el('button', { type: 'button', class: 'slb-card-main', 'aria-label': 'Open ' + (k.title || k.name) + ' details', 'data-slb-detail': k.id });
+    /* The button's accessible name comes from its visible content (WCAG 2.5.3). */
+    var main = el('button', { type: 'button', class: 'slb-card-main', 'data-slb-detail': k.id });
     var top = el('div', { class: 'slb-card-top' });
     top.appendChild(el('h3', { class: 'slb-card-title' }, k.title || k.name));
-    if (isNewRelease(k)) top.appendChild(el('span', { class: 'slb-new', 'data-slb': 'new-release' }, 'New release'));
+    if (isNewRelease(k)) {
+      top.appendChild(document.createTextNode(' '));
+      top.appendChild(el('span', { class: 'slb-new', 'data-slb': 'new-release' }, 'New release'));
+    }
     main.appendChild(top);
+    main.appendChild(document.createTextNode(' '));
     main.appendChild(el('div', { class: 'slb-card-cat' }, (k.category || '') + (k.releaseName ? ' · Release ' + k.release : '')));
-    if (k.description) main.appendChild(el('p', { class: 'slb-card-desc' }, k.description));
+    if (k.description) {
+      main.appendChild(document.createTextNode(' '));
+      main.appendChild(el('p', { class: 'slb-card-desc' }, k.description));
+    }
     var c = k.counts || {};
     var midi = (c.midiDrums || 0) + (c.midiBass || 0) + (c.midiMelodies || 0) + (c.midiChords || 0);
     var meta = [];
@@ -1031,6 +1040,7 @@
     metaEl.appendChild(el('span', { class: 'slb-nowrap', 'data-slb': 'size' }, fmtBytes(kitBytes(k))));
     metaEl.appendChild(document.createTextNode(' '));
     if (k.example) metaEl.appendChild(el('span', { class: 'slb-example' }, 'Example data'));
+    main.appendChild(document.createTextNode(' '));
     main.appendChild(metaEl);
     main.addEventListener('click', function () { state.detailFrom = state.libTab; state.detailKit = k.id; stopPreview(); renderLibrary(); });
     card.appendChild(main);
@@ -1197,37 +1207,30 @@
     if (Math.abs(bar - Math.round(bar)) < 1e-6) return Math.round(bar) * bpb;
     return Math.ceil(bar) * bpb;
   }
-  var NOTE_SEMI = { 'C': 0, 'C#': 1, 'Db': 1, 'D': 2, 'D#': 3, 'Eb': 3, 'E': 4, 'F': 5, 'F#': 6, 'Gb': 6, 'G': 7, 'G#': 8, 'Ab': 8, 'A': 9, 'A#': 10, 'Bb': 10, 'B': 11 };
-  function rootOf(k) { var m = /^([A-G][#b]?)/.exec(String(k || '')); return m ? NOTE_SEMI[m[1]] : null; }
-  function projectKey() {
-    var k = '';
-    try { var s = $('keySel') || document.querySelector('select[data-f="key"]'); if (s) k = s.value; } catch (e) {}
-    if (!k) { try { var b = document.querySelector('#sdKeyBtn, [data-slb-key]'); } catch (e) {} }
-    return k || 'C';
+  function applyProjectKey(kitId, clip) {
+    return kitLib().prepareMidiClip(kitId, clip);
   }
   function addClipToLayer(kitId, clip, rowKey) {
     if (!state.installed[kitId]) { toast('Download this kit to add its loops.'); return { ok: false }; }
+    if (!kitLib() || typeof kitLib().prepareMidiClip !== 'function') { toast('Could not add the clip.'); return { ok: false }; }
     var row = rowKey ? findRowByKey(rowKey) : selectedRow();
     if (!row) { toast('Add an instrument layer first, then add the loop.'); return { ok: false }; }
     if (row.kind === 'audio') { toast('Choose an instrument or drum layer.'); return { ok: false }; }
     var AG = window.sparkArrangerGridV1;
     var isDrumClip = clip.category === 'drum-loop';
     var rowIsDrums = row.tr && row.tr.role === 'drums';
-    var semis = 0;
-    if (!isDrumClip) {
-      var a = rootOf(clip.key), b = rootOf(projectKey());
-      if (a != null && b != null) { semis = b - a; if (semis > 6) semis -= 12; if (semis < -6) semis += 12; }
-    }
+    var prepared = applyProjectKey(kitId, clip);
     var start = placeBeat();
     var notes = [], drums = [];
-    (clip.notes || []).forEach(function (n) {
-      if (rowIsDrums) drums.push({ beat: start + (n.beat || 0), row: n.row || GM_ROW[n.note] || 'kick', vel: n.vel || 110 });
-      else notes.push({ beat: start + (n.beat || 0), midi: Math.max(0, Math.min(127, (n.note || 60) + semis)), len: Math.max(0.125, n.durBeats || 0.5), vel: n.vel || 100 });
+    prepared.notes.forEach(function (n, i) {
+      var original = clip.notes[i];
+      if (rowIsDrums) drums.push({ beat: start + n.beat, row: n.row, vel: original.vel || 110 });
+      else notes.push({ beat: start + n.beat, midi: prepared.isDrum ? Math.max(0, Math.min(127, original.note || 60)) : n.midi, len: Math.max(0.125, n.durBeats), vel: original.vel || 100 });
     });
     var tr = row.tr;
     var layerEmpty = !!tr && !tr.kitRef && (tr.role === 'drums' ? (!tr.drumKit && !tr.inst) : !tr.inst);
     var made = null;
-    try { made = AG.commitRecordedClip(row, start, clip.lengthBeats || 8, notes, drums); } catch (e) { toast('Could not add the clip.'); return { ok: false }; }
+    try { made = AG.commitRecordedClip(row, start, prepared.lengthBeats, notes, drums); } catch (e) { toast('Could not add the clip.'); return { ok: false }; }
     if (made && clip.title) { try { made.name = clip.title; } catch (e) {} }
     /* Keep the target layer's existing instrument/kit. Only an empty layer takes the clip's target sound. */
     if (made && layerEmpty && clip.targetSound && kitLib() && kitLib().getSoundKitRef) {
@@ -1241,7 +1244,7 @@
     try { if (lab() && lab().saveProj) lab().saveProj(); } catch (e) {}
     var bar = Math.floor(start / ((AG.getState().beatsPerBar) || 4)) + 1;
     toast('Added “' + (clip.title || clip.id) + '” to ' + (row.name || 'layer') + ' at bar ' + bar);
-    return { ok: !!made, startBeat: start, row: rowKeyOf(row), clipId: made && made.id };
+    return { ok: !!made, startBeat: start, row: rowKeyOf(row), clipId: made && made.id, transposeSemitones: prepared.transposeSemitones, projectKey: prepared.projectKey, bpm: prepared.bpm };
   }
   var GM_ROW = { 35: 'kick', 36: 'kick', 37: 'rim', 38: 'snare', 39: 'clap', 40: 'snare', 41: 'tom', 42: 'hat', 43: 'tom', 44: 'hat', 45: 'tom', 46: 'ohat', 47: 'tom', 48: 'tom', 49: 'crash', 50: 'tom', 51: 'ride', 56: 'cowbell', 63: 'conga', 70: 'shaker', 81: 'zap' };
 
@@ -1342,13 +1345,18 @@
   /* ======================= missing kit prompt ======================= */
   function projectKitRefs(snap) {
     var ids = [];
-    var tracks = snap && Array.isArray(snap.tracks) ? snap.tracks : rowsAll().map(function (r) { return r.tr; });
+    var tracks = snap && Array.isArray(snap.tracks) ? snap.tracks.slice() : rowsAll().map(function (r) { return r.tr; });
+    if (snap && snap.prod && Array.isArray(snap.prod.tracks)) tracks = tracks.concat(snap.prod.tracks);
     (tracks || []).forEach(function (tr) { if (tr && tr.kitRef && tr.kitRef.kitId && ids.indexOf(tr.kitRef.kitId) < 0) ids.push(tr.kitRef.kitId); });
     return ids;
   }
   var missing = { ids: [], dismissed: false };
-  function checkMissing(snap) {
+  var missingCheckSequence = 0;
+  function nextMissingCheck() { return ++missingCheckSequence; }
+  function checkMissing(snap, sequence) {
+    var seq = sequence || nextMissingCheck();
     return refreshInstalled().then(function () {
+      if (seq !== missingCheckSequence) return missing.ids;
       var ids = projectKitRefs(snap).filter(function (id) { return !state.installed[id]; });
       missing.ids = ids;
       renderMissing();
@@ -1383,8 +1391,9 @@
   }
   window.addEventListener('spark:project-loaded', function (ev) {
     var snap = ev && ev.detail && ev.detail.snap;
+    var seq = nextMissingCheck();
     var go = state.manifest ? Promise.resolve() : loadManifest();
-    go.then(function () { return checkMissing(snap); });
+    go.then(function () { return checkMissing(snap, seq); });
   });
 
   /* stop previews when leaving a view */

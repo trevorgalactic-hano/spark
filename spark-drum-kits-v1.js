@@ -629,7 +629,11 @@
       var f = ctx.createBiquadFilter(); f.type = L.ft || 'highpass'; f.frequency.value = L.ff || 4000; if (L.q) f.Q.value = L.q;
       var gn = envGain(ctx, t, L.p * vol, L.atk || 0.001, L.d);
       s.connect(f); f.connect(gn); gn.connect(dest);
+      var buf = s.buffer;
       var off = ((t * 7.13) % 1.2);
+      // Wrap to the actual buffer duration so every noise layer starts inside its buffer.
+      if (!isFinite(off)) off = 0;
+      off = ((off % buf.duration) + buf.duration) % buf.duration;
       try { s.start(t, off); } catch (e) { s.start(t); }
       s.stop(end);
     } else if (L.k === 'm') {

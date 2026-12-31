@@ -530,6 +530,39 @@
     }, 700);
   }
 
+  /* Single notification point for every project load: Projects open/import,
+     cloud restore, autosave restore and reload-based file opens (.sparkproject,
+     .jam, Float and albums). */
+  var projectEventsReady = false, pendingProjectLoad = null, projectLoadCount = 0;
+  function liveProjectSnapshot() {
+    var L = lab(), song = null;
+    try { song = L && typeof L.getSONG === 'function' ? L.getSONG() : null; } catch (e) {}
+    return {
+      tracks: L && typeof L.getTracks === 'function' ? (L.getTracks() || []).slice() : [],
+      prod: song && Array.isArray(song.tracks) ? { tracks: song.tracks.slice() } : null
+    };
+  }
+  function announceProjectLoaded(snap, source) {
+    projectLoadCount++;
+    var detail = { snap: snap || liveProjectSnapshot(), source: source || 'projects' };
+    if (!projectEventsReady) { pendingProjectLoad = detail; return; }
+    try { window.dispatchEvent(new CustomEvent('spark:project-loaded', { detail: detail })); } catch (e) {}
+  }
+  function startProjectLoadNotifications() {
+    /* Wait until every DOMContentLoaded handler has registered its listeners. */
+    setTimeout(function () {
+      projectEventsReady = true;
+      var pending = pendingProjectLoad;
+      pendingProjectLoad = null;
+      if (pending) announceProjectLoaded(pending.snap, pending.source);
+      else {
+        var opening = false;
+        try { opening = !!localStorage.getItem('spark.project.open'); } catch (e) {}
+        announceProjectLoaded(null, opening ? 'engine-open-file' : 'autosave');
+      }
+    }, 0);
+  }
+
   function applySnapshotToLive(snap) {
     if (!snap) return;
     snap = clone(snap) || snap;
@@ -670,7 +703,7 @@
     /* HB-116: a loaded or new song always starts with Section Select OFF and no Section Select banner. */
     try { if (window.sparkSectionSelectV1 && typeof window.sparkSectionSelectV1.setActive === 'function') window.sparkSectionSelectV1.setActive(false); } catch (e) {}
     updateTopBarLabels();
-    try { window.dispatchEvent(new CustomEvent('spark:project-loaded', { detail: { snap: snap } })); } catch (e) {}
+    announceProjectLoaded(snap, 'projects');
   }
 
   /* ==================== SAVE & MIGRATION ==================== */
@@ -1945,7 +1978,7 @@
     if (state.initialized) return;
     state.initialized = true;
     injectStyles();
-    ensureMigrated();
+    try { ensureMigrated(); } finally { startProjectLoadNotifications(); }
     if (state.bootApplyStored) {
       var bootSnap = state.bootApplyStored;
       state.bootApplyStored = null;
@@ -1999,7 +2032,9 @@
     exportSparkJson: exportSparkJson,
     importSparkJson: importSparkJson,
     downloadSparkFile: downloadSparkFile,
-    syncNow: syncNow
+    syncNow: syncNow,
+    notifyLoaded: announceProjectLoaded,
+    getLoadCount: function () { return projectLoadCount; }
   };
 
   if (document.readyState === 'loading') {

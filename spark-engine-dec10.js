@@ -405,7 +405,18 @@ PJ.openFile = function(input, o){
       if (p.doc.render && p.doc.render.wavBits) D.setWavBits(p.doc.render.wavBits);
       localStorage.setItem('spark.project.open', p.doc.id);
       return clearSafeTakes();
-    }).then(function(){ PJ.autosavedAs = before ? before.doc.id : null; if (o.reload !== false) location.reload(); return p.doc.id; });
+    }).then(function(){
+      PJ.autosavedAs = before ? before.doc.id : null;
+      if (o.reload !== false) location.reload();
+      else {
+        /* The caller will reload to replace the live song. Check the incoming project now;
+           the reloaded page announces the restored live project through the same hook. */
+        try {
+          if (window.sparkProjectsV1 && window.sparkProjectsV1.notifyLoaded) window.sparkProjectsV1.notifyLoaded(X.toLegacy(p.doc), 'engine-open-file');
+        } catch (e) {}
+      }
+      return p.doc.id;
+    });
 };
 var openTries = 0;
 function finishOpen(){
@@ -429,6 +440,12 @@ function finishOpen(){
     localStorage.removeItem('spark.project.open');
     PJ.opened = { id: id, name: p.doc.name, takes: layers.length, savedOn: p.doc.savedOn };
     note('opened project ' + p.doc.name);
+    /* The page load normally announced this project already. If it has not, announce now
+       through the same central hook. */
+    try {
+      var projects = window.sparkProjectsV1;
+      if (projects && projects.notifyLoaded && !projects.getLoadCount()) projects.notifyLoaded(null, 'engine-open-file');
+    } catch (e) {}
   }).catch(function(e){ PJ.opening = false; PJ.errors.push('open: ' + e); if (++openTries < 30) setTimeout(finishOpen, 500); });
 }
 

@@ -1149,7 +1149,7 @@ body.gm-open .gm-link{opacity:1;transform:translateX(0)}
 var AC=null, masterGain=null, recDest=null;
 function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); masterGain=AC.createGain(); masterGain.gain.value=0.8; masterChain=buildLayerChain(AC, masterGain, meqEff(), fxDefaults()); masterIn=masterChain.input; var sparkAn=AC.createAnalyser(); sparkAn.fftSize=64; masterGain.connect(sparkAn); sparkAn.connect(AC.destination); window.galaSparkAnalyser=sparkAn; recDest=AC.createMediaStreamDestination(); masterGain.connect(recDest); }catch(e){} } if(AC&&AC.state==='suspended') AC.resume(); return AC; }
 var NB_CACHE=(typeof WeakMap==='function')?new WeakMap():null;
-function noiseBuf(ctx){ if(NB_CACHE&&ctx){ var cached=NB_CACHE.get(ctx); if(cached) return cached; } var b=ctx.createBuffer(1,ctx.sampleRate*0.5,ctx.sampleRate); var d=b.getChannelData(0); for(var i=0;i<d.length;i++) d[i]=Math.random()*2-1; if(NB_CACHE&&ctx) NB_CACHE.set(ctx,b); return b; }
+function noiseBuf(ctx){ if(NB_CACHE&&ctx){ var cached=NB_CACHE.get(ctx); if(cached) return cached; } var b=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*2),ctx.sampleRate); var d=b.getChannelData(0); for(var i=0;i<d.length;i++) d[i]=Math.random()*2-1; if(NB_CACHE&&ctx) NB_CACHE.set(ctx,b); return b; }
 function getNoiseBuf(ctx){ return (NB_CACHE&&ctx&&NB_CACHE.get(ctx))||noiseBuf(ctx); }
 var NB=null;
 var CUR=null;

@@ -16,7 +16,7 @@
   "kits": [
     {
       "id": "trap",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "release": 1,
       "releaseName": "Release 1 — Essentials & Galactic",
       "title": "Trap",
@@ -29,12 +29,12 @@
       "files": [
         {
           "path": "trap/kit.json",
-          "bytes": 156838,
-          "sha256": "feded8415534edfbd43e23e163d86a91471f7b62000a3b7778faa33e9d0ecead"
+          "bytes": 161138,
+          "sha256": "967b6217abce7fad59225e4634f66dc3bfb2d41cace782a61a22e0694422986d"
         }
       ],
-      "totalBytes": 156838,
-      "sizeBytes": 156838,
+      "totalBytes": 161138,
+      "sizeBytes": 161138,
       "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
       "counts": {
         "instruments": 15,
@@ -43,6 +43,102 @@
         "midiBass": 6,
         "midiMelodies": 6,
         "midiChords": 8
+      },
+      "inventory": {
+        "instruments": [
+          {
+            "name": "Trap Sub 808",
+            "category": "bass",
+            "type": "synth"
+          },
+          {
+            "name": "Trap Punch 808",
+            "category": "bass",
+            "type": "synth"
+          },
+          {
+            "name": "Trap Distorted 808",
+            "category": "bass",
+            "type": "synth"
+          },
+          {
+            "name": "Trap Drill Glide 808",
+            "category": "bass",
+            "type": "synth"
+          },
+          {
+            "name": "Trap Dark Piano",
+            "category": "keys",
+            "type": "synth"
+          },
+          {
+            "name": "Trap Haunted Bell",
+            "category": "bells",
+            "type": "synth"
+          },
+          {
+            "name": "Trap Ice Pluck",
+            "category": "guitar",
+            "type": "synth"
+          },
+          {
+            "name": "Trap Flute Lead",
+            "category": "winds",
+            "type": "synth"
+          },
+          {
+            "name": "Trap Brass Hit",
+            "category": "winds",
+            "type": "synth"
+          },
+          {
+            "name": "Trap Night Pad",
+            "category": "synth",
+            "type": "synth"
+          },
+          {
+            "name": "Trap Choir Atmosphere",
+            "category": "synth",
+            "type": "synth"
+          },
+          {
+            "name": "Trap Acid Lead",
+            "category": "synth",
+            "type": "synth"
+          },
+          {
+            "name": "Trap Harp Pluck",
+            "category": "guitar",
+            "type": "synth"
+          },
+          {
+            "name": "Trap String Staccato",
+            "category": "strings",
+            "type": "synth"
+          },
+          {
+            "name": "Trap Velvet Keys",
+            "category": "keys",
+            "type": "synth"
+          }
+        ],
+        "drumKits": [
+          {
+            "name": "Trap: ATL Midnight"
+          },
+          {
+            "name": "Trap: Dark Drill"
+          },
+          {
+            "name": "Trap: Neon 808"
+          },
+          {
+            "name": "Trap: Phonk Grit"
+          },
+          {
+            "name": "Trap: Melodic Bounce"
+          }
+        ]
       },
       "tags": [
         "trap",
@@ -54,7 +150,7 @@
     },
     {
       "id": "lofi",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "release": 1,
       "releaseName": "Release 1 — Essentials & Galactic",
       "title": "Lo-fi",
@@ -67,12 +163,12 @@
       "files": [
         {
           "path": "lofi/kit.json",
-          "bytes": 154445,
-          "sha256": "da0847adacfd20fb450838b2bee26b6c9838a826406cbf3ac1e64ae59b537809"
+          "bytes": 158605,
+          "sha256": "b730103dde64bb8a5f464806815f4ef8b074b2bdd53386cfbbe474b81990d8f0"
         }
       ],
-      "totalBytes": 154445,
-      "sizeBytes": 154445,
+      "totalBytes": 158605,
+      "sizeBytes": 158605,
       "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
       "counts": {
         "instruments": 15,
@@ -81,6 +177,102 @@
         "midiBass": 6,
         "midiMelodies": 6,
         "midiChords": 8
+      },
+      "inventory": {
+        "instruments": [
+          {
+            "name": "Lo-Fi Dusty Rhodes",
+            "category": "keys",
+            "type": "synth"
+          },
+          {
+            "name": "Lo-Fi Tape Piano",
+            "category": "keys",
+            "type": "synth"
+          },
+          {
+            "name": "Lo-Fi Wurlitzer Warm",
+            "category": "keys",
+            "type": "synth"
+          },
+          {
+            "name": "Lo-Fi Sub Tape Bass",
+            "category": "bass",
+            "type": "synth"
+          },
+          {
+            "name": "Lo-Fi Upright Jazz Bass",
+            "category": "bass",
+            "type": "synth"
+          },
+          {
+            "name": "Lo-Fi Mellow Fretless Bass",
+            "category": "bass",
+            "type": "synth"
+          },
+          {
+            "name": "Lo-Fi Jazz Hollow Guitar",
+            "category": "guitar",
+            "type": "synth"
+          },
+          {
+            "name": "Lo-Fi Nylon Pluck",
+            "category": "guitar",
+            "type": "synth"
+          },
+          {
+            "name": "Lo-Fi Vinyl Pad",
+            "category": "synth",
+            "type": "synth"
+          },
+          {
+            "name": "Lo-Fi Rain Cloud Pad",
+            "category": "synth",
+            "type": "synth"
+          },
+          {
+            "name": "Lo-Fi Soft Sine Lead",
+            "category": "synth",
+            "type": "synth"
+          },
+          {
+            "name": "Lo-Fi Muted Trumpet",
+            "category": "winds",
+            "type": "synth"
+          },
+          {
+            "name": "Lo-Fi Warm Strings",
+            "category": "strings",
+            "type": "synth"
+          },
+          {
+            "name": "Lo-Fi Kalimba Sparkle",
+            "category": "bells",
+            "type": "synth"
+          },
+          {
+            "name": "Lo-Fi Vibraphone Chill",
+            "category": "bells",
+            "type": "synth"
+          }
+        ],
+        "drumKits": [
+          {
+            "name": "Lo-Fi: Dusty Cassette"
+          },
+          {
+            "name": "Lo-Fi: Rainy Coffee Shop"
+          },
+          {
+            "name": "Lo-Fi: Boom-Bap Vinyl"
+          },
+          {
+            "name": "Lo-Fi: Midnight Study"
+          },
+          {
+            "name": "Lo-Fi: Warm MPC"
+          }
+        ]
       },
       "tags": [
         "lofi",
@@ -92,7 +284,7 @@
     },
     {
       "id": "synthwave-80s",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "release": 1,
       "releaseName": "Release 1 — Essentials & Galactic",
       "title": "80s Synthwave",
@@ -105,12 +297,12 @@
       "files": [
         {
           "path": "synthwave-80s/kit.json",
-          "bytes": 163651,
-          "sha256": "12bdce6949525bfa4a0b8df3b3fb0fb585fba98176192dd7f910287d1ab0d5e0"
+          "bytes": 168069,
+          "sha256": "2bc9a00fda0a4ecc18859664812bf72f9512f973f7d5d649317eff84a265da94"
         }
       ],
-      "totalBytes": 163651,
-      "sizeBytes": 163651,
+      "totalBytes": 168069,
+      "sizeBytes": 168069,
       "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
       "counts": {
         "instruments": 15,
@@ -119,6 +311,102 @@
         "midiBass": 6,
         "midiMelodies": 6,
         "midiChords": 8
+      },
+      "inventory": {
+        "instruments": [
+          {
+            "name": "Synthwave Juno Polysynth",
+            "category": "synth",
+            "type": "synth"
+          },
+          {
+            "name": "Synthwave Neon Brass",
+            "category": "winds",
+            "type": "synth"
+          },
+          {
+            "name": "Synthwave Analog Saw Lead",
+            "category": "synth",
+            "type": "synth"
+          },
+          {
+            "name": "Synthwave Outrun Arp Pluck",
+            "category": "synth",
+            "type": "synth"
+          },
+          {
+            "name": "Synthwave Chorus Pad",
+            "category": "synth",
+            "type": "synth"
+          },
+          {
+            "name": "Synthwave Horizon Pad",
+            "category": "synth",
+            "type": "synth"
+          },
+          {
+            "name": "Synthwave FM Electric Piano",
+            "category": "keys",
+            "type": "synth"
+          },
+          {
+            "name": "Synthwave DX Glass Keys",
+            "category": "keys",
+            "type": "synth"
+          },
+          {
+            "name": "Synthwave Rolling Octave Bass",
+            "category": "bass",
+            "type": "synth"
+          },
+          {
+            "name": "Synthwave Moog Sub Bass",
+            "category": "bass",
+            "type": "synth"
+          },
+          {
+            "name": "Synthwave Slap Synth Bass",
+            "category": "bass",
+            "type": "synth"
+          },
+          {
+            "name": "Synthwave Chorus Guitar",
+            "category": "guitar",
+            "type": "synth"
+          },
+          {
+            "name": "Synthwave Solina Strings",
+            "category": "strings",
+            "type": "synth"
+          },
+          {
+            "name": "Synthwave Arcade Bell",
+            "category": "bells",
+            "type": "synth"
+          },
+          {
+            "name": "Synthwave Retro Keytar Lead",
+            "category": "synth",
+            "type": "synth"
+          }
+        ],
+        "drumKits": [
+          {
+            "name": "Synthwave: Gated 80s"
+          },
+          {
+            "name": "Synthwave: Linn Classic"
+          },
+          {
+            "name": "Synthwave: Outrun 909"
+          },
+          {
+            "name": "Synthwave: Neon Arcade"
+          },
+          {
+            "name": "Synthwave: VHS Club"
+          }
+        ]
       },
       "tags": [
         "synthwave",
@@ -130,7 +418,7 @@
     },
     {
       "id": "cinematic",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "release": 1,
       "releaseName": "Release 1 — Essentials & Galactic",
       "title": "Cinematic",
@@ -143,12 +431,12 @@
       "files": [
         {
           "path": "cinematic/kit.json",
-          "bytes": 156375,
-          "sha256": "b74737a9743721d78099f612954adcafdf55a2d85d5890ef4b1b31ff987ffd35"
+          "bytes": 160758,
+          "sha256": "3a6e55fab931150a6d9f608bb2d74226bcb0e48a35308cf58ca86a39af79bfff"
         }
       ],
-      "totalBytes": 156375,
-      "sizeBytes": 156375,
+      "totalBytes": 160758,
+      "sizeBytes": 160758,
       "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
       "counts": {
         "instruments": 15,
@@ -157,6 +445,102 @@
         "midiBass": 6,
         "midiMelodies": 6,
         "midiChords": 8
+      },
+      "inventory": {
+        "instruments": [
+          {
+            "name": "Cinematic Epic Strings",
+            "category": "strings",
+            "type": "synth"
+          },
+          {
+            "name": "Cinematic Spiccato Strings",
+            "category": "strings",
+            "type": "synth"
+          },
+          {
+            "name": "Cinematic Solo Cello",
+            "category": "strings",
+            "type": "synth"
+          },
+          {
+            "name": "Cinematic French Horn Section",
+            "category": "winds",
+            "type": "synth"
+          },
+          {
+            "name": "Cinematic Low Brass Braam",
+            "category": "winds",
+            "type": "synth"
+          },
+          {
+            "name": "Cinematic Woodwind Ensemble",
+            "category": "winds",
+            "type": "synth"
+          },
+          {
+            "name": "Cinematic Felt Grand Piano",
+            "category": "keys",
+            "type": "synth"
+          },
+          {
+            "name": "Cinematic Celesta Shimmer",
+            "category": "bells",
+            "type": "synth"
+          },
+          {
+            "name": "Cinematic Orchestral Harp",
+            "category": "guitar",
+            "type": "synth"
+          },
+          {
+            "name": "Cinematic Sub Impact Bass",
+            "category": "bass",
+            "type": "synth"
+          },
+          {
+            "name": "Cinematic Pulse Bass",
+            "category": "bass",
+            "type": "synth"
+          },
+          {
+            "name": "Cinematic Cathedral Choir",
+            "category": "synth",
+            "type": "synth"
+          },
+          {
+            "name": "Cinematic Tension Drone",
+            "category": "synth",
+            "type": "synth"
+          },
+          {
+            "name": "Cinematic Horizon Pad",
+            "category": "synth",
+            "type": "synth"
+          },
+          {
+            "name": "Cinematic Heroic Lead",
+            "category": "synth",
+            "type": "synth"
+          }
+        ],
+        "drumKits": [
+          {
+            "name": "Cinematic: Epic Taiko"
+          },
+          {
+            "name": "Cinematic: Hybrid Trailer"
+          },
+          {
+            "name": "Cinematic: Concert Orchestra"
+          },
+          {
+            "name": "Cinematic: Tension Pulse"
+          },
+          {
+            "name": "Cinematic: Action Percussion"
+          }
+        ]
       },
       "tags": [
         "cinematic",
@@ -168,7 +552,7 @@
     },
     {
       "id": "galactic-space",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "release": 1,
       "releaseName": "Release 1 — Essentials & Galactic",
       "title": "Galactic Space",
@@ -181,12 +565,12 @@
       "files": [
         {
           "path": "galactic-space/kit.json",
-          "bytes": 161890,
-          "sha256": "8ef65ef53793eba95ede20c916be6dbfa3e594dab506ad0ee8f6fc060557aa11"
+          "bytes": 166322,
+          "sha256": "44035d5d6e9f35155eed56ff2b62d50d718e5490d48c25dac6a5e8ee1ed4f3a2"
         }
       ],
-      "totalBytes": 161890,
-      "sizeBytes": 161890,
+      "totalBytes": 166322,
+      "sizeBytes": 166322,
       "license": "Royalty-free for Spark users, original by Spark Instruments & Sound",
       "counts": {
         "instruments": 15,
@@ -195,6 +579,102 @@
         "midiBass": 6,
         "midiMelodies": 6,
         "midiChords": 8
+      },
+      "inventory": {
+        "instruments": [
+          {
+            "name": "Galactic Nebula Pad",
+            "category": "synth",
+            "type": "synth"
+          },
+          {
+            "name": "Galactic Time Traveler Drone",
+            "category": "synth",
+            "type": "synth"
+          },
+          {
+            "name": "Galactic Starlight Shimmer",
+            "category": "synth",
+            "type": "synth"
+          },
+          {
+            "name": "Galactic Quantum Pulse",
+            "category": "synth",
+            "type": "synth"
+          },
+          {
+            "name": "Galactic Supernova Lead",
+            "category": "synth",
+            "type": "synth"
+          },
+          {
+            "name": "Galactic Laser Pluck",
+            "category": "guitar",
+            "type": "synth"
+          },
+          {
+            "name": "Galactic Warp Sub Bass",
+            "category": "bass",
+            "type": "synth"
+          },
+          {
+            "name": "Galactic Orbit Acid Bass",
+            "category": "bass",
+            "type": "synth"
+          },
+          {
+            "name": "Galactic Gravity Reese Bass",
+            "category": "bass",
+            "type": "synth"
+          },
+          {
+            "name": "Galactic Crystal Keys",
+            "category": "keys",
+            "type": "synth"
+          },
+          {
+            "name": "Galactic Astral Electric Piano",
+            "category": "keys",
+            "type": "synth"
+          },
+          {
+            "name": "Galactic Cosmic Bell",
+            "category": "bells",
+            "type": "synth"
+          },
+          {
+            "name": "Galactic Zero-G Strings",
+            "category": "strings",
+            "type": "synth"
+          },
+          {
+            "name": "Galactic Solar Brass",
+            "category": "winds",
+            "type": "synth"
+          },
+          {
+            "name": "Galactic Star Choir",
+            "category": "synth",
+            "type": "synth"
+          }
+        ],
+        "drumKits": [
+          {
+            "name": "Galactic: Zero-G Electronic"
+          },
+          {
+            "name": "Galactic: Pulsar 808"
+          },
+          {
+            "name": "Galactic: Starship 909"
+          },
+          {
+            "name": "Galactic: Nebula Acoustic"
+          },
+          {
+            "name": "Galactic: Supernova Rock"
+          }
+        ]
       },
       "tags": [
         "galactic",

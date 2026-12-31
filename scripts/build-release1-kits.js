@@ -9,9 +9,35 @@ const RELEASE_NAME = 'Release 1 — Essentials & Galactic';
 const TODAY = '2026-12-30';
 const GM_NOTES = { kick: 36, snare: 38, clap: 39, hat: 42, ohat: 46, tom: 45, crash: 49, ride: 51, rim: 37, shaker: 70, cowbell: 56, conga: 63, timpani: 41, sub808: 35, zap: 81 };
 const PIECES = Object.keys(GM_NOTES);
-const O = (w, f0, f1, d, p, extra) => Object.assign({ k: 'o', w, f0, f1, d, p }, extra || {});
-const N = (d, p, f, ff, extra) => Object.assign({ k: 'n', d, p, f, ff }, extra || {});
-const M = (f0, d, p, extra) => Object.assign({ k: 'm', f0, d, p }, extra || {});
+// Emit the field names read by the spark-drum-kits-v1.js renderer.
+const addTiming = (layer, extra) => {
+  for (const [key, value] of Object.entries(extra || {})) {
+    if (key === 'delay') layer.dl = value;
+    else if (key === 'att') layer.atk = value;
+    else layer[key] = value;
+  }
+  return layer;
+};
+const O = (w, f0, f1, d, p, extra) => {
+  const e = Object.assign({}, extra || {});
+  const layer = { k: 'o', w, f0, f1, d, p };
+  if (e.f) {
+    if (e.f === 'lowpass') layer.lp = e.ff;
+    else if (e.f === 'highpass') layer.hp = e.ff;
+    else if (e.f === 'bandpass') { layer.bp = e.ff; if (e.q) layer.bq = e.q; }
+    else throw new Error('Unsupported oscillator filter: ' + e.f);
+    delete e.f; delete e.ff; delete e.q;
+  }
+  return addTiming(layer, e);
+};
+const N = (d, p, f, ff, extra) => addTiming({ k: 'n', d, p, ft: f, ff }, extra);
+const METAL_RATIOS = [1, 1.4471, 1.617, 1.9265, 2.5028, 2.6637];
+const M = (f0, d, p, extra) => {
+  const e = Object.assign({}, extra || {});
+  const hp = e.ff || 7000;
+  delete e.ff;
+  return addTiming({ k: 'm', fr: METAL_RATIOS.map(r => Number((f0 * r).toFixed(2))), hp, d, p }, e);
+};
 const makeInst = (id, name, category, fam, waves, a, d, s, r, fc, vib) => ({ id, name, kind: 'instrument', type: 'synth', category, polyphony: 16, gain: 0, pan: 0, envelope: { attack: a, release: r }, recipe: { fam, waves, a, d, s, r, fc, vib: vib || 0 }, license: LICENSE });
 function makeDrumKit(id, name, category, genre, bus, vinyl, overrides) {
   const base = {
@@ -31,7 +57,15 @@ function makeDrumKit(id, name, category, genre, bus, vinyl, overrides) {
     sub808: [O('sine', 110, 36, 0.72, 0.85), O('triangle', 74, 36, 0.35, 0.22)],
     zap: [O('sawtooth', 1600, 110, 0.14, 0.42, { f: 'lowpass', ff: 3400 })]
   };
-  return { id, name, category, genre, bus: bus || { eq: { low: 1, mid: 0, high: 1 }, drive: 0.15, comp: 2.5 }, vinyl: !!vinyl, chokeGroups: { hihat: ['hat', 'ohat'] }, pieces: Object.assign({}, base, overrides || {}), license: LICENSE };
+  const srcBus = bus || { eq: { low: 1, mid: 0, high: 1 }, drive: 0.15, comp: 2.5 };
+  const outBus = Object.assign({}, srcBus);
+  if (srcBus.eq) {
+    delete outBus.eq;
+    for (const band of ['low', 'mid', 'high']) if (srcBus.eq[band]) outBus[band] = srcBus.eq[band];
+  }
+  // Generator drive is a fraction; the renderer expects a saturation multiplier above 1.
+  if (srcBus.drive > 0 && srcBus.drive <= 1) outBus.drive = Number((1 + srcBus.drive * 2).toFixed(2));
+  return { id, name, category, genre, bus: outBus, vinyl: !!vinyl, chokeGroups: { hihat: ['hat', 'ohat'] }, pieces: Object.assign({}, base, overrides || {}), license: LICENSE };
 }
 const drumClip = (id, title, bpm, key, mode, lengthBeats, targetSound, pattern) => ({ id, title, category: 'drum-loop', bpm, key, mode, meter: [4, 4], lengthBeats, targetSound, license: LICENSE, notes: pattern.map(([beat, row, vel]) => ({ beat, durBeats: 0.25, note: GM_NOTES[row] || 36, vel: vel || 112, row })) });
 const melClip = (id, title, category, bpm, key, mode, lengthBeats, targetSound, notes) => ({ id, title, category, bpm, key, mode, meter: [4, 4], lengthBeats, targetSound, license: LICENSE, notes: notes.map(([beat, note, durBeats, vel]) => ({ beat, durBeats, note, vel: vel || 100 })) });
@@ -40,7 +74,7 @@ function buildKitJson(spec) {
   const sounds = [];
   for (const inst of spec.instruments) sounds.push(inst);
   for (const dk of spec.drumKits) for (const piece of PIECES) if (dk.pieces[piece]) sounds.push({ id: dk.id + '-' + piece, name: dk.name + ' — ' + piece, kind: 'drum', type: 'synth', drumKitId: dk.id, drumKitName: dk.name, pad: piece, note: GM_NOTES[piece], chokeGroup: (piece === 'hat' || piece === 'ohat') ? 'hihat' : undefined, gain: 0, pan: 0, recipe: dk.pieces[piece], license: LICENSE });
-  return { schemaVersion: '1.0.0', id: spec.id, version: '1.0.0', release: RELEASE_NUM, releaseName: RELEASE_NAME, title: spec.title, name: spec.title, category: spec.category, description: spec.description, defaultKey: spec.defaultKey, defaultTempo: spec.defaultTempo, license: LICENSE, sounds, instruments: spec.instruments, drumKits: spec.drumKits, clips: spec.clips };
+  return { schemaVersion: '1.0.0', id: spec.id, version: '1.0.1', release: RELEASE_NUM, releaseName: RELEASE_NAME, title: spec.title, name: spec.title, category: spec.category, description: spec.description, defaultKey: spec.defaultKey, defaultTempo: spec.defaultTempo, license: LICENSE, sounds, instruments: spec.instruments, drumKits: spec.drumKits, clips: spec.clips };
 }
 const KIT_SPECS = [
   {
@@ -368,7 +402,12 @@ for (const spec of KIT_SPECS) {
     midiMelodies: kitObj.clips.filter(c => c.category === 'melody').length,
     midiChords: kitObj.clips.filter(c => c.category === 'chords').length
   };
-  manifestKits.push({ id: spec.id, version: '1.0.0', release: RELEASE_NUM, releaseName: RELEASE_NAME, title: spec.title, name: spec.title, category: spec.category, description: spec.description, defaultKey: spec.defaultKey, defaultTempo: spec.defaultTempo, path: relPath, files: [{ path: relPath, bytes, sha256 }], totalBytes: bytes, sizeBytes: bytes, license: LICENSE, counts, tags: spec.tags });
+  // Lightweight catalog metadata: lets pickers search kits that are not downloaded.
+  const inventory = {
+    instruments: kitObj.instruments.map(i => ({ name: i.name, category: i.category, type: i.type })),
+    drumKits: kitObj.drumKits.map(d => ({ name: d.name }))
+  };
+  manifestKits.push({ id: spec.id, version: '1.0.1', release: RELEASE_NUM, releaseName: RELEASE_NAME, title: spec.title, name: spec.title, category: spec.category, description: spec.description, defaultKey: spec.defaultKey, defaultTempo: spec.defaultTempo, path: relPath, files: [{ path: relPath, bytes, sha256 }], totalBytes: bytes, sizeBytes: bytes, license: LICENSE, counts, inventory, tags: spec.tags });
   creditLines.push('## Release 1 Kit: ' + spec.title + ' (kits/' + relPath + ', ' + bytes + ' bytes, sha256 ' + sha256.slice(0, 12) + ')');
   creditLines.push('- Source: Original Web Audio synthesis & original MIDI composition by Spark Instruments & Sound');
   creditLines.push('- License: ' + LICENSE);

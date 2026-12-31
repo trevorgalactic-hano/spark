@@ -620,6 +620,7 @@
       if (L.f1 !== L.f0) o.frequency.exponentialRampToValueAtTime(Math.max(1, L.f1), t + Math.max(0.004, L.pt || L.d));
       var g = envGain(ctx, t, L.p * vol, L.atk || 0.002, L.d);
       var nodes = [o].concat(voiceFilters(ctx, L));
+      if (L.bp) { var bpf = ctx.createBiquadFilter(); bpf.type = 'bandpass'; bpf.frequency.value = L.bp; if (L.bq) bpf.Q.value = L.bq; nodes.push(bpf); }
       if (L.dr) { var ws = ctx.createWaveShaper(); ws.curve = curve(L.c || 'soft', L.dr); nodes.push(ws); }
       nodes.push(g); chainOut(ctx, nodes, dest);
       o.start(t); o.stop(end);
@@ -927,7 +928,8 @@
       });
       syncNativeSelects();
       /* the pads header ("Pads · kit") can lag behind when a kit is added from the browser; keep it truthful */
-      ['sdPadsKit', 'sdPadsVKit'].forEach(function (id) { var e = document.getElementById(id); var want = 'Pads · ' + cur; if (e && e.textContent !== want) e.textContent = want; });
+      var shownKit = cur; try { var LB = window.sparkLibraryBrowserV1; if (LB && LB.currentDrumKit) shownKit = LB.currentDrumKit() || cur; } catch (eH) {}
+      ['sdPadsKit', 'sdPadsVKit'].forEach(function (id) { var e = document.getElementById(id); var want = 'Pads · ' + shownKit; if (e && e.textContent !== want) e.textContent = want; });
     } catch (e) { if (window.console) console.warn('drum kit picker', e); }
     syncing = false;
   }

@@ -143,6 +143,38 @@
     try { var sd = SD(); if (sd && sd.renderPads) sd.renderPads(); } catch (_e3) {}
   }
 
+  // Keep pre-release 1.0.0 downloads playable after the drum recipe field correction.
+  function compatibleDrumLayer(layer) {
+    if (!layer || typeof layer !== 'object') return layer;
+    var legacy = (layer.k === 'o' && layer.f) || (layer.k === 'n' && layer.f !== undefined) ||
+      (layer.k === 'm' && !layer.fr && layer.f0) || layer.delay !== undefined || layer.att !== undefined;
+    if (!legacy) return layer;
+    var out = Object.assign({}, layer);
+    if (out.delay !== undefined) { if (out.dl === undefined) out.dl = out.delay; delete out.delay; }
+    if (out.att !== undefined) { if (out.atk === undefined) out.atk = out.att; delete out.att; }
+    if (out.k === 'n' && out.f !== undefined) { if (!out.ft) out.ft = out.f; delete out.f; }
+    if (out.k === 'm' && !out.fr && out.f0) {
+      out.fr = [1, 1.4471, 1.617, 1.9265, 2.5028, 2.6637].map(function (r) { return Number((out.f0 * r).toFixed(2)); });
+      out.hp = out.ff || 7000;
+      delete out.f0; delete out.ff;
+    }
+    if (out.k === 'o' && out.f) {
+      if (out.f === 'lowpass') out.lp = out.ff;
+      else if (out.f === 'highpass') out.hp = out.ff;
+      else if (out.f === 'bandpass') { out.bp = out.ff; if (out.q) out.bq = out.q; }
+      delete out.f; delete out.ff; delete out.q;
+    }
+    return out;
+  }
+  function compatibleDrumBus(bus) {
+    if (!bus || !bus.eq) return bus || {};
+    var out = Object.assign({}, bus);
+    ['low', 'mid', 'high'].forEach(function (band) { if (bus.eq[band]) out[band] = bus.eq[band]; });
+    delete out.eq;
+    if (out.drive > 0 && out.drive <= 1) out.drive = Number((1 + out.drive * 2).toFixed(2));
+    return out;
+  }
+
   function registerKitIntoSpark(kit) {
     if (!kit || !kit.id) return false;
     state.installedKits[kit.id] = kit;
@@ -172,9 +204,9 @@
       dks.forEach(function (dk) {
         if (!dk || !dk.name || !dk.pieces) return;
         var table = {};
-        Object.keys(dk.pieces).forEach(function (p) { table[p] = dk.pieces[p]; });
+        Object.keys(dk.pieces).forEach(function (p) { table[p] = Array.isArray(dk.pieces[p]) ? dk.pieces[p].map(compatibleDrumLayer) : dk.pieces[p]; });
         Object.defineProperty(table, '__sdk2', { value: true, enumerable: false });
-        Object.defineProperty(table, '__bus', { value: dk.bus || {}, enumerable: false });
+        Object.defineProperty(table, '__bus', { value: compatibleDrumBus(dk.bus), enumerable: false });
         Object.defineProperty(table, '__vinyl', { value: !!dk.vinyl, enumerable: false });
         Object.defineProperty(table, '__cat', { value: dk.category || 'spark', enumerable: false });
         Object.defineProperty(table, '__kitId', { value: kit.id, enumerable: false });
@@ -394,6 +426,17 @@
     });
   }
 
+  function previewOutput(ctx) {
+    var br = window.galaSparkAlbumBridgeV11;
+    var dest = null;
+    try { dest = br && typeof br.masterIn === 'function' ? br.masterIn() : null; } catch (_e) {}
+    if (!dest) {
+      try { var mt = SD() && SD().masterTap && SD().masterTap(); dest = mt && mt.masterGain; } catch (_e2) {}
+    }
+    if (!dest || dest.context !== ctx) throw new Error('Master audio output is not available.');
+    return dest;
+  }
+
   function playRecipeTone(ctx, def, midi, durSec, vel) {
     if (!ctx || !def || !Array.isArray(def.waves)) return;
     var now = ctx.currentTime + 0.01;
@@ -409,7 +452,9 @@
     out.gain.exponentialRampToValueAtTime(peak, now + a);
     out.gain.exponentialRampToValueAtTime(0.0001, now + durSec + r);
     flt.connect(out);
-    out.connect(ctx.destination);
+    var master = null;
+    try { master = previewOutput(ctx); } catch (_e) { showError('Could not preview: master audio output is not available.'); return; }
+    out.connect(master);
     def.waves.forEach(function (w) {
       var o = ctx.createOscillator();
       var wg = ctx.createGain();
@@ -556,8 +601,10 @@
 
     var durBeats = Math.max(1, clip.lengthBeats || 8);
     var committed = ag.commitRecordedClip(selRow, startBeat, durBeats, absNotes, absDrums);
-    // Stamp kitRef if the clip target sound belongs to this kit
-    if (selRow.tr && clip.targetSound && state.soundToKit[clip.targetSound]) {
+    // Use the clip's target sound only when the layer has no instrument or kit yet.
+    var tr = selRow.tr;
+    var layerEmpty = !!tr && !tr.kitRef && (tr.role === 'drums' ? (!tr.drumKit && !tr.inst) : !tr.inst);
+    if (committed && layerEmpty && clip.targetSound && state.soundToKit[clip.targetSound]) {
       var ref = state.soundToKit[clip.targetSound];
       if (!isDrum && selRow.tr.role !== 'drums') {
         selRow.tr.inst = clip.targetSound;
@@ -635,6 +682,7 @@
   function renderMissingKitBanner(result) {
     var old = $('sklMissingBanner');
     if (old) old.remove();
+    state.bannerResult = result;
     state.missingKits = result.missing || [];
     if (!state.missingKits.length && !(result.updates && result.updates.length)) return;
 
@@ -702,6 +750,29 @@
     var res = findMissingProjectKits(snap);
     renderMissingKitBanner(res);
     var target = snap || { tracks: (L() && typeof L().getTracks === 'function') ? (L().getTracks() || []) : [] };
+    var titleGeneration = state.missingGeneration = (state.missingGeneration || 0) + 1;
+    if ((res.missing.length || res.updates.length) && loader() && loader().list) {
+      loader().list().then(function (m) {
+        if (!m || !Array.isArray(m.kits)) return;
+        state.manifest = m;
+        if (titleGeneration === state.missingGeneration && !state._missingDownloading && $('sklMissingBanner') && state.bannerResult) {
+          var redraw = state.bannerResult;
+          var bar = $('sklMissingBanner');
+          var msg = bar.querySelector('.skl-missing-msg');
+          var labelFor = function (id) { var e = m.kits.find(function (k) { return k.id === id; }); return (e && (e.title || e.name)) || id; };
+          if (msg && redraw.missing.length) {
+            msg.textContent = 'This project uses Sound Kit(s) not downloaded on this device: ' + redraw.missing.map(function (x) { return labelFor(x.kitId); }).join(', ') + '.';
+            Array.prototype.forEach.call(bar.querySelectorAll('[data-skl-missing-dl]'), function (btn) {
+              if (!btn.disabled && /^Download /.test(btn.textContent)) btn.textContent = 'Download ' + labelFor(btn.getAttribute('data-skl-missing-dl'));
+            });
+          } else if (msg && redraw.updates && redraw.updates.length) {
+            msg.textContent = 'Sound Kit update available: ' + redraw.updates.map(function (u) {
+              return labelFor(u.kitId) + ' (project pinned to v' + u.pinnedVersion + ', latest v' + u.latestVersion + ')';
+            }).join(', ');
+          }
+        }
+      }).catch(function () {});
+    }
     var hasAnyRef = Array.isArray(target.tracks) && target.tracks.some(function (t) { return !!(t && t.kitRef && t.kitRef.kitId); });
     var ld = loader();
     if (hasAnyRef && ld && typeof ld.resolveProjectKits === 'function') {
@@ -712,7 +783,7 @@
             return { kitId: m.kitId, kitVersion: (m.versionsNeeded && m.versionsNeeded[0]) || m.manifestVersion || '1.0.0' };
           }),
           updates: (resolved.outdated || []).map(function (u) {
-            return { kitId: u.kitId, pinnedVersion: (u.versionsNeeded && u.versionsNeeded[0]) || u.installedVersion, latestVersion: u.manifestVersion || u.installedVersion, title: u.kitId };
+            return { kitId: u.kitId, pinnedVersion: (u.versionsNeeded && u.versionsNeeded[0]) || u.installedVersion, latestVersion: u.manifestVersion || u.installedVersion, title: (function () { var e = state.manifest && state.manifest.kits && state.manifest.kits.find(function (k) { return k.id === u.kitId; }); return (e && (e.title || e.name)) || u.kitId; })() };
           })
         };
         if (!state._missingDownloading) renderMissingKitBanner(mapped);
@@ -782,7 +853,7 @@
       '.skl-notice{background:#15254B;color:#DCE6F7;border:1px solid rgba(255,217,104,.45);border-radius:10px;padding:10px 12px;font:600 13px/1.4 inherit}',
       '.skl-midi-row{background:#121E3E;border:1px solid rgba(141,235,250,.25);border-radius:12px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}',
       '.skl-pad-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;background:#121E3E;border:1px solid rgba(141,235,250,.22);border-radius:10px;flex-wrap:wrap}',
-      '.skl-missing-banner{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:99985;width:min(760px,calc(100% - 24px));background:#1A132F;color:#FFF7DF;border:2px solid #FFD968;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 32px rgba(0,0,0,.6)}',
+      '.skl-missing-banner{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:2147483550!important;width:min(760px,calc(100% - 24px));background:#1A132F;color:#FFF7DF;border:2px solid #FFD968;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 32px rgba(0,0,0,.6)}',
       '.skl-missing-actions{display:flex;gap:8px;flex-wrap:wrap}',
       '@media (prefers-reduced-motion: reduce){.skl-dialog,.skl-btn,.skl-tab,.skl-trigger{transition:none!important;animation:none!important}}'
     ].join('\n');
@@ -791,6 +862,10 @@
 
   function showError(msg) {
     state.manifestError = msg;
+    if (state.importHost && state.importHost.isConnected) {
+      var inline = state.importHost.parentNode && state.importHost.parentNode.querySelector('[data-slb="import-error"]');
+      if (inline) { inline.textContent = msg || ''; inline.hidden = !msg; }
+    }
     var errEl = $('sklErrorBanner');
     if (errEl) {
       errEl.hidden = !msg;
@@ -1094,6 +1169,10 @@
     nameInput.className = 'skl-input';
     nameInput.placeholder = 'My Custom Drum Kit';
     nameInput.setAttribute('aria-label', 'Custom kit name');
+    nameInput.value = state.pendingImportName || '';
+    var rememberName = function () { state.pendingImportName = nameInput.value; };
+    nameInput.addEventListener('input', rememberName);
+    nameInput.addEventListener('change', rememberName);
     nameRow.appendChild(nameInput);
 
     var saveBtn = document.createElement('button');
@@ -1111,6 +1190,7 @@
       loader().importUserKit({ id: id, name: kitName, pads: state.pendingImportPads }).then(function (rec) {
         registerUserKitIntoSpark(rec);
         state.pendingImportPads = Object.create(null);
+        state.pendingImportName = '';
         nameInput.value = '';
         if (window.sparkDrumKitsV1 && window.sparkDrumKitsV1.select) window.sparkDrumKitsV1.select(rec.name, { preview: false });
         updateStorageReadout();
@@ -1214,6 +1294,16 @@
   }
 
   function renderModalBody() {
+    if (state.importHost && state.importHost.isConnected) {
+      var host = state.importHost;
+      var currentName = host.querySelector('#sklImportName');
+      if (currentName) state.pendingImportName = currentName.value;
+      var focused = currentName && document.activeElement === currentName;
+      host.innerHTML = '';
+      renderImportTab(host);
+      if (focused) { var restored = host.querySelector('#sklImportName'); if (restored) restored.focus(); }
+      return;
+    }
     var body = $('sklBody');
     if (!body) return;
     body.innerHTML = '';
@@ -1240,6 +1330,7 @@
   }
 
   function openLibrary(tabName) {
+    state.importHost = null;
     ensureModal();
     if (tabName) state.tab = tabName;
     var modal = $('sklModal');
@@ -1324,6 +1415,15 @@
     version: '1.0.0',
     open: openLibrary,
     close: closeLibrary,
+    mountImport: function (host) {
+      injectCSS();
+      state.importHost = host;
+      renderModalBody();
+    },
+    unmountImport: function (host) {
+      if (!host || state.importHost === host) state.importHost = null;
+    },
+    previewOutput: previewOutput,
     refreshCatalog: refreshCatalog,
     downloadKit: downloadAndRegister,
     removeKit: removeAndUnregister,

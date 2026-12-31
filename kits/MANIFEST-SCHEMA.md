@@ -87,6 +87,13 @@ kits/
   - `totalBytes` (number, exact sum of `files[].bytes`)
   - `path` (relative path to `kit.json`), `category`, `description`, `defaultKey`, `defaultTempo`, `license`, `counts`, `tags`
 
+### Optional Kit Inventory
+- `inventory`: a lightweight, read-only search summary of the kit's sounds:
+  - `inventory.instruments[]`: `{ name, category, type }`, one per melodic instrument, in the same order as the kit's `instruments[]`. `category` is the instrument category (for example `bass`, `keys`, `strings`); `type` is `"synth"` or `"sample"`.
+  - `inventory.drumKits[]`: `{ name }`, one per full drum kit, in the same order as the kit's `drumKits[]`.
+- All Release 1 entries include it. `scripts/build-release1-kits.js` generates it from the same kit data used to write `kit.json`; do not hand-edit it. It lets the instrument picker and drum kit selector search and list sounds before a kit is downloaded, without fetching kit contents. It contains no audio, synthesis recipes or MIDI, and it does not count toward `totalBytes` (the downloadable kit size).
+- Backward compatible: older manifest entries without `inventory` remain valid. The browser then loads kit details when the user expands that kit. Once a kit's contents are loaded, the browser uses those contents. Add this field to new kits when publishing them.
+
 ## 3. `kits/<kit-id>/kit.json` Schema
 
 ### Sound Entry (`sounds[]`)
@@ -135,6 +142,15 @@ For drum sounds (`kind: "drum"`), include:
   ```
 
 Kit JSON also includes `drumKits[]` grouping the full 15-piece drum kits (`{ id, name, category, genre, bus, vinyl, chokeGroups: { hihat: ["hat", "ohat"] }, pieces, license }`) for fast registration into `galaSparkLab.drumKits`.
+
+### Drum Recipe Fields
+Drum kit `pieces` and drum sound `recipe` arrays use the fields read by `spark-drum-kits-v1.js`, the same as Spark's built-in kits. Common fields: `d` (duration in seconds), `p` (peak), optional `dl` (delay in seconds).
+- Oscillator: `{ k: "o", w, f0, f1, d, p }`, optional `atk`, `lp`, `hp`, or bandpass `bp` with `bq`.
+- Noise: `{ k: "n", ft, ff, d, p }`, optional `q` and `atk`. `ft` is the filter type and `ff` its frequency.
+- Metallic: `{ k: "m", fr, hp, d, p }`, where `fr` is an array of oscillator frequencies.
+- Kit `bus`: flat `low`, `mid`, `high` EQ gains, `drive` (saturation multiplier; active above 1), `comp`, `bits`, and `room`.
+
+Release 1 kits are version **1.0.1**, which corrects the drum recipe fields from the pre-release 1.0.0 build. The store treats an installed copy of the same version as complete, so the correction needs a new version for devices to receive it. The library still translates 1.0.0 drum data when registering a previously downloaded copy.
 
 ### MIDI Clips (`clips[]`)
 ```json

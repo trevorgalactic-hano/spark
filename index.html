@@ -15839,7 +15839,8 @@ SD.renderPads=function(){
   }).join('');
   ['sdPadGrid','sdPadGridP'].forEach(function(id){ var g=$(id); if(g) g.innerHTML=html; });
   var kit=''; try{ kit=lab().getDrumKit()||''; }catch(e){}
-  ['sdPadsKit','sdPadsVKit'].forEach(function(id){ var e=$(id); if(e) e.textContent='Pads'+(kit?' · '+kit:''); });
+  var slbPadsKit=kit; try{if(window.sparkLibraryBrowserV1&&window.sparkLibraryBrowserV1.currentDrumKit)slbPadsKit=window.sparkLibraryBrowserV1.currentDrumKit()||kit;}catch(_slbE){}
+  ['sdPadsKit','sdPadsVKit'].forEach(function(id){ var e=$(id); if(e) e.textContent='Pads'+(slbPadsKit?' · '+slbPadsKit:''); });
   var ks=$('sdKitSel');
   if(ks && !ks.options.length){
     try{ var kits=lab().drumKits||{}; Object.keys(kits).forEach(function(k){ var o=document.createElement('option'); o.value=k; o.textContent=(kits[k]&&kits[k].name)||k; ks.appendChild(o); }); }catch(e){}
@@ -23054,5 +23055,6 @@ html body #sp2RegionBar:not([hidden]), html body.sd-on #sp2RegionBar:not([hidden
 <!-- SPARK SOUND KIT LIBRARY v1.0.0 · Dec 30, 2026 --><script src="/kits/kit-store-engine.js?v=1"></script>
 <script src="/kits/kit-loader.js?v=1"></script>
 <script src="/spark-kit-library-v1.js?v=1"></script>
+<!-- SPARK LIBRARY BROWSER v1.0.0 · Dec 30, 2026 · Spark Design: instrument picker with categories + search, drum kit chooser on the pads, Sound Kit Library screen --><link rel="stylesheet" href="/spark-library-browser-v1.css?v=1"><script src="/spark-library-browser-v1.js?v=1"></script>
 </body>
 </html>
